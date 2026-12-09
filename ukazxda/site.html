@@ -9,7 +9,7 @@
     <meta name="description" content="Aqui compartilho projetos que desenvolvi em software, firmware, eletrônica e personalização Android.">
     <meta name="author" content="UKAzXDA">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#f2f2f7">
+    <meta name="theme-color" content="#f2f2f7" id="theme-color-meta">
     <!-- Open Graph / Redes Sociais -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ukazxda.github.io/">
@@ -21,7 +21,7 @@
     <link rel="icon" href="https://ukazxda.github.io/ukazxda/pixel/perfil-96.png" type="image/png" sizes="96x96">
     <link rel="icon" href="https://ukazxda.github.io/ukazxda/pixel/perfil-192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="https://ukazxda.github.io/ukazxda/pixel/perfil-192.png" sizes="192x192">
-    
+
     <!-- Schema.org -->
     <script type="application/ld+json">
     {
@@ -45,12 +45,14 @@
       ]
     }
     </script>
+
     <!-- Tailwind, Fonts e Ícones -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -60,136 +62,217 @@
                     colors: {
                         ios: {
                             bg: '#f2f2f7',
-                            card: 'rgba(255, 255, 255, 0.72)',
+                            darkBg: '#0b0c10',
                             blue: '#007aff',
                             'blue-hover': '#0062cc',
-                            text: '#1c1c1e',
-                            secondary: '#8e8e93',
-                            border: 'rgba(255, 255, 255, 0.85)',
                         }
                     },
                     boxShadow: {
-                        'ios-card': '0 20px 40px -15px rgba(0, 0, 0, 0.05), 0 0 1px 1px rgba(255, 255, 255, 0.9) inset',
-                        'ios-modal': '0 25px 60px -10px rgba(0, 0, 0, 0.25)',
+                        'ios-card': '0 20px 40px -15px rgba(0, 0, 0, 0.06), 0 0 1px 1px rgba(255, 255, 255, 0.9) inset',
+                        'ios-card-dark': '0 20px 40px -15px rgba(0, 0, 0, 0.45), 0 0 1px 1px rgba(255, 255, 255, 0.08) inset',
+                        'ios-modal': '0 25px 60px -10px rgba(0, 0, 0, 0.3)',
                     }
                 }
             }
         }
     </script>
     <style>
+        :root {
+            --bg-primary: #f2f2f7;
+            --text-primary: #1c1c1e;
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.85);
+            --card-bg: rgba(255, 255, 255, 0.78);
+            --card-border: rgba(255, 255, 255, 0.9);
+            --scrollbar-thumb: rgba(0, 0, 0, 0.18);
+        }
+
+        html.dark {
+            --bg-primary: #0b0c10;
+            --text-primary: #f5f5f7;
+            --glass-bg: rgba(24, 24, 28, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-bg: rgba(28, 28, 34, 0.74);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --scrollbar-thumb: rgba(255, 255, 255, 0.22);
+        }
+
         body {
-            background-color: #f2f2f7;
-            color: #1c1c1e;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
             overflow-x: hidden;
             touch-action: manipulation;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
+
         .ios-glass {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(25px) saturate(190%);
-            -webkit-backdrop-filter: blur(25px) saturate(190%);
-            border: 1px solid rgba(255, 255, 255, 0.8);
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-color: var(--glass-border);
         }
+
         .ios-glass-card {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(30px) saturate(200%);
-            -webkit-backdrop-filter: blur(30px) saturate(200%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            background: var(--card-bg);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1px solid var(--card-border);
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s ease, border-color 0.32s ease, background-color 0.3s ease;
         }
-        .ios-glass-card:hover {
-            transform: translateY(-4px) scale(1.01);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08), 0 0 1px 1px rgba(255, 255, 255, 1) inset;
-        }
-        .project-card {
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-        }
+
         .project-card:hover {
-            transform: translateY(-8px) scale(1.025);
-            border-color: rgba(96, 165, 250, 0.8);
-            box-shadow: 0 28px 60px -24px rgba(37, 99, 235, 0.42), 0 0 1px 1px rgba(255, 255, 255, 1) inset;
+            transform: translateY(-6px) scale(1.015);
+            border-color: rgba(59, 130, 246, 0.55);
+            box-shadow: 0 24px 50px -20px rgba(37, 99, 235, 0.32);
         }
+
+        html.dark .project-card:hover {
+            border-color: rgba(96, 165, 250, 0.45);
+            box-shadow: 0 24px 50px -18px rgba(37, 99, 235, 0.4);
+        }
+
         .project-icon {
-            transition: color 0.3s ease;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, color 0.3s ease;
         }
+
         .project-card:hover .project-icon {
-            animation: icon-hover 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-            color: #2563eb;
+            transform: scale(1.08) rotate(-4deg);
         }
-        .projects-heading-icon {
-            color: #2563eb;
-            font-size: 1.35rem;
-            transition: color 0.3s ease;
-        }
-        .projects-heading-icon:hover {
-            animation: icon-hover 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-            color: #2563eb;
-        }
+
         .profile-topics {
             display: grid;
             grid-template-columns: repeat(8, minmax(0, 1fr));
-            gap: 0.25rem;
-            width: 18rem;
+            gap: 0.35rem;
+            width: 21rem;
             max-width: 100%;
-            margin: 0.75rem auto 0;
+            margin: 1rem auto 0;
         }
+
+        @media (max-width: 400px) {
+            .profile-topics {
+                gap: 0.2rem;
+                width: 100%;
+            }
+        }
+
         .profile-topic {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 2rem;
-            height: 2rem;
+            width: 2.15rem;
+            height: 2.15rem;
             margin: 0 auto;
+            border-radius: 0.65rem;
             color: #2563eb;
-            font-size: 1.15rem;
-            transition: color 0.25s ease;
+            font-size: 1.05rem;
+            cursor: default;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
         }
+
+        html.dark .profile-topic {
+            color: #60a5fa;
+        }
+
+        .profile-topic:hover,
+        .profile-topic:focus-visible {
+            background-color: rgba(37, 99, 235, 0.1);
+            color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        html.dark .profile-topic:hover,
+        html.dark .profile-topic:focus-visible {
+            background-color: rgba(96, 165, 250, 0.14);
+            color: #93c5fd;
+        }
+
         .profile-topic i {
-            color: inherit;
-            animation: project-icon-float 4s ease-in-out infinite;
+            animation: project-icon-float 4.2s ease-in-out infinite;
         }
-        .profile-topic:nth-child(even) i { animation-delay: 0.6s; }
-        .profile-topic:hover { color: #1d4ed8; }
+        .profile-topic:nth-child(even) i { animation-delay: 0.65s; }
         .profile-topic:hover i {
-            animation: icon-hover 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: icon-hover 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
+
+        /* Tooltip discreto nos ícones */
+        .profile-topic::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #1c1c1e;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            z-index: 30;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+        }
+
+        html.dark .profile-topic::after {
+            background: #f5f5f7;
+            color: #111827;
+        }
+
+        .profile-topic:hover::after,
+        .profile-topic:focus-visible::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
         @keyframes project-icon-float {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
+            50% { transform: translateY(-4px); }
         }
+
         @keyframes icon-hover {
             0%, 100% { transform: translateY(0) rotate(0) scale(1); }
-            40% { transform: translateY(-5px) rotate(-12deg) scale(1.2); }
-            75% { transform: translateY(1px) rotate(5deg) scale(0.98); }
+            40% { transform: translateY(-4px) rotate(-10deg) scale(1.16); }
+            75% { transform: translateY(1px) rotate(4deg) scale(0.98); }
         }
+
         @keyframes blob-float-1 {
             0%, 100% { transform: translate(0px, 0px) scale(1); }
-            50% { transform: translate(60px, -40px) scale(1.12); }
+            50% { transform: translate(50px, -35px) scale(1.1); }
         }
+
         @keyframes blob-float-2 {
             0%, 100% { transform: translate(0px, 0px) scale(1); }
-            50% { transform: translate(-50px, 50px) scale(0.92); }
+            50% { transform: translate(-45px, 45px) scale(0.94); }
         }
-        .animate-blob-1 { animation: blob-float-1 14s ease-in-out infinite; }
-        .animate-blob-2 { animation: blob-float-2 18s ease-in-out infinite; }
+
+        .animate-blob-1 { animation: blob-float-1 15s ease-in-out infinite; }
+        .animate-blob-2 { animation: blob-float-2 19s ease-in-out infinite; }
+
         .scroll-reveal {
             opacity: 0;
-            transform: translateY(20px) scale(0.98);
-            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(18px) scale(0.985);
+            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .scroll-reveal.visible {
             opacity: 1;
             transform: translateY(0) scale(1);
         }
+
         .ios-btn {
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
         }
         .ios-btn:active {
-            transform: scale(0.94) !important;
+            transform: scale(0.95) !important;
         }
+
         :focus-visible {
             outline: 3px solid #2563eb;
-            outline-offset: 3px;
+            outline-offset: 2px;
         }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -203,7 +286,7 @@
             }
         }
 
-        /* Comportamento do Modal Adaptável para Mobile */
+        /* Modal Responsivo */
         #project-modal {
             opacity: 0;
             pointer-events: none;
@@ -214,38 +297,43 @@
             pointer-events: auto;
         }
         #project-modal .modal-content {
-            transform: scale(0.96) translateY(10px);
+            transform: scale(0.96) translateY(12px);
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         #project-modal.modal-active .modal-content {
             transform: scale(1) translateY(0);
         }
 
-        /* Header Responsivo com Blur no Modal */
         @keyframes profileHeaderEnter {
-            0% { opacity: 0; filter: blur(10px); transform: translateY(-8px) scale(0.96); }
+            0% { opacity: 0; filter: blur(8px); transform: translateY(-6px) scale(0.97); }
             100% { opacity: 1; filter: blur(0px); transform: translateY(0) scale(1); }
         }
         .modal-header-anim {
             opacity: 0;
-            filter: blur(10px);
-            transform: translateY(-8px) scale(0.96);
         }
         .modal-active .modal-header-anim {
-            animation: profileHeaderEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.05s;
+            animation: profileHeaderEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.04s;
         }
 
         #modal-content-box {
             width: 100%;
             height: 100%;
             max-width: 100vw;
-            max-height: 100dvh; /* dvh suporta a barra de endereços dinamicamente em celulares */
-            border-radius: 0;
+            max-height: 100dvh;
             padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
         }
 
-        /* Iframe responsivo para evitar quebras em telas pequenas */
+        @media (min-width: 640px) {
+            #modal-content-box {
+                width: min(94vw, 1180px);
+                height: min(90dvh, 860px);
+                border-radius: 1.5rem;
+                padding-top: 0;
+                padding-bottom: 0;
+            }
+        }
+
         .iframe-wrapper {
             width: 100%;
             height: 100%;
@@ -254,105 +342,159 @@
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.2); border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.35); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.5); }
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen relative flex flex-col justify-between selection:bg-blue-500 selection:text-white">
-    <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-blue-700 focus:shadow-lg">Pular para o conteúdo</a>
+    <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white dark:focus:bg-zinc-900 focus:px-4 focus:py-3 focus:text-blue-700 dark:focus:text-blue-400 focus:shadow-lg">Pular para o conteúdo</a>
+
     <!-- Background Blobs -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div class="absolute -top-32 -left-20 w-[20rem] sm:w-[35rem] h-[20rem] sm:h-[35rem] bg-blue-200/40 rounded-full blur-3xl animate-blob-1"></div>
-        <div class="absolute top-1/3 -right-20 w-[22rem] sm:w-[40rem] h-[22rem] sm:h-[40rem] bg-indigo-200/30 rounded-full blur-3xl animate-blob-2"></div>
-        <div class="absolute -bottom-32 left-1/4 w-[20rem] sm:w-[38rem] h-[20rem] sm:h-[38rem] bg-sky-200/40 rounded-full blur-3xl animate-blob-1"></div>
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <div class="absolute -top-32 -left-20 w-[20rem] sm:w-[35rem] h-[20rem] sm:h-[35rem] bg-blue-300/35 dark:bg-blue-600/15 rounded-full blur-3xl animate-blob-1"></div>
+        <div class="absolute top-1/3 -right-20 w-[22rem] sm:w-[40rem] h-[22rem] sm:h-[40rem] bg-indigo-300/25 dark:bg-indigo-600/15 rounded-full blur-3xl animate-blob-2"></div>
+        <div class="absolute -bottom-32 left-1/4 w-[20rem] sm:w-[38rem] h-[20rem] sm:h-[38rem] bg-sky-300/35 dark:bg-sky-500/15 rounded-full blur-3xl animate-blob-1"></div>
     </div>
 
     <!-- Main Container -->
-    <div class="relative z-10 my-4 sm:my-8 md:my-12">
+    <div id="page-shell" class="relative z-10 my-4 sm:my-8 md:my-10 flex-1">
         <main id="conteudo" class="container mx-auto px-4 max-w-4xl space-y-6 sm:space-y-8">
             <!-- Profile Section -->
-            <section class="profile text-center scroll-reveal visible">
-                <div class="ios-glass-card p-5 sm:p-8 md:p-10 rounded-[2rem] sm:rounded-[2.5rem] shadow-ios-card relative overflow-hidden">
-                    <div class="relative inline-block mb-3">
+            <section class="profile text-center scroll-reveal visible" aria-label="Perfil de UKAzXDA">
+                <div class="ios-glass-card p-6 sm:p-8 md:p-10 rounded-[2rem] sm:rounded-[2.5rem] shadow-ios-card dark:shadow-ios-card-dark relative overflow-hidden">
+                    <!-- Theme Toggle -->
+                    <div class="absolute top-4 right-4 sm:top-6 sm:right-6">
+                        <button id="theme-toggle" type="button" class="ios-btn w-10 h-10 rounded-full ios-glass border flex items-center justify-center text-gray-700 dark:text-amber-300 hover:scale-105 shadow-sm" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+                            <i id="theme-icon" class="fas fa-moon text-sm" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="relative inline-block mb-3.5">
                         <div class="p-1 rounded-full bg-gradient-to-tr from-blue-500 via-sky-400 to-indigo-500 shadow-xl">
-                            <img 
-                                src="pixel/perfil.png" 
-                                alt="UKAzXDA Profile" 
-                                class="w-24 h-24 sm:w-28 sm:h-28 md:w-36 md:h-36 rounded-full object-cover border-4 border-white shadow-inner transition duration-500 transform hover:scale-105"
-                                onerror="this.src='https://ui-avatars.com/api/?name=UKAzXDA&background=007aff&color=fff&size=256'"
+                            <img
+                                src="pixel/perfil.png"
+                                alt="Foto de perfil de UKAzXDA"
+                                class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full object-cover border-4 border-white dark:border-zinc-900 shadow-inner transition duration-500 transform hover:scale-105"
+                                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23007aff'/><stop offset='100%' stop-color='%234f46e5'/></linearGradient></defs><rect width='128' height='128' fill='url(%23g)'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='48'>UK</text></svg>'"
                             >
                         </div>
-                        <span class="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-full w-7 h-7 flex items-center justify-center border-2 border-white text-xs shadow-md" title="Orgulho TEA / Neurodivergente">
-                            <i class="fas fa-puzzle-piece text-[11px]"></i>
+                        <span class="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-full w-7 h-7 flex items-center justify-center border-2 border-white dark:border-zinc-900 text-xs shadow-md" title="Orgulho TEA / Neurodivergente" aria-label="Orgulho TEA / Neurodivergente">
+                            <i class="fas fa-puzzle-piece text-[11px]" aria-hidden="true"></i>
                         </span>
                     </div>
-                    <h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight">UKAzXDA</h1>
+
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">UKAzXDA</h1>
+                    <p class="mt-2 max-w-lg mx-auto text-xs sm:text-sm font-medium text-gray-600 dark:text-zinc-400 leading-relaxed">
+                        Software, firmware, eletrônica e personalização Android.
+                    </p>
+
                     <ul class="profile-topics" aria-label="Temas de ciência e tecnologia">
-                        <li class="profile-topic" aria-label="Física"><i class="fas fa-atom" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Química"><i class="fas fa-flask" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Matemática"><i class="fas fa-square-root-variable" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Lógica"><i class="fas fa-diagram-project" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Biologia"><i class="fas fa-dna" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Astronomia"><i class="fas fa-meteor" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Geologia"><i class="fas fa-mountain-sun" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Estatística"><i class="fas fa-chart-simple" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Computação"><i class="fas fa-laptop-code" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Programação"><i class="fas fa-code" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Engenharia"><i class="fas fa-gears" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Eletrônica"><i class="fas fa-microchip" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Firmware"><i class="fas fa-memory" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Robótica"><i class="fas fa-robot" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Impressão 3D"><i class="fas fa-cubes" aria-hidden="true"></i></li>
-                        <li class="profile-topic" aria-label="Android"><i class="fab fa-android" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Física" aria-label="Física"><i class="fas fa-atom" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Química" aria-label="Química"><i class="fas fa-flask" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Matemática" aria-label="Matemática"><i class="fas fa-square-root-variable" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Lógica" aria-label="Lógica"><i class="fas fa-diagram-project" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Biologia" aria-label="Biologia"><i class="fas fa-dna" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Astronomia" aria-label="Astronomia"><i class="fas fa-meteor" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Geologia" aria-label="Geologia"><i class="fas fa-mountain-sun" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Estatística" aria-label="Estatística"><i class="fas fa-chart-simple" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Computação" aria-label="Computação"><i class="fas fa-laptop-code" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Programação" aria-label="Programação"><i class="fas fa-code" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Engenharia" aria-label="Engenharia"><i class="fas fa-gears" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Eletrônica" aria-label="Eletrônica"><i class="fas fa-microchip" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Firmware" aria-label="Firmware"><i class="fas fa-memory" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Robótica" aria-label="Robótica"><i class="fas fa-robot" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Impressão 3D" aria-label="Impressão 3D"><i class="fas fa-cubes" aria-hidden="true"></i></li>
+                        <li class="profile-topic" tabindex="0" data-label="Android" aria-label="Android"><i class="fab fa-android" aria-hidden="true"></i></li>
                     </ul>
+
                     <!-- Links Sociais -->
-                    <div class="social-links mt-5 flex justify-center items-center gap-2.5 sm:gap-3">
-                        <a href="https://github.com/ukazxda" target="_blank" rel="noopener noreferrer" aria-label="Visitar perfil de UKAzXDA no GitHub" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-gray-900 hover:bg-black text-white text-xs font-semibold shadow-md transition-all ios-btn">
-                            <i class="fab fa-github text-sm sm:text-base"></i>
+                    <div class="social-links mt-6 flex flex-wrap justify-center items-center gap-2.5 sm:gap-3">
+                        <a href="https://github.com/ukazxda" target="_blank" rel="noopener noreferrer" aria-label="Visitar perfil de UKAzXDA no GitHub" class="ios-btn flex items-center gap-2 px-5 py-2.5 rounded-full bg-gray-900 hover:bg-black dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-semibold shadow-md">
+                            <i class="fab fa-github text-sm sm:text-base" aria-hidden="true"></i>
                             <span>GitHub</span>
                         </a>
-                        <a href="https://t.me/LimpoROMgrupo" target="_blank" rel="noopener noreferrer" aria-label="Entrar na comunidade do Telegram" class="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold shadow-md shadow-blue-500/20 transition-all ios-btn">
-                            <i class="fab fa-telegram text-sm sm:text-base"></i>
+                        <a href="https://t.me/LimpoROMgrupo" target="_blank" rel="noopener noreferrer" aria-label="Entrar na comunidade do Telegram" class="ios-btn flex items-center gap-2 px-5 py-2.5 rounded-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold shadow-md shadow-blue-500/20">
+                            <i class="fab fa-telegram text-sm sm:text-base" aria-hidden="true"></i>
                             <span>Comunidade</span>
                         </a>
                     </div>
                 </div>
             </section>
+
             <!-- Projects Grid Section -->
-            <section id="dev-projects" class="scroll-reveal" aria-labelledby="projects-heading">
-                <div id="projects-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+            <section id="dev-projects" class="scroll-reveal space-y-4" aria-labelledby="projects-heading">
+                <!-- Section Header + Filter Controls -->
+                <div class="ios-glass-card px-5 py-4 sm:px-6 sm:py-4 rounded-2xl sm:rounded-3xl shadow-ios-card dark:shadow-ios-card-dark flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                            <i class="fas fa-layer-group text-sm" aria-hidden="true"></i>
+                        </span>
+                        <h2 id="projects-heading" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight">Projetos</h2>
+                        <span id="projects-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400">0</span>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative w-full sm:w-60">
+                        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-zinc-500 pointer-events-none" aria-hidden="true"></i>
+                        <input
+                            id="project-search"
+                            type="search"
+                            placeholder="Buscar projeto..."
+                            aria-label="Buscar projeto"
+                            class="w-full pl-9 pr-8 py-2 rounded-xl bg-white/70 dark:bg-zinc-900/70 border border-gray-200/80 dark:border-zinc-700/80 text-xs font-medium text-gray-800 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition"
+                        >
+                        <button id="search-clear" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 text-xs p-1" aria-label="Limpar busca">
+                            <i class="fas fa-times-circle" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div id="category-filters" class="flex flex-wrap items-center gap-2 px-1" role="tablist" aria-label="Filtrar projetos por categoria"></div>
+
+                <!-- Cards Grid -->
+                <div id="projects-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"></div>
             </section>
         </main>
     </div>
+
     <!-- Fixed Project Modal Container -->
-    <div id="project-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md" aria-hidden="true" inert>
-        <div id="modal-content-box" class="modal-content relative bg-white flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+    <div id="project-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md sm:p-4" aria-hidden="true" inert>
+        <div id="modal-content-box" class="modal-content relative bg-white dark:bg-zinc-900 flex flex-col overflow-hidden shadow-ios-modal border border-white/20 dark:border-zinc-800" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
             <!-- Modal Header -->
-            <div class="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 bg-white/90 backdrop-blur-md border-b border-gray-200/80 select-none shrink-0 z-10">
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-3.5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-gray-200/80 dark:border-zinc-800 select-none shrink-0 z-10">
                 <div class="flex items-center gap-2 sm:gap-3 modal-header-anim overflow-hidden">
-                    <img src="pixel/perfil.png" alt="UKAzXDA" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-gray-200 shadow-sm shrink-0" onerror="this.src='https://ui-avatars.com/api/?name=UKAzXDA&background=007aff&color=fff&size=64'">
+                    <img src="pixel/perfil.png" alt="UKAzXDA" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-gray-200 dark:border-zinc-700 shadow-sm shrink-0" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23007aff'/><stop offset='100%' stop-color='%234f46e5'/></linearGradient></defs><rect width='128' height='128' fill='url(%23g)'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='48'>UK</text></svg>'">
                     <div class="flex items-center gap-1.5 sm:gap-2 overflow-hidden">
-                        <span class="font-bold text-xs sm:text-sm text-gray-900 tracking-tight shrink-0">UKAzXDA</span>
+                        <span class="font-bold text-xs sm:text-sm text-gray-900 dark:text-white tracking-tight shrink-0">UKAzXDA</span>
                         <span class="text-gray-400 text-xs shrink-0">/</span>
-                        <span id="modal-title" class="text-xs sm:text-sm font-semibold text-gray-600 truncate max-w-[130px] min-[380px]:max-w-[180px] sm:max-w-md">Projeto</span>
+                        <span id="modal-title" class="text-xs sm:text-sm font-semibold text-gray-600 dark:text-zinc-300 truncate max-w-[120px] min-[380px]:max-w-[180px] sm:max-w-md">Projeto</span>
                     </div>
                 </div>
-                <div class="flex items-center modal-header-anim shrink-0 ml-2">
-                    <button id="modal-close" type="button" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition ios-btn flex items-center gap-1.5 shadow-sm" aria-label="Fechar visualização do projeto" title="Fechar projeto">
-                        <i class="fas fa-times text-xs"></i>
+                <div class="flex items-center gap-2 modal-header-anim shrink-0 ml-2">
+                    <a id="modal-external" href="#" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-200 text-xs font-semibold transition ios-btn items-center gap-1.5" aria-label="Abrir projeto em nova aba" title="Abrir em nova aba">
+                        <i class="fas fa-external-link-alt text-[10px]" aria-hidden="true"></i>
+                        <span>Nova aba</span>
+                    </a>
+                    <button id="modal-close" type="button" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-red-50 hover:bg-red-100 dark:bg-red-500/15 dark:hover:bg-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold transition ios-btn flex items-center gap-1.5 shadow-sm" aria-label="Fechar visualização do projeto" title="Fechar projeto (Esc)">
+                        <i class="fas fa-times text-xs" aria-hidden="true"></i>
                         <span>Sair</span>
                     </button>
                 </div>
             </div>
             <!-- Modal Frame -->
-            <div class="flex-1 w-full bg-white relative iframe-wrapper">
-                <iframe id="project-iframe" class="w-full h-full border-none" src="" title="Visualização do projeto selecionado" allow="fullscreen; autoplay; accelerometer; gyroscope"></iframe>
+            <div class="flex-1 w-full bg-white dark:bg-zinc-950 relative iframe-wrapper">
+                <div id="modal-loader" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/90 dark:bg-zinc-950/90 z-10 transition-opacity duration-200">
+                    <div class="w-8 h-8 rounded-full border-2 border-blue-500/25 border-t-blue-500 animate-spin"></div>
+                    <span class="text-xs font-medium text-gray-500 dark:text-zinc-400">Carregando projeto...</span>
+                </div>
+                <iframe id="project-iframe" class="w-full h-full border-none" src="about:blank" title="Visualização do projeto selecionado" allow="fullscreen; autoplay; accelerometer; gyroscope"></iframe>
             </div>
         </div>
     </div>
 
     <!-- Footer -->
-    <footer class="relative z-10 py-5 text-center text-xs font-semibold text-gray-500 ios-glass border-t border-white/80 mt-8">
+    <footer class="relative z-10 py-5 text-center text-xs font-semibold text-gray-500 dark:text-zinc-400 ios-glass border-t mt-8">
         <div>© 2026 UKAzXDA</div>
     </footer>
 
@@ -366,7 +508,8 @@ const devProjects = [
         icon: "fab fa-android",
         category: "ANDROID",
         title: "Limpo ROMs",
-        description: "ROMs para o Galaxy J7 Prime."
+        description: "ROMs para o Galaxy J7 Prime.",
+        accent: "emerald"
     },
     {
         type: "modal",
@@ -375,6 +518,7 @@ const devProjects = [
         category: "3D Html",
         title: "TinkerCAD 3D",
         description: "Editor de modelagem 3D CAD em HTML único, para usar online ou offline.",
+        accent: "blue",
         links: [
             {
                 url: "dev/TinkerCAD/TinkerCAD3D.html",
@@ -392,10 +536,11 @@ const devProjects = [
     {
         type: "modal",
         path: "dev/Games/Aetheris3D.html",
-        icon: "fas fa-cube",
+        icon: "fas fa-gamepad",
         category: "JOGO OFFLINE",
         title: "Aetheris 3D",
         description: "Jogo de exploração 3D em HTML único, com dependências incorporadas para jogar offline.",
+        accent: "violet",
         links: [
             {
                 url: "dev/Games/Aetheris3D.html",
@@ -411,6 +556,7 @@ const devProjects = [
         category: "IA LOCAL",
         title: "Ollama Studio",
         description: "Painel web local para conversar com modelos e gerenciar o Ollama (versões Pro e Max).",
+        accent: "indigo",
         links: [
             {
                 url: "https://github.com/UKAzXDA/ollama_studios/releases/download/v1.0.0/ollama_studios-v1.0.0.zip",
@@ -430,6 +576,7 @@ const devProjects = [
         category: "FIRMWARE",
         title: "Neptune 3 Pro",
         description: "Marlin 2.1.1 Speed 4 Pro.",
+        accent: "amber",
         links: [
             {
                 url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro",
@@ -448,29 +595,147 @@ const devProjects = [
 ];
 // PROJETOS_END
 
+        const ACCENT_MAP = {
+            emerald: {
+                iconBg: "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+                badge: "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+            },
+            blue: {
+                iconBg: "bg-blue-500/12 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400",
+                badge: "bg-blue-500/10 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
+            },
+            violet: {
+                iconBg: "bg-violet-500/12 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400",
+                badge: "bg-violet-500/10 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
+            },
+            indigo: {
+                iconBg: "bg-indigo-500/12 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
+                badge: "bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
+            },
+            amber: {
+                iconBg: "bg-amber-500/12 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
+                badge: "bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+            }
+        };
+
+        let activeCategory = "ALL";
+        let searchQuery = "";
+        let previouslyFocusedElement = null;
+
+        function initTheme() {
+            let savedTheme = null;
+            try {
+                savedTheme = localStorage.getItem("ukazxda-theme");
+            } catch (e) {}
+            const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const useDark = savedTheme ? savedTheme === "dark" : prefersDark;
+            applyTheme(useDark, false);
+        }
+
+        function applyTheme(isDark, persist = true) {
+            const root = document.documentElement;
+            const icon = document.getElementById("theme-icon");
+            const meta = document.getElementById("theme-color-meta");
+            root.classList.toggle("dark", isDark);
+            if (icon) {
+                icon.className = isDark ? "fas fa-sun text-sm" : "fas fa-moon text-sm";
+            }
+            if (meta) {
+                meta.setAttribute("content", isDark ? "#0b0c10" : "#f2f2f7");
+            }
+            if (persist) {
+                try {
+                    localStorage.setItem("ukazxda-theme", isDark ? "dark" : "light");
+                } catch (e) {}
+            }
+        }
+
+        function renderCategoryFilters() {
+            const filterContainer = document.getElementById("category-filters");
+            filterContainer.innerHTML = "";
+
+            const categories = ["ALL", ...new Set(devProjects.map(p => p.category))];
+            categories.forEach(cat => {
+                const isActive = activeCategory === cat;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.setAttribute("role", "tab");
+                btn.setAttribute("aria-selected", String(isActive));
+                btn.className = isActive
+                    ? "ios-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-500 text-white shadow-sm shadow-blue-500/25"
+                    : "ios-btn px-3.5 py-1.5 rounded-full text-xs font-semibold ios-glass border text-gray-700 dark:text-zinc-300 hover:border-blue-400";
+                btn.textContent = cat === "ALL" ? "Todos" : cat.toUpperCase();
+                btn.addEventListener("click", () => {
+                    activeCategory = cat;
+                    renderCategoryFilters();
+                    loadProjects();
+                });
+                filterContainer.appendChild(btn);
+            });
+        }
+
         function loadProjects() {
             const container = document.getElementById("projects-container");
+            const countBadge = document.getElementById("projects-count");
             container.innerHTML = "";
 
-            if (!devProjects || devProjects.length === 0) {
-                const emptyState = document.createElement("p");
-                emptyState.className = "col-span-full ios-glass-card p-8 rounded-3xl text-center text-gray-500 text-sm";
-                emptyState.textContent = "Nenhum projeto publicado no momento.";
-                container.appendChild(emptyState);
+            const normalizedQuery = searchQuery.trim().toLowerCase();
+            const filtered = (devProjects || []).filter(proj => {
+                const matchesCat = activeCategory === "ALL" || proj.category === activeCategory;
+                const matchesQuery = !normalizedQuery ||
+                    proj.title.toLowerCase().includes(normalizedQuery) ||
+                    proj.description.toLowerCase().includes(normalizedQuery) ||
+                    proj.category.toLowerCase().includes(normalizedQuery);
+                return matchesCat && matchesQuery;
+            });
+
+            if (countBadge) {
+                countBadge.textContent = String(filtered.length);
+            }
+
+            if (filtered.length === 0) {
+                const emptyBox = document.createElement("div");
+                emptyBox.className = "col-span-full ios-glass-card p-8 rounded-3xl text-center space-y-3";
+                const msg = document.createElement("p");
+                msg.className = "text-gray-600 dark:text-zinc-400 text-sm font-medium";
+                msg.textContent = "Nenhum projeto encontrado com os filtros atuais.";
+                emptyBox.appendChild(msg);
+
+                if (activeCategory !== "ALL" || normalizedQuery) {
+                    const resetBtn = document.createElement("button");
+                    resetBtn.type = "button";
+                    resetBtn.className = "ios-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold shadow-sm";
+                    resetBtn.innerHTML = '<i class="fas fa-rotate-left text-[11px]" aria-hidden="true"></i><span>Limpar filtros</span>';
+                    resetBtn.addEventListener("click", () => {
+                        activeCategory = "ALL";
+                        searchQuery = "";
+                        const input = document.getElementById("project-search");
+                        const clearBtn = document.getElementById("search-clear");
+                        if (input) input.value = "";
+                        if (clearBtn) clearBtn.classList.add("hidden");
+                        renderCategoryFilters();
+                        loadProjects();
+                    });
+                    emptyBox.appendChild(resetBtn);
+                }
+                container.appendChild(emptyBox);
                 return;
             }
 
-            devProjects.forEach(proj => renderProjectCard(container, proj));
+            filtered.forEach(proj => renderProjectCard(container, proj));
         }
 
         function renderProjectCard(container, proj) {
+            const accent = ACCENT_MAP[proj.accent] || ACCENT_MAP.blue;
+
             const card = document.createElement("article");
-            card.className = "project-card ios-glass-card p-5 sm:p-6 rounded-2xl sm:rounded-3xl shadow-ios-card flex flex-col border border-white/80 group";
+            card.className = "project-card ios-glass-card p-5 sm:p-6 rounded-2xl sm:rounded-3xl shadow-ios-card dark:shadow-ios-card-dark flex flex-col group";
 
             const heading = document.createElement("div");
             heading.className = "flex items-center gap-4";
+
             const iconTile = document.createElement("span");
-            iconTile.className = "project-icon flex h-14 w-14 shrink-0 items-center justify-center text-2xl text-blue-600";
+            iconTile.className = `project-icon flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl text-2xl ${accent.iconBg}`;
             iconTile.setAttribute("aria-hidden", "true");
             const icon = document.createElement("i");
             icon.className = proj.icon;
@@ -478,18 +743,21 @@ const devProjects = [
             heading.appendChild(iconTile);
 
             const identity = document.createElement("div");
-            const category = document.createElement("p");
-            category.className = "text-[10px] font-bold tracking-[0.18em] text-blue-600";
+            identity.className = "min-w-0";
+            const category = document.createElement("span");
+            category.className = `inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-[0.14em] uppercase ${accent.badge}`;
             category.textContent = proj.category;
+
             const title = document.createElement("h3");
-            title.className = "mt-1 text-base sm:text-lg font-bold text-gray-900 tracking-tight";
+            title.className = "mt-1.5 text-base sm:text-lg font-bold text-gray-900 dark:text-white tracking-tight truncate";
             title.textContent = proj.title;
+
             identity.append(category, title);
             heading.appendChild(identity);
             card.appendChild(heading);
 
             const description = document.createElement("p");
-            description.className = "mt-5 text-sm leading-6 text-gray-600";
+            description.className = "mt-4 text-sm leading-relaxed text-gray-600 dark:text-zinc-300";
             description.textContent = proj.description;
             card.appendChild(description);
 
@@ -499,17 +767,18 @@ const devProjects = [
             if (proj.type === "modal") {
                 const button = document.createElement("button");
                 button.type = "button";
-                button.className = "ios-btn flex-1 rounded-xl bg-blue-500 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-600";
+                button.className = "ios-btn flex-1 min-w-[120px] rounded-xl bg-blue-500 hover:bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-500/20 flex items-center justify-center gap-1.5";
                 button.setAttribute("aria-label", `Abrir ${proj.title}`);
                 const buttonIcon = document.createElement("i");
-                buttonIcon.className = "fas fa-arrow-up-right-from-square mr-1.5";
+                buttonIcon.className = "fas fa-play text-[10px]";
                 buttonIcon.setAttribute("aria-hidden", "true");
                 button.append(buttonIcon, document.createTextNode("Ver projeto"));
                 button.addEventListener("click", () => openProjectModal(proj.path, proj.title));
                 actions.appendChild(button);
             }
 
-            (proj.links || []).forEach(link => {
+            (proj.links || []).forEach((link, idx) => {
+                const isPrimary = proj.type !== "modal" && idx === 0;
                 const anchor = document.createElement("a");
                 anchor.href = link.url;
                 if (link.download) {
@@ -518,55 +787,97 @@ const devProjects = [
                     anchor.target = "_blank";
                     anchor.rel = "noopener noreferrer";
                 }
-                anchor.className = "ios-btn flex-1 rounded-xl bg-blue-500 px-4 py-2.5 text-center text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-600";
+                anchor.className = isPrimary
+                    ? "ios-btn flex-1 min-w-[110px] rounded-xl bg-blue-500 hover:bg-blue-600 px-4 py-2.5 text-center text-xs font-semibold text-white shadow-md shadow-blue-500/20 flex items-center justify-center gap-1.5"
+                    : "ios-btn flex-1 min-w-[110px] rounded-xl bg-gray-900/5 hover:bg-gray-900/10 dark:bg-white/10 dark:hover:bg-white/15 border border-gray-200/80 dark:border-white/10 px-4 py-2.5 text-center text-xs font-semibold text-gray-800 dark:text-zinc-100 flex items-center justify-center gap-1.5";
                 anchor.setAttribute("aria-label", link.ariaLabel || `${link.label} ${proj.title}`);
-                const icon = document.createElement("i");
-                icon.className = link.icon + " mr-1.5";
-                icon.setAttribute("aria-hidden", "true");
-                anchor.append(icon, document.createTextNode(link.label));
+                const linkIcon = document.createElement("i");
+                linkIcon.className = link.icon;
+                linkIcon.setAttribute("aria-hidden", "true");
+                anchor.append(linkIcon, document.createTextNode(link.label));
                 actions.appendChild(anchor);
             });
 
             card.appendChild(actions);
-
             container.appendChild(card);
         }
 
-        let previouslyFocusedElement = null;
-
         function openProjectModal(url, title) {
-            const modal = document.getElementById('project-modal');
-            const iframe = document.getElementById('project-iframe');
-            const modalTitle = document.getElementById('modal-title');
+            const modal = document.getElementById("project-modal");
+            const iframe = document.getElementById("project-iframe");
+            const modalTitle = document.getElementById("modal-title");
+            const loader = document.getElementById("modal-loader");
+            const externalLink = document.getElementById("modal-external");
+            const pageShell = document.getElementById("page-shell");
+
             previouslyFocusedElement = document.activeElement;
             modalTitle.textContent = title;
-            modal.classList.add('modal-active');
-            modal.setAttribute('aria-hidden', 'false');
+            if (externalLink) externalLink.href = url;
+            if (loader) {
+                loader.classList.remove("opacity-0", "pointer-events-none");
+            }
+
+            modal.classList.add("modal-active");
+            modal.setAttribute("aria-hidden", "false");
             modal.inert = false;
-            document.body.style.overflow = 'hidden';
+            if (pageShell) pageShell.inert = true;
+            document.body.style.overflow = "hidden";
             iframe.src = url;
-            document.getElementById('modal-close').focus();
+            document.getElementById("modal-close").focus();
         }
 
         function closeProjectModal() {
-            const modal = document.getElementById('project-modal');
-            const iframe = document.getElementById('project-iframe');
+            const modal = document.getElementById("project-modal");
+            const iframe = document.getElementById("project-iframe");
+            const pageShell = document.getElementById("page-shell");
 
-            if (modal.getAttribute('aria-hidden') === 'true') return;
-            modal.classList.remove('modal-active');
-            modal.setAttribute('aria-hidden', 'true');
+            if (modal.getAttribute("aria-hidden") === "true") return;
+            modal.classList.remove("modal-active");
+            modal.setAttribute("aria-hidden", "true");
             modal.inert = true;
-            iframe.src = 'about:blank';
-            document.body.style.overflow = '';
+            if (pageShell) pageShell.inert = false;
+            iframe.src = "about:blank";
+            document.body.style.overflow = "";
             if (previouslyFocusedElement) previouslyFocusedElement.focus();
         }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeProjectModal();
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeProjectModal();
         });
 
         document.addEventListener("DOMContentLoaded", () => {
+            initTheme();
+            renderCategoryFilters();
             loadProjects();
+
+            document.getElementById("theme-toggle").addEventListener("click", () => {
+                const isDark = !document.documentElement.classList.contains("dark");
+                applyTheme(isDark, true);
+            });
+
+            const searchInput = document.getElementById("project-search");
+            const searchClear = document.getElementById("search-clear");
+            searchInput.addEventListener("input", (e) => {
+                searchQuery = e.target.value;
+                searchClear.classList.toggle("hidden", !searchQuery);
+                loadProjects();
+            });
+            searchClear.addEventListener("click", () => {
+                searchQuery = "";
+                searchInput.value = "";
+                searchClear.classList.add("hidden");
+                searchInput.focus();
+                loadProjects();
+            });
+
+            const iframe = document.getElementById("project-iframe");
+            const loader = document.getElementById("modal-loader");
+            iframe.addEventListener("load", () => {
+                if (loader && iframe.src !== "about:blank") {
+                    loader.classList.add("opacity-0", "pointer-events-none");
+                }
+            });
+
             document.getElementById("modal-close").addEventListener("click", closeProjectModal);
             document.getElementById("project-modal").addEventListener("click", event => {
                 if (event.target.id === "project-modal") closeProjectModal();
@@ -576,14 +887,14 @@ const devProjects = [
                 const observer = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
                         if (entry.isIntersecting) {
-                            entry.target.classList.add('visible');
+                            entry.target.classList.add("visible");
                             observer.unobserve(entry.target);
                         }
                     });
                 }, { threshold: 0.1 });
-                document.querySelectorAll('.scroll-reveal:not(.visible)').forEach(el => observer.observe(el));
+                document.querySelectorAll(".scroll-reveal:not(.visible)").forEach(el => observer.observe(el));
             } else {
-                document.querySelectorAll('.scroll-reveal').forEach(el => el.classList.add('visible'));
+                document.querySelectorAll(".scroll-reveal").forEach(el => el.classList.add("visible"));
             }
         });
     </script>
