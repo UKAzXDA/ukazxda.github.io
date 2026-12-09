@@ -789,6 +789,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
     { id: 'vpulley',      name: 'Roldana V',        cat: 'generators', isHole: false, type: 'vpulley',     color: '#455a64' },
     { id: 'linbearing',   name: 'Rolamento Linear', cat: 'generators', isHole: false, type: 'linbearing',  color: '#94a3b8' },
     { id: 'planetary',    name: 'Planetário',       cat: 'generators', isHole: false, type: 'planetary',   color: '#fb8c00' },
+    { id: 'helical',      name: 'Eng. Helicoidal',  cat: 'generators', isHole: false, type: 'helical',    color: '#f59e0b' },
+    { id: 'bevel',        name: 'Eng. Cônica',      cat: 'generators', isHole: false, type: 'bevel',      color: '#ef6c00' },
+    { id: 'worm',         name: 'Sem-fim',          cat: 'generators', isHole: false, type: 'worm',       color: '#b0bec5' },
+    { id: 'ringgear',     name: 'Coroa Interna',    cat: 'generators', isHole: false, type: 'ringgear',   color: '#fb8c00' },
+    { id: 'sprocket',     name: 'Roda Dentada',     cat: 'generators', isHole: false, type: 'sprocket',   color: '#78909c' },
+    { id: 'spline',       name: 'Eixo Estriado',    cat: 'generators', isHole: false, type: 'spline',     color: '#cbd5e1' },
+    { id: 'cam',          name: 'Came',             cat: 'generators', isHole: false, type: 'cam',        color: '#8d6e63' },
+    { id: 'spiral',       name: 'Mola Espiral',     cat: 'generators', isHole: false, type: 'spiral',     color: '#90a4ae' },
+    { id: 'conespring',   name: 'Mola Cônica',      cat: 'generators', isHole: false, type: 'conespring', color: '#607d8b' },
+    { id: 'chain',        name: 'Corrente',         cat: 'generators', isHole: false, type: 'chain',      color: '#546e7a' },
     { id: 'tslot',        name: 'Perfil 2020',    cat: 'generators', isHole: false, type: 'tslot',      color: '#9aa5b1' },
   ];
 
@@ -1661,6 +1671,98 @@ Check your Browserslist config to be sure that your targets are set up correctly
         break;
       }
       case 'planetary': geom = planetary(clampN(p.height || 8, 4, 20)); break;
+      case 'helical': {
+        const N = clampN(Math.round(p.teeth || 20), 12, 48), h = clampN(p.height || 14, 6, 30), beta = clampN(p.angle || 25, 5, 40) * Math.PI / 180;
+        const herr = Math.round(p.herring ?? 0) === 1, rp = N / 2, base = gearPts(N, rp + 1, rp - 1.25, 0);
+        const twAll = h * Math.tan(beta) / rp, bore = clampN(p.bore ?? 4, 0, rp - 3);
+        const tw = t => herr ? (twAll / 2) * (1 - Math.abs(2 * t - 1)) : twAll * t;
+        geom = loftGeo(t => { const a = tw(t), c = Math.cos(a), sn = Math.sin(a); return base.map(([x, y]) => [x * c - y * sn, x * sn + y * c]); }, bore, h, herr ? 24 : 16);
+        break;
+      }
+      case 'bevel': {
+        const N = clampN(Math.round(p.teeth || 18), 10, 40), h = clampN(p.height || 12, 6, 24), sc = clampN(p.cone || 0.6, 0.35, 0.9), rp = N / 2;
+        const base = gearPts(N, rp + 1, rp - 1.25, 0), bore = clampN(p.bore ?? 4, 0, rp * sc - 3);
+        geom = loftGeo(t => { const k = 1 - (1 - sc) * t; return base.map(([x, y]) => [x * k, y * k]); }, bore, h, 2);
+        break;
+      }
+      case 'worm': {
+        const S = clampN(Math.round(p.starts || 1), 1, 3), h = clampN(p.length || 40, 20, 80), lead = clampN(p.lead || 10, 4, 20), bore = clampN(p.bore ?? 2, 0, 3);
+        const K = 96, R0 = 5.5, A = 1.7, n = clampN(Math.ceil(h / lead * 28), 14, 180), th = Math.tanh(1.4);
+        geom = loftGeo(t => {
+          const ph = 2 * Math.PI * (h * t) / lead, o = [];
+          for (let i = 0; i < K; i++) { const a = i / K * Math.PI * 2, r = R0 + A * Math.tanh(1.4 * Math.cos(S * (a - ph))) / th; o.push([Math.cos(a) * r, Math.sin(a) * r]); }
+          return o;
+        }, bore, h, n);
+        break;
+      }
+      case 'ringgear': {
+        const N = clampN(Math.round(p.teeth || 36), 24, 72), h = clampN(p.height || 8, 4, 30), rp = N / 2;
+        const sh = new THREE.Shape(); sh.absarc(0, 0, rp + 5.25, 0, Math.PI * 2, false); polyHole(sh, gearPts(N, rp - 1, rp + 1.25, 0));
+        geom = extr(sh, h).rotateX(-Math.PI / 2);
+        break;
+      }
+      case 'sprocket': {
+        const N = clampN(Math.round(p.teeth || 16), 10, 40), bore = clampN(p.bore ?? 5, 3, 12), P = 9.525, rr = 2.6;
+        const rp = P / (2 * Math.sin(Math.PI / N)), rt = P * (0.6 + 1 / Math.tan(Math.PI / N)) / 2, st = Math.PI * 2 / N, th = 0.125 * P / rt, pts = [];
+        for (let i = 0; i < N; i++) {
+          const ga = (i + 0.5) * st, cx = rp * Math.cos(ga), cy = rp * Math.sin(ga);
+          for (let k = 0; k <= 8; k++) { const a = ga + Math.PI + 1.15 - 2.3 * k / 8; pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); }
+          const ta = (i + 1) * st;
+          pts.push([rt * Math.cos(ta - th), rt * Math.sin(ta - th)], [rt * Math.cos(ta + th), rt * Math.sin(ta + th)]);
+        }
+        const plate = polyShape(pts); hole2(plate, 0, 0, bore);
+        if (rp * 0.48 > bore + 5) for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; hole2(plate, Math.cos(a) * rp * 0.62, Math.sin(a) * rp * 0.62, rp * 0.14); }
+        geom = mergeGeometriesSimple([extr(plate, 4).rotateX(-Math.PI / 2), genRing(bore + 4, bore, 8)]);
+        break;
+      }
+      case 'spline': {
+        const N = clampN(Math.round(p.splines || 10), 6, 24), R = clampN(p.dia || 16, 8, 30) / 2, L = clampN(p.length || 40, 20, 100);
+        geom = extr(polyShape(gearPts(N, R, R * 0.82, 0)), L).rotateX(-Math.PI / 2);
+        break;
+      }
+      case 'cam': {
+        const rb = 11, lift = clampN(p.lift || 6, 2, 12), th = clampN(p.thick || 10, 6, 20), bore = clampN(p.bore ?? 4, 2, 8);
+        const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, pts = [];
+        for (let i = 0; i < 180; i++) { const u = i / 180, a = u * Math.PI * 2, r = rb + lift * (sm((u - 0.15) / 0.3) - sm((u - 0.65) / 0.3)); pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
+        const sh = polyShape(pts); hole2(sh, 0, 0, bore);
+        geom = extr(sh, th).rotateX(-Math.PI / 2);
+        break;
+      }
+      case 'spiral': {
+        const turns = clampN(p.turns || 4, 2, 8), thk = clampN(p.thk || 1.2, 0.8, 3), h = clampN(p.height || 8, 4, 20), r0 = 4, b = thk * 2.4 / (Math.PI * 2);
+        const K = Math.round(turns * 48), out = [], inn = [];
+        for (let i = 0; i <= K; i++) { const a = i / K * turns * Math.PI * 2, r = r0 + b * a; out.push([Math.cos(a) * (r + thk), Math.sin(a) * (r + thk)]); inn.push([Math.cos(a) * r, Math.sin(a) * r]); }
+        geom = extr(polyShape(out.concat(inn.reverse())), h).rotateX(-Math.PI / 2);
+        break;
+      }
+      case 'conespring': {
+        const turns = clampN(Math.round(p.turns || 6), 3, 12), R0 = clampN(p.dia || 24, 12, 40) / 2, steps = turns * 24, pts = [];
+        for (let i = 0; i <= steps; i++) { const f = i / steps, a = f * turns * Math.PI * 2, r = R0 * (1 - 0.68 * f); pts.push(new THREE.Vector3(Math.cos(a) * r, f * turns * 4.2, Math.sin(a) * r)); }
+        geom = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), steps * 2, 1.1, 8, false);
+        geom.computeBoundingBox(); geom.translate(0, -geom.boundingBox.min.y, 0);
+        break;
+      }
+      case 'chain': {
+        const n = clampN(Math.round(p.links || 12), 4, 30), P = 9.525, hp = 4.1, t = 1, rh = 5.2, parts = [];
+        const plate = (x0, x1, z0) => {
+          const sh = new THREE.Shape();
+          sh.absarc(x1, 0, hp, -Math.PI / 2, Math.PI / 2, false); sh.absarc(x0, 0, hp, Math.PI / 2, Math.PI * 1.5, false); sh.closePath();
+          hole2(sh, x0, 0, 1.15); hole2(sh, x1, 0, 1.15);
+          return extr(sh, t).translate(0, 0, z0);
+        };
+        for (let i = 0; i < n; i++) {
+          const zs = i % 2 === 0 ? [0, rh + t] : [-t - 0.25, rh + 2 * t + 0.25];
+          parts.push(plate(i * P, (i + 1) * P, zs[0]), plate(i * P, (i + 1) * P, zs[1]));
+        }
+        const pinL = rh + 4 * t + 0.5;
+        for (let i = 0; i <= n; i++) {
+          parts.push(new THREE.CylinderGeometry(1.05, 1.05, pinL, 12).rotateX(Math.PI / 2).translate(i * P, 0, (rh + 2 * t) / 2));
+          parts.push(genRing(2.54, 1.2, rh).rotateX(Math.PI / 2).translate(i * P, 0, t));
+        }
+        parts.forEach(g => g.translate(-n * P / 2, 0, t + 0.25).rotateX(-Math.PI / 2));
+        geom = mergeGeometriesSimple(parts);
+        break;
+      }
       case 'custom':
         geom = item.customGeom ? item.customGeom.clone() : new THREE.BoxGeometry(20, 20, 20).translate(0, 10, 0);
         break;
@@ -1758,6 +1860,41 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const ring = new THREE.Shape(); ring.absarc(0, 0, 23, 0, Math.PI * 2, false); polyHole(ring, gearPts(R, 17, 19.25, ringRot)); parts.push(extr(ring, h));
     parts.forEach(g => g.rotateX(-Math.PI / 2));
     return mergeGeometriesSimple(parts);
+  }
+
+  // Extrusão por fatias: cada fatia pode ter escala/rotação própria (helicoidal, cônica, sem-fim...)
+  function loftGeo(outlineFn, holeR, h, n) {
+    const pos = [], push = (...v) => pos.push(...v), S = [];
+    for (let i = 0; i <= n; i++) S.push({ z: h * i / n, pts: outlineFn(i / n) });
+    const M = S[0].pts.length;
+    for (let i = 0; i < n; i++) for (let j = 0; j < M; j++) {
+      const k = (j + 1) % M, A = S[i], B = S[i + 1];
+      const p0 = [...A.pts[j], A.z], p1 = [...A.pts[k], A.z], p2 = [...B.pts[k], B.z], p3 = [...B.pts[j], B.z];
+      push(...p0, ...p1, ...p2, ...p0, ...p2, ...p3);
+    }
+    if (holeR > 0) {
+      const K = 24;
+      for (let j = 0; j < K; j++) {
+        const a0 = j / K * Math.PI * 2, a1 = (j + 1) / K * Math.PI * 2;
+        const q0 = [Math.cos(a0) * holeR, Math.sin(a0) * holeR, 0], q1 = [Math.cos(a1) * holeR, Math.sin(a1) * holeR, 0];
+        const q2 = [q1[0], q1[1], h], q3 = [q0[0], q0[1], h];
+        push(...q0, ...q2, ...q1, ...q0, ...q3, ...q2);
+      }
+    }
+    const cap = (pts, z, flip) => {
+      const sh = polyShape(pts); if (holeR > 0) hole2(sh, 0, 0, holeR);
+      const g = new THREE.ShapeGeometry(sh, 24), pp = g.attributes.position;
+      const ix = g.index ? Array.from(g.index.array) : Array.from({ length: pp.count }, (_, i) => i);
+      for (let i = 0; i < ix.length; i += 3) {
+        const t = flip ? [ix[i], ix[i + 2], ix[i + 1]] : [ix[i], ix[i + 1], ix[i + 2]];
+        for (const v of t) push(pp.getX(v), pp.getY(v), z);
+      }
+    };
+    cap(S[0].pts, 0, true); cap(S[n].pts, h, false);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    return g.rotateX(-Math.PI / 2);
   }
 
   function mergeGeometriesSimple(geoms) {
@@ -3618,6 +3755,103 @@ Check your Browserslist config to be sure that your targets are set up correctly
       addParamSlider(wrap, 'Altura', item.params.height || 8, 4, 20, 1, (v) => {
         item.params.height = v; rebuildItemMesh(item); rebuildGizmos();
       });
+    } else if (item.type === 'helical') {
+      addParamSlider(wrap, 'Dentes', item.params.teeth || 20, 12, 48, 1, (v) => {
+        item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Altura', item.params.height || 14, 6, 30, 1, (v) => {
+        item.params.height = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Ângulo da Hélice (°)', item.params.angle || 25, 5, 40, 1, (v) => {
+        item.params.angle = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore ?? 4, 0, 8, 0.5, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Espinha de peixe (0 não · 1 sim)', item.params.herring ?? 0, 0, 1, 1, (v) => {
+        item.params.herring = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'bevel') {
+      addParamSlider(wrap, 'Dentes', item.params.teeth || 18, 10, 40, 1, (v) => {
+        item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Altura', item.params.height || 12, 6, 24, 1, (v) => {
+        item.params.height = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Cone (escala do topo)', item.params.cone || 0.6, 0.35, 0.9, 0.05, (v) => {
+        item.params.cone = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore ?? 4, 0, 8, 0.5, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'worm') {
+      addParamSlider(wrap, 'Entradas', item.params.starts || 1, 1, 3, 1, (v) => {
+        item.params.starts = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Comprimento', item.params.length || 40, 20, 80, 5, (v) => {
+        item.params.length = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Passo da Hélice', item.params.lead || 10, 4, 20, 1, (v) => {
+        item.params.lead = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore ?? 2, 0, 3, 0.5, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'ringgear') {
+      addParamSlider(wrap, 'Dentes', item.params.teeth || 36, 24, 72, 1, (v) => {
+        item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Altura', item.params.height || 8, 4, 30, 1, (v) => {
+        item.params.height = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'sprocket') {
+      addParamSlider(wrap, 'Dentes', item.params.teeth || 16, 10, 40, 1, (v) => {
+        item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore ?? 5, 3, 12, 0.5, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'spline') {
+      addParamSlider(wrap, 'Estrias', item.params.splines || 10, 6, 24, 1, (v) => {
+        item.params.splines = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Diâmetro', item.params.dia || 16, 8, 30, 1, (v) => {
+        item.params.dia = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Comprimento', item.params.length || 40, 20, 100, 5, (v) => {
+        item.params.length = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'cam') {
+      addParamSlider(wrap, 'Elevação', item.params.lift || 6, 2, 12, 0.5, (v) => {
+        item.params.lift = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Espessura', item.params.thick || 10, 6, 20, 1, (v) => {
+        item.params.thick = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore ?? 4, 2, 8, 0.5, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'spiral') {
+      addParamSlider(wrap, 'Voltas', item.params.turns || 4, 2, 8, 1, (v) => {
+        item.params.turns = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Espessura da Lâmina', item.params.thk || 1.2, 0.8, 3, 0.2, (v) => {
+        item.params.thk = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Altura', item.params.height || 8, 4, 20, 1, (v) => {
+        item.params.height = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'conespring') {
+      addParamSlider(wrap, 'Voltas', item.params.turns || 6, 3, 12, 1, (v) => {
+        item.params.turns = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Diâmetro da Base', item.params.dia || 24, 12, 40, 1, (v) => {
+        item.params.dia = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'chain') {
+      addParamSlider(wrap, 'Elos', item.params.links || 12, 4, 30, 1, (v) => {
+        item.params.links = v; rebuildItemMesh(item); rebuildGizmos();
+      });
     }
   }
 
@@ -3834,6 +4068,26 @@ Check your Browserslist config to be sure that your targets are set up correctly
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="10" y="14" width="28" height="20" rx="3" fill="${c}" ${stripe}/><path d="M16,14 v20 M32,14 v20" stroke="rgba(0,0,0,0.35)" stroke-width="1.5"/><ellipse cx="38" cy="24" rx="2.4" ry="6" fill="#f8fafc" stroke="rgba(0,0,0,0.25)"/></svg>`;
       case 'planetary':
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="17" fill="none" stroke="${c}" stroke-width="4.5" stroke-dasharray="3 2.2"/><circle cx="24" cy="24" r="5" fill="${c}" ${stripe}/><circle cx="24" cy="14" r="3.6" fill="${c}" ${stripe}/><circle cx="32.7" cy="29" r="3.6" fill="${c}" ${stripe}/><circle cx="15.3" cy="29" r="3.6" fill="${c}" ${stripe}/></svg>`;
+      case 'helical':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="13" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="4.5 2.5"/><circle cx="24" cy="24" r="9" fill="${c}" fill-opacity="0.85" ${stripe}/><path d="M16,30 L32,18" stroke="#fff" stroke-opacity="0.6" stroke-width="1.6"/><circle cx="24" cy="24" r="3" fill="#f8fafc"/></svg>`;
+      case 'bevel':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="12,34 36,34 30,14 18,14" fill="${c}" ${stripe}/><path d="M15,28 l-3,-1 M19,24 l-3,-1 M33,28 l3,-1 M29,24 l3,-1" stroke="${c}" stroke-width="3"/><ellipse cx="24" cy="14" rx="6" ry="2" fill="#f8fafc" stroke="rgba(0,0,0,0.25)"/></svg>`;
+      case 'worm':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="8" y="17" width="32" height="14" rx="6" fill="${c}" ${stripe}/><path d="M14,17 l4,14 M21,17 l4,14 M28,17 l4,14 M35,17 l3,11" stroke="rgba(0,0,0,0.35)" stroke-width="2"/></svg>`;
+      case 'ringgear':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="16" fill="${c}" ${stripe}/><circle cx="24" cy="24" r="11" fill="#f8fafc"/><circle cx="24" cy="24" r="11" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="3 3"/></svg>`;
+      case 'sprocket':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="14" fill="none" stroke="${c}" stroke-width="6" stroke-dasharray="3.2 2.8"/><circle cx="24" cy="24" r="10" fill="${c}" fill-opacity="0.85" ${stripe}/><circle cx="24" cy="24" r="3.5" fill="#f8fafc"/><circle cx="24" cy="17" r="1.6" fill="#f8fafc"/><circle cx="30" cy="27" r="1.6" fill="#f8fafc"/><circle cx="18" cy="27" r="1.6" fill="#f8fafc"/></svg>`;
+      case 'spline':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="17" y="8" width="14" height="32" rx="2" fill="${c}" ${stripe}/><path d="M20,8 v32 M24,8 v32 M28,8 v32" stroke="rgba(0,0,0,0.3)" stroke-width="1.6"/></svg>`;
+      case 'cam':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><path d="M24,8 C34,8 40,16 38,26 C36,36 28,40 20,38 C12,36 10,26 14,18 C16,12 20,8 24,8z" fill="${c}" ${stripe}/><circle cx="22" cy="26" r="4" fill="#f8fafc"/></svg>`;
+      case 'spiral':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><path d="M24,24 m0,-2 a2,2 0 1,1 2,2 a4,4 0 1,1 -4,-4 a7,7 0 1,1 7,7 a10,10 0 1,1 -10,-10 a13,13 0 1,1 13,13" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+      case 'conespring':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><path d="M10,38 C40,38 40,33 10,33 C36,33 36,28 14,28 C34,28 34,23 16,23 C30,23 30,18 19,18 C27,18 27,13 22,13" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+      case 'chain':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="5" y="19" width="14" height="10" rx="5" fill="${c}" ${stripe}/><rect x="17" y="19" width="14" height="10" rx="5" fill="${c}" fill-opacity="0.7" ${stripe}/><rect x="29" y="19" width="14" height="10" rx="5" fill="${c}" ${stripe}/><circle cx="11" cy="24" r="1.6" fill="#f8fafc"/><circle cx="24" cy="24" r="1.6" fill="#f8fafc"/><circle cx="37" cy="24" r="1.6" fill="#f8fafc"/></svg>`;
       default:
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="24,8 38,16 38,32 24,40 10,32 10,16" fill="${c}" ${stripe}/></svg>`;
     }
