@@ -374,15 +374,55 @@ const devProjects = [
         icon: "fas fa-cube",
         category: "3D Html",
         title: "TinkerCAD 3D",
-        description: "Editor de modelagem 3D CAD."
+        description: "Editor de modelagem 3D CAD em HTML único, para usar online ou offline.",
+        links: [
+            {
+                url: "dev/TinkerCAD/TinkerCAD3D.html",
+                label: "Baixar HTML",
+                icon: "fas fa-download",
+                download: true
+            },
+            {
+                url: "https://github.com/UKAzXDA/TinkerCAD3D-Offline",
+                label: "GitHub",
+                icon: "fab fa-github"
+            }
+        ]
     },
     {
         type: "modal",
         path: "dev/Games/Aetheris3D.html",
         icon: "fas fa-cube",
-        category: "3D Html",
+        category: "JOGO OFFLINE",
         title: "Aetheris 3D",
-        description: "Jogo infinito."
+        description: "Jogo de exploração 3D em HTML único, com dependências incorporadas para jogar offline.",
+        links: [
+            {
+                url: "dev/Games/Aetheris3D.html",
+                label: "Baixar HTML",
+                icon: "fas fa-download",
+                download: true
+            }
+        ]
+    },
+    {
+        type: "links",
+        icon: "fas fa-robot",
+        category: "IA LOCAL",
+        title: "Ollama Studio",
+        description: "Painel web local para conversar com modelos e gerenciar o Ollama (versões Pro e Max).",
+        links: [
+            {
+                url: "https://github.com/UKAzXDA/ollama_studios/releases/download/v1.0.0/ollama_studios-v1.0.0.zip",
+                label: "Baixar ZIP",
+                icon: "fas fa-download"
+            },
+            {
+                url: "https://github.com/UKAzXDA/ollama_studios",
+                label: "GitHub",
+                icon: "fab fa-github"
+            }
+        ]
     },
     {
         type: "links",
@@ -394,12 +434,14 @@ const devProjects = [
             {
                 url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro",
                 label: "Código",
-                icon: "fab fa-github"
+                icon: "fab fa-github",
+                ariaLabel: "Ver código e informações do projeto Neptune 3 Pro"
             },
             {
                 url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro/releases/download/v1.0.0/ZNP_ROBIN_NANO.bin",
                 label: "Baixar",
-                icon: "fas fa-download"
+                icon: "fas fa-download",
+                ariaLabel: "Baixar firmware Marlin para Neptune 3 Pro"
             }
         ]
     }
@@ -470,10 +512,14 @@ const devProjects = [
             (proj.links || []).forEach(link => {
                 const anchor = document.createElement("a");
                 anchor.href = link.url;
-                anchor.target = "_blank";
-                anchor.rel = "noopener noreferrer";
+                if (link.download) {
+                    anchor.setAttribute("download", "");
+                } else {
+                    anchor.target = "_blank";
+                    anchor.rel = "noopener noreferrer";
+                }
                 anchor.className = "ios-btn flex-1 rounded-xl bg-blue-500 px-4 py-2.5 text-center text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-600";
-                anchor.setAttribute("aria-label", link.label === "Baixar" ? "Baixar firmware Marlin" : "Ver código e informações do projeto Marlin");
+                anchor.setAttribute("aria-label", link.ariaLabel || `${link.label} ${proj.title}`);
                 const icon = document.createElement("i");
                 icon.className = link.icon + " mr-1.5";
                 icon.setAttribute("aria-hidden", "true");
