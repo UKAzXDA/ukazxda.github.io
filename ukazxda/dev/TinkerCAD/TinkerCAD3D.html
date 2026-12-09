@@ -320,7 +320,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         Projetos
       </button>
-      <button id="btnNewProject"></button> <!-- Esta linha não faz sentido ter, pois a risco de perder projetos 3d em um click acidentalmente. -->
+      <button id="btnNewProject" class="tk-btn-pill" title="Novo projeto limpo">Novo</button>
       <button id="btnImport" class="tk-btn-pill" title="Importar arquivo .STL ou projeto .JSON">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         Importar
@@ -772,13 +772,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
     { id: 'nut',           name: 'Porca',         cat: 'generators', isHole: false, type: 'nut',        color: '#90a4ae' },
     { id: 'gear',          name: 'Engrenagem',    cat: 'generators', isHole: false, type: 'gear',       color: '#fb8c00' },
     { id: 'spring',        name: 'Mola',          cat: 'generators', isHole: false, type: 'spring',     color: '#26a69a' },
-    { id: 'washer',        name: 'Arruela',       cat: 'generators', isHole: false, type: 'washer',     color: '#607d8b' },
     { id: 'gear_smooth',   name: 'Engren. Suave', cat: 'generators', isHole: false, type: 'gear_smooth', color: '#cbd5e1' },
     { id: 'bearing',       name: 'Rolamento',     cat: 'generators', isHole: false, type: 'bearing',     color: '#94a3b8' },
     { id: 'rack',          name: 'Cremalheira',   cat: 'generators', isHole: false, type: 'rack',        color: '#ff7043' },
-    { id: 'ibeam',         name: 'Viga I',        cat: 'generators', isHole: false, type: 'ibeam',       color: '#546e7a' },
-    { id: 'nema17',        name: 'Motor NEMA 17', cat: 'generators', isHole: false, type: 'nema17',      color: '#37474f' },
-    { id: 'nema_mount',    name: 'Suporte NEMA',  cat: 'generators', isHole: false, type: 'nema_mount',  color: '#455a64' },
+    { id: 'pulley',        name: 'Polia GT2',     cat: 'generators', isHole: false, type: 'pulley',      color: '#455a64' },
+    { id: 'standoff',      name: 'Espaçador Hex', cat: 'generators', isHole: false, type: 'standoff',    color: '#b0bec5' },
+    { id: 'knob',          name: 'Botão Serrilhado', cat: 'generators', isHole: false, type: 'knob',     color: '#37474f' },
+    { id: 'tslot',         name: 'Perfil 2020',   cat: 'generators', isHole: false, type: 'tslot',       color: '#9aa5b1' },
+    { id: 'nema17_mount',  name: 'Suporte NEMA 17', cat: 'generators', isHole: false, type: 'nema17_mount', color: '#334155' },
+    { id: 'nema17_cradle', name: 'Gaiola NEMA 17',  cat: 'generators', isHole: false, type: 'nema17_cradle', color: '#1e293b' },
+    { id: 'helical_gear',  name: 'Engren. Helicoidal', cat: 'generators', isHole: false, type: 'helical_gear', color: '#f59e0b' },
+    { id: 'bevel_gear',    name: 'Engren. Cônica',  cat: 'generators', isHole: false, type: 'bevel_gear',  color: '#d97706' },
+    { id: 'ring_gear',     name: 'Engren. Interna', cat: 'generators', isHole: false, type: 'ring_gear',   color: '#ea580c' },
+    { id: 'sprocket',      name: 'Roda Dentada',    cat: 'generators', isHole: false, type: 'sprocket',    color: '#64748b' },
+    { id: 'worm_gear',     name: 'Rosca Sem-Fim',   cat: 'generators', isHole: false, type: 'worm_gear',   color: '#94a3b8' },
+    { id: 'v_pulley',      name: 'Polia Canal V',   cat: 'generators', isHole: false, type: 'v_pulley',    color: '#475569' },
+    { id: 'leadscrew',     name: 'Fuso Trapezoidal', cat: 'generators', isHole: false, type: 'leadscrew',  color: '#cbd5e1' },
+    { id: 'impeller',      name: 'Rotor Centrífugo', cat: 'generators', isHole: false, type: 'impeller',   color: '#0284c7' },
+    { id: 'splined_shaft', name: 'Eixo Estriado',   cat: 'generators', isHole: false, type: 'splined_shaft', color: '#64748b' },
   ];
 
   // =========================================================================
@@ -1456,15 +1467,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         geom.translate(0, -geom.boundingBox.min.y, 0);
         break;
       }
-      case 'washer': {
-        const outer = new THREE.Shape();
-        outer.absarc(0, 0, 10, 0, Math.PI * 2, false);
-        const hole = new THREE.Path();
-        hole.absarc(0, 0, Math.max(1.5, Math.min(8, p.bore || 4.8)), 0, Math.PI * 2, true);
-        outer.holes.push(hole);
-        geom = createExtrudeFromShape(outer, 2.2);
-        break;
-      }
       case 'gear_smooth': {
         const teeth = Math.max(8, Math.min(32, Math.round(p.teeth || 18)));
         const amp = Math.max(0.5, Math.min(2.4, p.depth || 1.25));
@@ -1532,109 +1534,288 @@ Check your Browserslist config to be sure that your targets are set up correctly
         geom.translate(0, 0, -4);
         break;
       }
-      case 'ibeam': {
-        const t = Math.max(1.5, Math.min(4.5, p.thick || 2.8));
+      case 'pulley': {
+        const teeth = Math.max(12, Math.min(40, Math.round(p.teeth || 20)));
+        const rOut = teeth / Math.PI - 0.38;
+        const bore = Math.max(1.5, Math.min(p.bore || 5, rOut - 1.2, 8));
+        const prof = new THREE.Shape(), n = teeth * 10;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const r = rOut - 0.75 * (0.5 - 0.5 * Math.cos(teeth * a));
+          if (i === 0) prof.moveTo(Math.cos(a) * r, Math.sin(a) * r); else prof.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        prof.closePath();
+        const hl = new THREE.Path(); hl.absarc(0, 0, bore, 0, Math.PI * 2, true); prof.holes.push(hl);
+        const body = createExtrudeFromShape(prof, 7).translate(0, 1.2, 0);
+        const fl = genRing(rOut + 1.4, bore, 1.2);
+        const fu = genRing(rOut + 1.4, bore, 1.2).translate(0, 8.2, 0);
+        const hub = genRing(bore + 2.6, bore, 6).translate(0, 9.4, 0);
+        geom = mergeGeometriesSimple([fl, body, fu, hub]);
+        break;
+      }
+      case 'standoff': {
+        const h = Math.max(6, Math.min(40, p.height || 15));
         const s = new THREE.Shape();
-        s.moveTo(-9, 0); s.lineTo(9, 0); s.lineTo(9, t);
-        s.lineTo(t/2, t); s.lineTo(t/2, 20 - t); s.lineTo(9, 20 - t);
-        s.lineTo(9, 20); s.lineTo(-9, 20); s.lineTo(-9, 20 - t);
-        s.lineTo(-t/2, 20 - t); s.lineTo(-t/2, t); s.lineTo(-9, t);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + Math.PI / 6, x = Math.cos(a) * 5, y = Math.sin(a) * 5;
+          if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+        }
         s.closePath();
-        geom = new THREE.ExtrudeGeometry(s, { depth: 30, bevelEnabled: false });
-        geom.translate(0, 0, -15);
+        const hl = new THREE.Path(); hl.absarc(0, 0, Math.max(1.2, Math.min(4, p.bore || 3.2)), 0, Math.PI * 2, true); s.holes.push(hl);
+        geom = createExtrudeFromShape(s, h);
         break;
       }
-      case 'nema17': {
-        const bodyH = Math.max(20, Math.min(48, p.bodyLen || 34));
-        const w = 42.3, ch = 4.2;
-        const mkOctagon = () => {
-          const s = new THREE.Shape();
-          s.moveTo(-w/2 + ch, -w/2); s.lineTo(w/2 - ch, -w/2);
-          s.lineTo(w/2, -w/2 + ch); s.lineTo(w/2, w/2 - ch);
-          s.lineTo(w/2 - ch, w/2); s.lineTo(-w/2 + ch, w/2);
-          s.lineTo(-w/2, w/2 - ch); s.lineTo(-w/2, -w/2 + ch);
-          s.closePath();
-          return s;
-        };
-
-        // Lower solid motor body + upper flange with 4 drilled M3 screw holes (31x31mm)
-        const lowerH = Math.max(12, bodyH - 6);
-        const lowerBody = createExtrudeFromShape(mkOctagon(), lowerH);
-
-        const topPlateShape = mkOctagon();
-        for (const [hx, hy] of [[-15.5, -15.5], [15.5, -15.5], [-15.5, 15.5], [15.5, 15.5]]) {
-          const mh = new THREE.Path();
-          mh.absarc(hx, hy, 1.55, 0, Math.PI * 2, true);
-          topPlateShape.holes.push(mh);
+      case 'knob': {
+        const lobes = Math.max(4, Math.min(16, Math.round(p.lobes || 8)));
+        const bore = Math.max(0, Math.min(6, p.bore ?? 3));
+        const s = new THREE.Shape(), n = lobes * 12;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2, r = 11 + 1.5 * Math.cos(lobes * a);
+          if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r); else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
         }
-        const topFlange = createExtrudeFromShape(topPlateShape, 6);
-        topFlange.translate(0, lowerH, 0);
-
-        // 22mm Pilot boss ring with recessed inner collar
-        const bossShape = new THREE.Shape();
-        bossShape.absarc(0, 0, 11, 0, Math.PI * 2, false);
-        const bossHole = new THREE.Path();
-        bossHole.absarc(0, 0, 4.2, 0, Math.PI * 2, true);
-        bossShape.holes.push(bossHole);
-        const boss = createExtrudeFromShape(bossShape, 2.2);
-        boss.translate(0, bodyH, 0);
-
-        // 5mm D-Shaft (round base + D-cut flat face for set-screw/pulley fit)
-        const roundShaft = new THREE.CylinderGeometry(2.5, 2.5, 6, 20);
-        roundShaft.translate(0, bodyH + 3, 0);
-
-        const dShape = new THREE.Shape();
-        const rS = 2.5, flatY = 1.9; // 0.6mm D-cut flat
-        const aCut = Math.acos(flatY / rS);
-        dShape.absarc(0, 0, rS, aCut, Math.PI * 2 - aCut, false);
-        dShape.closePath();
-        const dShaft = createExtrudeFromShape(dShape, 17);
-        dShaft.translate(0, bodyH + 5.5, 0);
-
-        // Rear 4-pin JST connector housing
-        const jst = new THREE.BoxGeometry(12, 6, 5.5);
-        jst.translate(0, 4, w/2 + 2.5);
-
-        geom = mergeGeometriesSimple([lowerBody, topFlange, boss, roundShaft, dShaft, jst]);
+        s.closePath();
+        if (bore > 0.4) { const hl = new THREE.Path(); hl.absarc(0, 0, bore, 0, Math.PI * 2, true); s.holes.push(hl); }
+        const body = createExtrudeFromShape(s, 12);
+        const collar = genRing(6.5, bore > 0.4 ? bore : 0, 5).translate(0, 12, 0);
+        geom = mergeGeometriesSimple([body, collar]);
         break;
       }
-      case 'nema_mount': {
-        const sFace = new THREE.Shape();
-        sFace.moveTo(-22, 0); sFace.lineTo(22, 0); sFace.lineTo(22, 46); sFace.lineTo(-22, 46); sFace.closePath();
-        const pilot = new THREE.Path();
-        pilot.absarc(0, 25, 11.2, 0, Math.PI * 2, true);
-        sFace.holes.push(pilot);
-        for (const [hx, hy] of [[-15.5, 9.5], [15.5, 9.5], [-15.5, 40.5], [15.5, 40.5]]) {
-          const mh = new THREE.Path();
-          mh.absarc(hx, hy, 1.7, 0, Math.PI * 2, true);
-          sFace.holes.push(mh);
+      case 'tslot': {
+        const len = Math.max(10, Math.min(100, p.length || 40));
+        const top = [[10, 10], [3.1, 10], [3.1, 8.2], [5.4, 8.2], [5.4, 6], [2.5, 3.6], [-2.5, 3.6], [-5.4, 6], [-5.4, 8.2], [-3.1, 8.2], [-3.1, 10]];
+        const s = new THREE.Shape();
+        let first = true;
+        for (let k = 0; k < 4; k++) for (const [x, y] of top) {
+          let X = x, Y = y;
+          for (let r = 0; r < k; r++) { const t = X; X = -Y; Y = t; }
+          if (first) { s.moveTo(X, Y); first = false; } else s.lineTo(X, Y);
         }
-        const vert = new THREE.ExtrudeGeometry(sFace, { depth: 3.5, bevelEnabled: false });
-        vert.translate(0, 0, -21);
-
-        // Base plate with 2 slotted mounting holes for tensioning
-        const sBase = new THREE.Shape();
-        sBase.moveTo(-22, -21); sBase.lineTo(22, -21); sBase.lineTo(22, 21); sBase.lineTo(-22, 21); sBase.closePath();
-        for (const sx of [-14, 14]) {
-          const slot = new THREE.Path();
-          slot.absarc(sx, 0, 2.2, Math.PI, Math.PI * 2, false);
-          slot.lineTo(sx + 2.2, 10);
-          slot.absarc(sx, 10, 2.2, 0, Math.PI, false);
-          slot.closePath();
-          sBase.holes.push(slot);
-        }
-        const base = createExtrudeFromShape(sBase, 3.5);
-
-        // 2 Triangular side gusset ribs
-        const ribShape = new THREE.Shape();
-        ribShape.moveTo(0, 3.5); ribShape.lineTo(24, 3.5); ribShape.lineTo(0, 36); ribShape.closePath();
-        const ribL = new THREE.ExtrudeGeometry(ribShape, { depth: 3, bevelEnabled: false });
+        s.closePath();
+        const hl = new THREE.Path(); hl.absarc(0, 0, 2.1, 0, Math.PI * 2, true); s.holes.push(hl);
+        geom = createExtrudeFromShape(s, len);
+        break;
+      }
+      case 'nema17_mount': {
+        const t = Math.max(4, Math.min(8, p.thick || 5));
+        const rib = Math.max(3, Math.min(8, p.rib || 5));
+        const baseL = Math.max(40, Math.min(65, p.baseLen || 50));
+        const halfW = 21.15 + rib;
+        const addHole = (sh, x, y, r) => { const h = new THREE.Path(); h.absarc(x, y, r, 0, Math.PI * 2, true); sh.holes.push(h); };
+        const sb = new THREE.Shape();
+        sb.moveTo(-halfW, -baseL / 2); sb.lineTo(halfW, -baseL / 2); sb.lineTo(halfW, baseL / 2); sb.lineTo(-halfW, baseL / 2); sb.closePath();
+        for (const sx of [-13.5, 13.5]) for (const sz of [-baseL / 2 + 12, baseL / 2 - 8]) addHole(sb, sx, sz, 2.2);
+        const base = createExtrudeFromShape(sb, t);
+        const sf = new THREE.Shape();
+        sf.moveTo(-halfW, 0); sf.lineTo(halfW, 0); sf.lineTo(halfW, 42.3); sf.lineTo(-halfW, 42.3); sf.closePath();
+        addHole(sf, 0, 21.15, 11.1);
+        for (const sx of [-15.5, 15.5]) for (const sy of [21.15 - 15.5, 21.15 + 15.5]) addHole(sf, sx, sy, 1.65);
+        const face = new THREE.ExtrudeGeometry(sf, { depth: t, bevelEnabled: false, curveSegments: 28 });
+        face.translate(0, t, -baseL / 2);
+        const sr = new THREE.Shape();
+        sr.moveTo(0, 0); sr.lineTo(baseL - t, 0); sr.lineTo(0, 38); sr.closePath();
+        const ribL = new THREE.ExtrudeGeometry(sr, { depth: rib, bevelEnabled: false });
         ribL.rotateY(-Math.PI / 2);
-        ribL.translate(-19, 0, -17.5);
-        const ribR = ribL.clone();
-        ribR.translate(41, 0, 0);
-
-        geom = mergeGeometriesSimple([vert, base, ribL, ribR]);
+        ribL.translate(-21.15, t, -baseL / 2 + t);
+        const ribR = ribL.clone().translate(42.3 + rib, 0, 0);
+        geom = mergeGeometriesSimple([base, face, ribL, ribR]);
+        break;
+      }
+      case 'nema17_cradle': {
+        const t = Math.max(4, Math.min(8, p.thick || 5));
+        const mLen = Math.max(34, Math.min(60, p.motorLen || 44));
+        const innerW = 42.6, totalW = innerW + 2 * t, flangeW = 10, baseW = totalW + 2 * flangeW, L = mLen + t;
+        const addHole = (sh, x, y, r) => { const h = new THREE.Path(); h.absarc(x, y, r, 0, Math.PI * 2, true); sh.holes.push(h); };
+        const sb = new THREE.Shape();
+        sb.moveTo(-baseW / 2, -L / 2); sb.lineTo(baseW / 2, -L / 2); sb.lineTo(baseW / 2, L / 2); sb.lineTo(-baseW / 2, L / 2); sb.closePath();
+        for (const sx of [-(totalW / 2 + flangeW / 2), totalW / 2 + flangeW / 2]) for (const sz of [-L / 2 + 8, L / 2 - 8]) addHole(sb, sx, sz, 2.2);
+        const base = createExtrudeFromShape(sb, t);
+        const sf = new THREE.Shape();
+        sf.moveTo(-totalW / 2, 0); sf.lineTo(totalW / 2, 0); sf.lineTo(totalW / 2, 42.3); sf.lineTo(-totalW / 2, 42.3); sf.closePath();
+        addHole(sf, 0, 21.15, 11.1);
+        for (const sx of [-15.5, 15.5]) for (const sy of [21.15 - 15.5, 21.15 + 15.5]) addHole(sf, sx, sy, 1.65);
+        const face = new THREE.ExtrudeGeometry(sf, { depth: t, bevelEnabled: false, curveSegments: 28 });
+        face.translate(0, t, -L / 2);
+        const wallL = new THREE.BoxGeometry(t, 42.3, mLen).translate(-(innerW / 2 + t / 2), t + 21.15, t / 2);
+        const wallR = new THREE.BoxGeometry(t, 42.3, mLen).translate(innerW / 2 + t / 2, t + 21.15, t / 2);
+        const sBack = new THREE.Shape();
+        sBack.moveTo(-totalW / 2, 0); sBack.lineTo(totalW / 2, 0); sBack.lineTo(totalW / 2, 22);
+        sBack.lineTo(18, 22); sBack.absarc(0, 22, 18, 0, Math.PI, true); sBack.lineTo(-totalW / 2, 22); sBack.closePath();
+        const backBrace = new THREE.ExtrudeGeometry(sBack, { depth: t, bevelEnabled: false, curveSegments: 24 });
+        backBrace.translate(0, t, L / 2 - t);
+        geom = mergeGeometriesSimple([base, face, wallL, wallR, backBrace]);
+        break;
+      }
+      case 'helical_gear': {
+        const teeth = Math.max(8, Math.min(28, Math.round(p.teeth || 16)));
+        const helixDeg = Math.max(-35, Math.min(35, p.helix ?? 20));
+        const bore = Math.max(0, Math.min(6, p.bore ?? 3.2));
+        const slices = 10, totalH = 12, sliceH = totalH / slices;
+        const twistTotal = THREE.MathUtils.degToRad(helixDeg) * 1.4;
+        const parts = [];
+        for (let sl = 0; sl < slices; sl++) {
+          const rot = (sl / slices) * twistTotal;
+          const s = new THREE.Shape();
+          const n = teeth * 8;
+          for (let i = 0; i <= n; i++) {
+            const a = (i / n) * Math.PI * 2 + rot;
+            const wave = Math.tanh(1.6 * Math.cos(teeth * (a - rot))) / Math.tanh(1.6);
+            const r = 10.5 + 1.35 * wave;
+            const x = Math.cos(a) * r, y = Math.sin(a) * r;
+            if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+          }
+          s.closePath();
+          if (bore > 0.4) { const hl = new THREE.Path(); hl.absarc(0, 0, bore, 0, Math.PI * 2, true); s.holes.push(hl); }
+          const g = createExtrudeFromShape(s, sliceH + 0.04);
+          g.translate(0, sl * sliceH, 0);
+          parts.push(g);
+        }
+        parts.push(genRing(bore > 0.4 ? bore + 2.8 : 5, bore, 4).translate(0, totalH, 0));
+        geom = mergeGeometriesSimple(parts);
+        break;
+      }
+      case 'bevel_gear': {
+        const teeth = Math.max(10, Math.min(24, Math.round(p.teeth || 14)));
+        const bore = Math.max(1.5, Math.min(6, p.bore || 3.2));
+        const rBot = 12.2, rTop = 6.2, hCone = 7.5;
+        const prof = [[bore, 0], [rBot, 0], [rTop, hCone], [bore, hCone], [bore, 0]];
+        const parts = [new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 36)];
+        const tilt = Math.atan2(rBot - rTop, hCone);
+        const toothLen = Math.hypot(rBot - rTop, hCone) * 0.92;
+        const midR = (rBot + rTop) / 2;
+        for (let i = 0; i < teeth; i++) {
+          const a = (i / teeth) * Math.PI * 2;
+          const tg = new THREE.BoxGeometry(1.7, toothLen, 1.8);
+          tg.rotateX(-tilt);
+          tg.translate(0, hCone / 2, midR + 0.35);
+          tg.rotateY(a);
+          parts.push(tg);
+        }
+        parts.push(genRing(bore + 2.8, bore, 3.5).translate(0, hCone, 0));
+        geom = mergeGeometriesSimple(parts);
+        break;
+      }
+      case 'ring_gear': {
+        const teeth = Math.max(18, Math.min(40, Math.round(p.teeth || 24)));
+        const wall = Math.max(2, Math.min(6, p.wall || 3.5));
+        const rPitch = 13.2, rOut = rPitch + 1.5 + wall;
+        const s = new THREE.Shape();
+        s.absarc(0, 0, rOut, 0, Math.PI * 2, false);
+        const hl = new THREE.Path();
+        const n = teeth * 8;
+        for (let i = n; i >= 0; i--) {
+          const a = (i / n) * Math.PI * 2;
+          const wave = Math.tanh(1.6 * Math.cos(teeth * a)) / Math.tanh(1.6);
+          const r = rPitch + 1.15 * wave;
+          const x = Math.cos(a) * r, y = Math.sin(a) * r;
+          if (i === n) hl.moveTo(x, y); else hl.lineTo(x, y);
+        }
+        hl.closePath();
+        s.holes.push(hl);
+        geom = createExtrudeFromShape(s, 10);
+        break;
+      }
+      case 'sprocket': {
+        const teeth = Math.max(8, Math.min(28, Math.round(p.teeth || 14)));
+        const bore = Math.max(1.5, Math.min(6, p.bore || 3.2));
+        const s = new THREE.Shape(), n = teeth * 10;
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const u = Math.abs(Math.sin(teeth * a * 0.5));
+          const r = 10.2 + 2.6 * Math.pow(u, 0.55);
+          const x = Math.cos(a) * r, y = Math.sin(a) * r;
+          if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+        }
+        s.closePath();
+        const hl = new THREE.Path(); hl.absarc(0, 0, bore, 0, Math.PI * 2, true); s.holes.push(hl);
+        const plate = createExtrudeFromShape(s, 3.6);
+        const hub = genRing(bore + 3, bore, 5).translate(0, 3.6, 0);
+        geom = mergeGeometriesSimple([plate, hub]);
+        break;
+      }
+      case 'worm_gear': {
+        const turns = Math.max(3, Math.min(10, Math.round(p.turns || 6)));
+        const rad = Math.max(5, Math.min(10, p.radius || 7));
+        const pitch = 3.0, wormH = turns * pitch;
+        const pts = [], total = turns * 20;
+        for (let i = 0; i <= total; i++) {
+          const t = i / 20, a = t * Math.PI * 2;
+          pts.push(new THREE.Vector3(Math.cos(a) * rad, 5 + t * pitch, Math.sin(a) * rad));
+        }
+        const thread = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), total * 2, 1.05, 10, false);
+        const core = new THREE.CylinderGeometry(rad - 0.3, rad - 0.3, wormH, 28).translate(0, 5 + wormH / 2, 0);
+        const journal = new THREE.CylinderGeometry(3.2, 3.2, wormH + 10, 24).translate(0, 5 + wormH / 2, 0);
+        geom = mergeGeometriesSimple([journal, core, thread]);
+        break;
+      }
+      case 'v_pulley': {
+        const grooves = Math.max(1, Math.min(3, Math.round(p.grooves || 2)));
+        const bore = Math.max(2, Math.min(8, p.bore || 4));
+        const rOut = 13.5, rIn = 10.2, gPitch = 4.6;
+        const prof = [[bore, 0], [rOut, 0]];
+        for (let i = 0; i < grooves; i++) {
+          const y0 = i * gPitch;
+          prof.push([rOut, y0 + 0.7], [rIn, y0 + gPitch * 0.5], [rOut, y0 + gPitch - 0.7]);
+        }
+        const topY = grooves * gPitch;
+        prof.push([rOut, topY], [bore + 3, topY], [bore + 3, topY + 4], [bore, topY + 4], [bore, 0]);
+        geom = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 48);
+        break;
+      }
+      case 'leadscrew': {
+        const len = Math.max(25, Math.min(80, p.length || 45));
+        const turns = Math.max(6, Math.min(20, Math.round(p.turns || 12)));
+        const threadLen = len - 8, pitch = threadLen / turns;
+        const pts = [], total = turns * 16;
+        for (let i = 0; i <= total; i++) {
+          const t = i / 16, a = t * Math.PI * 2;
+          pts.push(new THREE.Vector3(Math.cos(a) * 4.0, 4 + t * pitch, Math.sin(a) * 4.0));
+        }
+        const thread = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), total * 2, 0.85, 8, false);
+        const core = new THREE.CylinderGeometry(3.5, 3.5, threadLen, 24).translate(0, 4 + threadLen / 2, 0);
+        const shaft = new THREE.CylinderGeometry(2.6, 2.6, len, 24).translate(0, len / 2, 0);
+        geom = mergeGeometriesSimple([shaft, core, thread]);
+        break;
+      }
+      case 'impeller': {
+        const blades = Math.max(5, Math.min(12, Math.round(p.blades || 8)));
+        const bore = Math.max(1.5, Math.min(6, p.bore || 3.2));
+        const disc = genRing(14, bore, 2.2);
+        const hub = genRing(bore + 2.8, bore, 8).translate(0, 2.2, 0);
+        const parts = [disc, hub];
+        const bs = new THREE.Shape();
+        bs.moveTo(bore + 2.2, 0);
+        bs.quadraticCurveTo(8, 3.2, 13.5, 5.2);
+        bs.lineTo(13.5, 6.4);
+        bs.quadraticCurveTo(7.5, 4.4, bore + 2.2, 1.2);
+        bs.closePath();
+        const baseBlade = createExtrudeFromShape(bs, 6.2);
+        for (let i = 0; i < blades; i++) {
+          const a = (i / blades) * Math.PI * 2;
+          const b = new THREE.ExtrudeGeometry(bs, { depth: 6.2, bevelEnabled: false, curveSegments: 16 });
+          b.rotateX(-Math.PI / 2);
+          b.translate(0, 2.2, 0);
+          b.rotateY(a);
+          parts.push(b);
+        }
+        geom = mergeGeometriesSimple(parts);
+        break;
+      }
+      case 'splined_shaft': {
+        const splines = Math.max(6, Math.min(16, Math.round(p.splines || 8)));
+        const len = Math.max(20, Math.min(60, p.length || 35));
+        const s = new THREE.Shape(), n = splines * 8;
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const wave = Math.tanh(2.5 * Math.cos(splines * a)) / Math.tanh(2.5);
+          const r = 6.0 + 0.9 * wave;
+          const x = Math.cos(a) * r, y = Math.sin(a) * r;
+          if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+        }
+        s.closePath();
+        const collar = new THREE.CylinderGeometry(5.0, 5.0, 6, 28).translate(0, 3, 0);
+        const body = createExtrudeFromShape(s, len - 8).translate(0, 6, 0);
+        const tip = new THREE.CylinderGeometry(4.2, 5.8, 2, 24).translate(0, len - 1, 0);
+        geom = mergeGeometriesSimple([collar, body, tip]);
         break;
       }
       case 'custom':
@@ -1645,6 +1826,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     geom.computeBoundingBox();
     return geom;
+  }
+
+  function genRing(ro, ri, h) {
+    const s = new THREE.Shape();
+    s.absarc(0, 0, ro, 0, Math.PI * 2, false);
+    if (ri > 0.2) { const hl = new THREE.Path(); hl.absarc(0, 0, ri, 0, Math.PI * 2, true); s.holes.push(hl); }
+    return createExtrudeFromShape(s, h);
   }
 
   function mergeGeometriesSimple(geoms) {
@@ -3383,7 +3571,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       addParamSlider(wrap, 'Voltas', item.params.turns || 5, 2, 12, 1, (v) => {
         item.params.turns = v; rebuildItemMesh(item); rebuildGizmos();
       });
-    } else if (item.type === 'nut' || item.type === 'washer') {
+    } else if (item.type === 'nut') {
       addParamSlider(wrap, 'Furo Central', item.params.bore || 4.8, 1.5, 7.5, 0.2, (v) => {
         item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
       });
@@ -3405,13 +3593,106 @@ Check your Browserslist config to be sure that your targets are set up correctly
       addParamSlider(wrap, 'Dentes', item.params.teeth || 8, 4, 16, 1, (v) => {
         item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
       });
-    } else if (item.type === 'ibeam') {
-      addParamSlider(wrap, 'Espessura', item.params.thick || 2.8, 1.5, 4.5, 0.2, (v) => {
+    } else if (item.type === 'pulley') {
+      addParamSlider(wrap, 'Dentes', item.params.teeth || 20, 12, 40, 1, (v) => {
+        item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore || 5, 1.5, 8, 0.2, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'standoff') {
+      addParamSlider(wrap, 'Altura', item.params.height || 15, 6, 40, 1, (v) => {
+        item.params.height = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo', item.params.bore || 3.2, 1.2, 4, 0.1, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'knob') {
+      addParamSlider(wrap, 'Lóbulos', item.params.lobes || 8, 4, 16, 1, (v) => {
+        item.params.lobes = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore ?? 3, 0, 6, 0.2, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'tslot') {
+      addParamSlider(wrap, 'Comprimento', item.params.length || 40, 10, 100, 5, (v) => {
+        item.params.length = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'nema17_mount') {
+      addParamSlider(wrap, 'Espessura', item.params.thick || 5, 4, 8, 0.5, (v) => {
         item.params.thick = v; rebuildItemMesh(item); rebuildGizmos();
       });
-    } else if (item.type === 'nema17') {
-      addParamSlider(wrap, 'Altura do Corpo', item.params.bodyLen || 34, 20, 48, 2, (v) => {
-        item.params.bodyLen = v; rebuildItemMesh(item); rebuildGizmos();
+      addParamSlider(wrap, 'Nervura', item.params.rib || 5, 3, 8, 0.5, (v) => {
+        item.params.rib = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Base', item.params.baseLen || 50, 40, 65, 5, (v) => {
+        item.params.baseLen = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'nema17_cradle') {
+      addParamSlider(wrap, 'Espessura', item.params.thick || 5, 4, 8, 0.5, (v) => {
+        item.params.thick = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Comp. Motor', item.params.motorLen || 44, 34, 60, 2, (v) => {
+        item.params.motorLen = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'helical_gear') {
+      addParamSlider(wrap, 'Dentes', item.params.teeth || 16, 8, 28, 1, (v) => {
+        item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Ângulo (°)', item.params.helix ?? 20, -35, 35, 5, (v) => {
+        item.params.helix = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore ?? 3.2, 0, 6, 0.2, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'bevel_gear' || item.type === 'sprocket') {
+      addParamSlider(wrap, 'Dentes', item.params.teeth || 14, 8, 28, 1, (v) => {
+        item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore || 3.2, 1.5, 6, 0.2, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'ring_gear') {
+      addParamSlider(wrap, 'Dentes', item.params.teeth || 24, 18, 40, 2, (v) => {
+        item.params.teeth = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Espessura', item.params.wall || 3.5, 2, 6, 0.5, (v) => {
+        item.params.wall = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'worm_gear') {
+      addParamSlider(wrap, 'Voltas', item.params.turns || 6, 3, 10, 1, (v) => {
+        item.params.turns = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Raio', item.params.radius || 7, 5, 10, 0.5, (v) => {
+        item.params.radius = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'v_pulley') {
+      addParamSlider(wrap, 'Canais', item.params.grooves || 2, 1, 3, 1, (v) => {
+        item.params.grooves = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore || 4, 2, 8, 0.2, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'leadscrew') {
+      addParamSlider(wrap, 'Comprimento', item.params.length || 45, 25, 80, 5, (v) => {
+        item.params.length = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Voltas', item.params.turns || 12, 6, 20, 1, (v) => {
+        item.params.turns = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'impeller') {
+      addParamSlider(wrap, 'Pás', item.params.blades || 8, 5, 12, 1, (v) => {
+        item.params.blades = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Furo Central', item.params.bore || 3.2, 1.5, 6, 0.2, (v) => {
+        item.params.bore = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+    } else if (item.type === 'splined_shaft') {
+      addParamSlider(wrap, 'Estrias', item.params.splines || 8, 6, 16, 2, (v) => {
+        item.params.splines = v; rebuildItemMesh(item); rebuildGizmos();
+      });
+      addParamSlider(wrap, 'Comprimento', item.params.length || 35, 20, 60, 5, (v) => {
+        item.params.length = v; rebuildItemMesh(item); rebuildGizmos();
       });
     }
   }
@@ -3593,20 +3874,42 @@ Check your Browserslist config to be sure that your targets are set up correctly
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="13" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="4.5 2.5"/><circle cx="24" cy="24" r="9" fill="${c}" ${stripe}/><circle cx="24" cy="24" r="4" fill="#f8fafc"/></svg>`;
       case 'spring':
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><path d="M14,12 C34,12 34,19 14,19 C34,19 34,26 14,26 C34,26 34,33 14,33 C34,33 34,39 24,39" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
-      case 'washer':
-        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="14" fill="${c}" ${stripe}/><circle cx="24" cy="24" r="6" fill="#f8fafc"/></svg>`;
       case 'gear_smooth':
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="14" fill="none" stroke="${c}" stroke-width="5.5" stroke-dasharray="3.2 2.2"/><circle cx="24" cy="24" r="11.5" fill="${c}" ${stripe}/><circle cx="24" cy="24" r="4" fill="#f8fafc" stroke="rgba(0,0,0,0.2)"/></svg>`;
       case 'bearing':
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="14" fill="none" stroke="${c}" stroke-width="3.5"/><circle cx="24" cy="24" r="6" fill="none" stroke="${c}" stroke-width="3.5"/><circle cx="24" cy="14" r="2" fill="${c}"/><circle cx="34" cy="24" r="2" fill="${c}"/><circle cx="24" cy="34" r="2" fill="${c}"/><circle cx="14" cy="24" r="2" fill="${c}"/></svg>`;
       case 'rack':
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="6,32 6,24 10,24 12,18 16,18 18,24 22,24 24,18 28,18 30,24 34,24 36,18 40,18 42,24 42,32" fill="${c}" ${stripe}/></svg>`;
-      case 'ibeam':
-        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="12,10 36,10 36,16 27,16 27,32 36,32 36,38 12,38 12,32 21,32 21,16 12,16" fill="${c}" ${stripe}/></svg>`;
-      case 'nema17':
-        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="11" y="16" width="26" height="24" rx="3" fill="${c}" ${stripe}/><rect x="22" y="6" width="4" height="10" fill="#94a3b8"/><circle cx="15" cy="20" r="1.5" fill="#cbd5e1"/><circle cx="33" cy="20" r="1.5" fill="#cbd5e1"/></svg>`;
-      case 'nema_mount':
-        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="12,10 34,10 34,32 40,32 40,38 12,38" fill="${c}" ${stripe}/><circle cx="23" cy="21" r="5" fill="#f8fafc"/></svg>`;
+      case 'pulley':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="10" y="9" width="28" height="4" rx="1.5" fill="${c}" ${stripe}/><rect x="14" y="13" width="20" height="12" fill="${c}" fill-opacity="0.78" ${stripe}/><path d="M17,16 v6 M21,16 v6 M25,16 v6 M29,16 v6" stroke="#fff" stroke-opacity="0.55" stroke-width="1.4"/><rect x="10" y="25" width="28" height="4" rx="1.5" fill="${c}" ${stripe}/><rect x="19" y="29" width="10" height="10" rx="1.5" fill="${c}" fill-opacity="0.9" ${stripe}/></svg>`;
+      case 'standoff':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="17" y="10" width="14" height="30" rx="1.5" fill="${c}" ${stripe}/><path d="M24,10 v30" stroke="#fff" stroke-opacity="0.4"/><ellipse cx="24" cy="10" rx="7" ry="2.6" fill="#f8fafc" stroke="rgba(0,0,0,0.25)"/></svg>`;
+      case 'knob':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="14" fill="${c}" ${stripe}/><circle cx="24" cy="24" r="14" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-dasharray="3 3.5"/><circle cx="24" cy="24" r="4.5" fill="#f8fafc"/></svg>`;
+      case 'tslot':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="10" y="10" width="28" height="28" rx="2" fill="${c}" ${stripe}/><path d="M20,10 h8 v5 h-8z M20,33 h8 v5 h-8z M10,20 h5 v8 h-5z M33,20 h5 v8 h-5z" fill="#f8fafc"/><circle cx="24" cy="24" r="3.4" fill="#f8fafc"/></svg>`;
+      case 'nema17_mount':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="10" y="9" width="28" height="28" rx="2" fill="${c}" ${stripe}/><polygon points="10,37 38,37 42,41 6,41" fill="${c}" fill-opacity="0.85" ${stripe}/><circle cx="24" cy="23" r="6.5" fill="#f8fafc"/><circle cx="15" cy="14" r="1.6" fill="#f8fafc"/><circle cx="33" cy="14" r="1.6" fill="#f8fafc"/><circle cx="15" cy="32" r="1.6" fill="#f8fafc"/><circle cx="33" cy="32" r="1.6" fill="#f8fafc"/></svg>`;
+      case 'nema17_cradle':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="7" y="34" width="34" height="6" rx="1.5" fill="${c}" ${stripe}/><rect x="11" y="10" width="26" height="24" rx="2" fill="${c}" fill-opacity="0.9" ${stripe}/><circle cx="24" cy="22" r="6" fill="#f8fafc"/><circle cx="15" cy="14" r="1.5" fill="#f8fafc"/><circle cx="33" cy="14" r="1.5" fill="#f8fafc"/><circle cx="15" cy="30" r="1.5" fill="#f8fafc"/><circle cx="33" cy="30" r="1.5" fill="#f8fafc"/></svg>`;
+      case 'helical_gear':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="13" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="4.5 2.5"/><circle cx="24" cy="24" r="9.5" fill="${c}" ${stripe}/><path d="M16,16 L32,32 M20,13 L35,28 M13,20 L28,35" stroke="rgba(255,255,255,0.4)" stroke-width="1.6"/><circle cx="24" cy="24" r="4" fill="#f8fafc"/></svg>`;
+      case 'bevel_gear':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="10,34 16,16 32,16 38,34" fill="${c}" ${stripe}/><path d="M16,16 L12,34 M24,16 L24,34 M32,16 L36,34" stroke="rgba(255,255,255,0.45)" stroke-width="1.6"/><ellipse cx="24" cy="16" rx="8" ry="3" fill="${c}" ${stripe}/><circle cx="24" cy="16" r="2.8" fill="#f8fafc"/></svg>`;
+      case 'ring_gear':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="15" fill="${c}" ${stripe}/><circle cx="24" cy="24" r="9" fill="#f8fafc" stroke="${c}" stroke-width="3" stroke-dasharray="3.2 2.2"/></svg>`;
+      case 'sprocket':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="13.5" fill="none" stroke="${c}" stroke-width="5.5" stroke-dasharray="3 3.5"/><circle cx="24" cy="24" r="10.5" fill="${c}" ${stripe}/><circle cx="24" cy="24" r="4" fill="#f8fafc"/></svg>`;
+      case 'worm_gear':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="21" y="6" width="6" height="36" rx="2" fill="${c}" fill-opacity="0.7" ${stripe}/><rect x="15" y="13" width="18" height="22" rx="3" fill="${c}" ${stripe}/><path d="M14,17 l20,3 M14,22 l20,3 M14,27 l20,3" stroke="#fff" stroke-width="1.8"/></svg>`;
+      case 'v_pulley':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="12,11 36,11 36,15 30,19 36,23 36,27 30,31 36,35 12,35 18,31 12,27 12,23 18,19 12,15" fill="${c}" ${stripe}/><rect x="20" y="35" width="8" height="5" fill="${c}" ${stripe}/></svg>`;
+      case 'leadscrew':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="21" y="6" width="6" height="36" rx="2" fill="${c}" ${stripe}/><path d="M18,12 l12,2.5 M18,17 l12,2.5 M18,22 l12,2.5 M18,27 l12,2.5 M18,32 l12,2.5" stroke="#475569" stroke-width="1.8"/></svg>`;
+      case 'impeller':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><circle cx="24" cy="24" r="15" fill="${c}" fill-opacity="0.28" ${stripe}/><path d="M24,24 Q31,14 37,16 M24,24 Q34,31 32,37 M24,24 Q17,34 11,32 M24,24 Q14,17 16,11" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="${c}"/><circle cx="24" cy="24" r="2" fill="#f8fafc"/></svg>`;
+      case 'splined_shaft':
+        return `<svg viewBox="0 0 48 48" class="w-11 h-11"><rect x="17" y="8" width="14" height="26" rx="2" fill="${c}" ${stripe}/><path d="M21,9 v24 M24,9 v24 M27,9 v24" stroke="#fff" stroke-opacity="0.55" stroke-width="1.4"/><rect x="19" y="34" width="10" height="7" fill="${c}" fill-opacity="0.85" ${stripe}/></svg>`;
       default:
         return `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="24,8 38,16 38,32 24,40 10,32 10,16" fill="${c}" ${stripe}/></svg>`;
     }
