@@ -838,18 +838,20 @@
 
             const searchInput = document.getElementById("project-search");
             const searchClear = document.getElementById("search-clear");
-            searchInput.addEventListener("input", (e) => {
-                searchQuery = e.target.value;
-                searchClear.classList.toggle("hidden", !searchQuery);
-                loadProjects();
-            });
-            searchClear.addEventListener("click", () => {
-                searchQuery = "";
-                searchInput.value = "";
-                searchClear.classList.add("hidden");
-                searchInput.focus();
-                loadProjects();
-            });
+            if (searchInput && searchClear) {
+                searchInput.addEventListener("input", (e) => {
+                    searchQuery = e.target.value;
+                    searchClear.classList.toggle("hidden", !searchQuery);
+                    loadProjects();
+                });
+                searchClear.addEventListener("click", () => {
+                    searchQuery = "";
+                    searchInput.value = "";
+                    searchClear.classList.add("hidden");
+                    searchInput.focus();
+                    loadProjects();
+                });
+            }
 
             const iframe = document.getElementById("project-iframe");
             const loader = document.getElementById("modal-loader");
