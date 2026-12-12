@@ -57,6 +57,7 @@ body {
 button, input { font: inherit; }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
+section[id], main[id] { scroll-margin-top: 84px; }
 .container { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
 .sr-only {
     position: absolute;
@@ -91,9 +92,43 @@ img { display: block; max-width: 100%; }
 .nav { display: flex; align-items: center; min-height: 74px; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; letter-spacing: -.02em; }
 .brand img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--surface-solid); box-shadow: 0 4px 14px rgba(37, 99, 235, .18); }
-.nav-links { display: flex; gap: 26px; margin-left: auto; }
+.nav-links { display: flex; align-items: center; gap: 26px; margin-left: auto; }
 .nav-links a { color: var(--muted); font-size: .92rem; font-weight: 650; text-decoration: none; }
 .nav-links a:hover { color: var(--text); }
+.support-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid rgba(244, 63, 94, 0.25);
+    border-radius: 999px;
+    background: rgba(244, 63, 94, 0.09);
+    color: #be123c;
+    font-size: .86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
+}
+.support-button:hover {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(244, 63, 94, 0.4);
+}
+.support-button svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    fill: currentColor;
+    stroke: none;
+}
+:root[data-theme="dark"] .support-button {
+    border-color: rgba(251, 113, 133, 0.28);
+    background: rgba(251, 113, 133, 0.12);
+    color: #fda4af;
+}
+:root[data-theme="dark"] .support-button:hover {
+    background: rgba(251, 113, 133, 0.20);
+    border-color: rgba(251, 113, 133, 0.45);
+}
 .icon-button {
     display: grid;
     place-items: center;
@@ -106,7 +141,7 @@ img { display: block; max-width: 100%; }
     color: var(--text);
     cursor: pointer;
 }
-.icon-button svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sun-icon { display: none; }
 [data-theme="dark"] .moon-icon { display: none; }
 [data-theme="dark"] .sun-icon { display: block; }
@@ -148,7 +183,7 @@ img { display: block; max-width: 100%; }
     border-radius: 12px;
     background: var(--surface);
 }
-.search svg { width: 16px; fill: none; stroke: var(--muted); stroke-width: 2; }
+.search svg { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: var(--muted); stroke-width: 2; }
 .search input { width: 100%; padding: 9px 0; border: 0; outline: 0; background: transparent; color: var(--text); }
 .search input::placeholder { color: var(--muted); }
 .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
@@ -186,7 +221,17 @@ img { display: block; max-width: 100%; }
     text-decoration: none;
     cursor: pointer;
 }
+.project-actions a, .project-actions button { transition: background-color .2s ease, border-color .2s ease, filter .2s ease; }
 .project-actions .primary-action { border-color: var(--primary); background: var(--primary); color: #fff; }
+.project-actions .primary-action:hover { filter: brightness(1.06); }
+.project-actions .action-repo { border-color: rgba(99, 102, 241, 0.26); background: rgba(99, 102, 241, 0.09); color: #4338ca; }
+.project-actions .action-repo:hover { border-color: rgba(99, 102, 241, 0.44); background: rgba(99, 102, 241, 0.16); }
+.project-actions .action-download { border-color: rgba(15, 118, 110, 0.26); background: rgba(15, 118, 110, 0.09); color: var(--success); }
+.project-actions .action-download:hover { border-color: rgba(15, 118, 110, 0.44); background: rgba(15, 118, 110, 0.16); }
+:root[data-theme="dark"] .project-actions .action-repo { border-color: rgba(129, 140, 248, 0.28); background: rgba(129, 140, 248, 0.12); color: #a5b4fc; }
+:root[data-theme="dark"] .project-actions .action-repo:hover { border-color: rgba(129, 140, 248, 0.46); background: rgba(129, 140, 248, 0.20); }
+:root[data-theme="dark"] .project-actions .action-download { border-color: rgba(94, 234, 212, 0.28); background: rgba(94, 234, 212, 0.12); color: var(--success); }
+:root[data-theme="dark"] .project-actions .action-download:hover { border-color: rgba(94, 234, 212, 0.46); background: rgba(94, 234, 212, 0.20); }
 .empty-state { grid-column: 1 / -1; padding: 48px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); text-align: center; }
 .about-section { display: grid; grid-template-columns: .9fr 1.1fr; gap: 80px; padding-block: 110px; border-top: 1px solid var(--line); }
 .about-copy p:last-child { max-width: 500px; margin: 24px 0 0; color: var(--muted); }
@@ -196,13 +241,57 @@ img { display: block; max-width: 100%; }
 .about-list h3 { margin: 0 0 4px; font-size: 1rem; }
 .about-list p { margin: 0; color: var(--muted); font-size: .86rem; }
 .site-footer { border-top: 1px solid var(--line); }
-.site-footer .container { display: flex; justify-content: space-between; gap: 20px; padding-block: 28px; color: var(--muted); font-size: .8rem; }
+.site-footer .container { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 28px; color: var(--muted); font-size: .8rem; }
 .site-footer p { margin: 0; }
+.footer-links { display: flex; align-items: center; gap: 18px; }
 .site-footer a { font-weight: 700; text-decoration: none; }
+.site-footer a:hover { color: var(--text); }
+.back-to-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-solid);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease, border-color .2s ease, color .2s ease;
+}
+.back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.back-to-top:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+.back-to-top svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 .project-dialog {
     width: min(1180px, calc(100% - 32px));
+    max-width: none;
     height: min(860px, calc(100dvh - 32px));
+    max-height: none;
     padding: 0;
+    overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 22px;
     background: var(--surface-solid);
@@ -234,7 +323,8 @@ img { display: block; max-width: 100%; }
     .project-grid { grid-template-columns: 1fr; }
     .project-card { min-height: 280px; }
     .dialog-actions a { display: none; }
-    .site-footer .container { flex-direction: column; }
+    .site-footer .container { flex-direction: column; align-items: flex-start; }
+    .back-to-top { right: 16px; bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -254,10 +344,10 @@ img { display: block; max-width: 100%; }
             <div class="nav-links">
                 <a href="#projetos">Projetos</a>
                 <a href="#sobre">Sobre</a>
-                <a href="pages/support.html">Apoiar</a>
+                <button class="support-button" type="button" data-support-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Apoiar</span></button>
                 <a href="https://github.com/UKAzXDA" target="_blank" rel="noopener noreferrer">GitHub</a>
             </div>
-            <button class="icon-button" id="theme-toggle" type="button" aria-label="Ativar tema claro">
+            <button class="icon-button" id="theme-toggle" type="button" aria-label="Ativar tema escuro">
                 <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
                 <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
             </button>
@@ -302,16 +392,20 @@ img { display: block; max-width: 100%; }
     <footer class="site-footer">
         <div class="container">
             <p>© <span id="current-year"></span> UKAzXDA. Todos os direitos reservados.</p>
-            <div>
-                <a href="pages/support.html">Apoiar</a>
+            <div class="footer-links">
+                <button class="support-button" type="button" data-support-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Apoiar</span></button>
                 <a href="https://github.com/UKAzXDA" target="_blank" rel="noopener noreferrer">GitHub</a>
             </div>
         </div>
     </footer>
 
+    <button class="back-to-top" id="back-to-top" type="button" aria-label="Voltar ao topo" title="Voltar ao topo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+
     <dialog class="project-dialog" id="project-dialog">
         <div class="dialog-header">
-            <div><span>Projeto</span><strong id="dialog-title">Visualização</strong></div>
+            <div><span id="dialog-kicker">Projeto</span><strong id="dialog-title">Visualização</strong></div>
             <div class="dialog-actions">
                 <a id="dialog-external" href="#" target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>
                 <button id="dialog-close" type="button" aria-label="Fechar visualização">Fechar</button>
@@ -324,7 +418,7 @@ const projects = [
     { title: "ArestaCAD", category: "Software", icon: "cube", description: "Modelador 3D paramétrico para criar, editar e exportar objetos diretamente no navegador.", path: "projects/arestacad/index.html", links: [{ label: "Repositório", url: "https://github.com/UKAzXDA/ArestaCAD" }] },
     { title: "Aetheris3D", category: "Jogos", icon: "game", description: "Experiência 3D com exploração, combate e progressão, construída para rodar na web.", path: "projects/aetheris/index.html" },
     { title: "Limpo ROMs", category: "Android", icon: "android", description: "Coleção de custom ROMs otimizadas para o Samsung Galaxy J7 Prime.", path: "projects/limpo-roms/index.html" },
-    { title: "Neptune 3 Pro", category: "Firmware", icon: "chip", description: "Firmware Marlin 2.1.1 Speed 4 Pro ajustado para a impressora Neptune 3 Pro.", links: [{ label: "Código", url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro" }, { label: "Download", url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro/releases/download/v1.0.0/ZNP_ROBIN_NANO.bin" }] },
+    { title: "Neptune 3 Pro", category: "Firmware", icon: "chip", description: "Firmware Marlin 2.1.1 Speed 4 Pro ajustado para a impressora Neptune 3 Pro.", links: [{ label: "Repositório", url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro" }, { label: "Download", url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro/releases/download/v1.0.0/ZNP_ROBIN_NANO.bin" }] },
     { title: "Eaibook", category: "Software", icon: "book", description: "Aplicativos de escrita com Ollama e painel de inferência local para modelos GGUF.", links: [{ label: "Repositório", url: "https://github.com/UKAzXDA/Eaibook" }] },
     { title: "Ollama Studios", category: "IA", icon: "ai", description: "Painel web local para conversar com modelos e gerenciar o Ollama nas versões Pro e Max.", links: [{ label: "Repositório", url: "https://github.com/UKAzXDA/ollama_studios" }] },
     { title: "Kernel Exynos 7870", category: "Firmware", icon: "kernel", description: "Código-fonte aberto do kernel Samsung Exynos 7870 para desenvolvimento e customização.", links: [{ label: "Repositório", url: "https://github.com/UKAzXDA/android_kernel_exynos7870" }] },
@@ -344,17 +438,30 @@ const filtersElement = document.getElementById("project-filters");
 const gridElement = document.getElementById("project-grid");
 const searchElement = document.getElementById("project-search");
 const dialog = document.getElementById("project-dialog");
+const dialogKicker = document.getElementById("dialog-kicker");
 const dialogTitle = document.getElementById("dialog-title");
 const dialogExternal = document.getElementById("dialog-external");
 const projectFrame = document.getElementById("project-frame");
+const backToTopButton = document.getElementById("back-to-top");
 let activeCategory = "Todos";
+function getSavedTheme() {
+    try {
+        return localStorage.getItem("ukazxda-theme");
+    } catch {
+        return null;
+    }
+}
 function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
     document.getElementById("theme-toggle").setAttribute("aria-label", theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro");
-    localStorage.setItem("ukazxda-theme", theme);
+    try {
+        localStorage.setItem("ukazxda-theme", theme);
+    } catch {
+        // Ignora erro de armazenamento em ambientes restritos
+    }
 }
 function initializeTheme() {
-    const savedTheme = localStorage.getItem("ukazxda-theme");
+    const savedTheme = getSavedTheme();
     const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     setTheme(savedTheme || preferredTheme);
 }
@@ -391,12 +498,17 @@ function createProjectCard(project) {
         const previewButton = document.createElement("button");
         previewButton.type = "button";
         previewButton.className = "primary-action";
-        previewButton.textContent = "Ver projeto";
+        previewButton.textContent = "Abrir";
         previewButton.addEventListener("click", () => openProject(project));
         actions.append(previewButton);
     }
+    const linkClassMap = {
+        "Repositório": "action-repo",
+        "Download": "action-download"
+    };
     project.links?.forEach(link => {
         const anchor = document.createElement("a");
+        if (linkClassMap[link.label]) anchor.className = linkClassMap[link.label];
         anchor.href = link.url;
         anchor.target = "_blank";
         anchor.rel = "noopener noreferrer";
@@ -424,15 +536,27 @@ function renderProjects() {
     filteredProjects.forEach(project => gridElement.append(createProjectCard(project)));
 }
 function openProject(project) {
+    dialogKicker.textContent = project.kicker || "Projeto";
     dialogTitle.textContent = project.title;
     dialogExternal.href = project.path;
     projectFrame.src = project.path;
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
 }
 function closeProject() {
-    dialog.close();
+    if (dialog.open) dialog.close();
     projectFrame.src = "about:blank";
 }
+function updateBackToTopVisibility() {
+    backToTopButton.classList.toggle("visible", window.scrollY > 280);
+}
+backToTopButton.addEventListener("click", () => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+});
+window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+document.querySelectorAll("[data-support-open]").forEach(button => {
+    button.addEventListener("click", () => openProject({ kicker: "Apoio", title: "Apoiar UKAzXDA", path: "pages/support.html" }));
+});
 document.getElementById("theme-toggle").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 document.getElementById("dialog-close").addEventListener("click", closeProject);
 dialog.addEventListener("click", event => {
@@ -446,6 +570,7 @@ document.getElementById("current-year").textContent = new Date().getFullYear();
 initializeTheme();
 renderFilters();
 renderProjects();
+updateBackToTopVisibility();
     </script>
 </body>
 </html>
