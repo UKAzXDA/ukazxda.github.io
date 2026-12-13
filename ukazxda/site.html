@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="UKAzXDA">
 <meta name="theme-color" content="#0b1220">
 <meta property="og:title" content="UKAzXDA">
@@ -21,7 +21,7 @@
   --muted: #526075;
   --line: #e2e8f0;
   --primary: #2563eb;
-  --primary-soft: rgba(37, 99, 235, 0.1);
+  --primary-soft: rgba(37, 99, 235, 0.12);
   --primary-hover: #1d4ed8;
   --accent: #0ea5e9;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
@@ -40,7 +40,7 @@
   --muted: #94a3b8;
   --line: #233044;
   --primary: #60a5fa;
-  --primary-soft: rgba(96, 165, 250, 0.14);
+  --primary-soft: rgba(96, 165, 250, 0.16);
   --primary-hover: #3b82f6;
   --accent: #38bdf8;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -62,10 +62,17 @@ body {
   overflow-x: hidden;
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 a { color: inherit; }
 img { max-width: 100%; display: block; }
 button, input { font: inherit; }
-button { cursor: pointer; }
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
 .container {
   width: min(980px, calc(100% - 32px));
@@ -129,24 +136,33 @@ header {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
+}
+
+@media (min-width: 641px) {
+  .nav-actions {
+    margin-left: 0;
+  }
 }
 
 .icon-btn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--surface);
   color: var(--text);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .icon-btn:hover {
   background: var(--surface-hover);
   border-color: var(--muted);
 }
+
+.icon-btn:active { transform: scale(0.96); }
 
 .icon-btn svg {
   width: 18px;
@@ -165,18 +181,31 @@ header {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 0 14px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  border-radius: 11px;
+  background: var(--bg);
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .btn:hover:not(:disabled) {
@@ -184,29 +213,43 @@ header {
   border-color: var(--muted);
 }
 
-.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
 
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .btn-primary {
   border-color: var(--primary);
   background: var(--primary);
   color: #ffffff;
+  box-shadow: 0 4px 12px -3px var(--primary-soft);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
+  box-shadow: 0 6px 16px -3px var(--primary-soft);
 }
 
 :root[data-theme="dark"] .btn-primary {
   color: #080d17;
 }
 
+.btn-ghost {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.btn-icon-only {
+  width: 40px;
+  padding: 0;
+}
+
 .btn-support {
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -364,12 +407,13 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 13px;
+  min-height: 38px;
+  padding: 7px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.83rem;
   font-weight: 600;
   transition: all 0.15s ease;
 }
@@ -415,13 +459,13 @@ header {
 
 .search-input {
   width: 100%;
-  min-height: 38px;
-  padding: 0 34px 0 36px;
+  min-height: 40px;
+  padding: 0 36px 0 38px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--surface);
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -437,13 +481,13 @@ header {
   top: 50%;
   transform: translateY(-50%);
   display: none;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: 1.1rem;
   line-height: 1;
 }
 
@@ -533,7 +577,7 @@ header {
 
 .actions {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
   margin-top: auto;
   padding-top: 18px;
@@ -613,19 +657,50 @@ footer a:hover,
 
 /* Dialog */
 dialog {
-  width: min(1100px, calc(100% - 24px));
-  height: min(820px, calc(100dvh - 24px));
+  width: min(1180px, calc(100vw - 40px));
+  height: min(860px, calc(100dvh - 40px));
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--bg);
   color: var(--text);
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: dialog-in 0.18s ease-out;
+}
+
+dialog.is-fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 dialog::backdrop {
   background: rgba(5, 10, 20, 0.72);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .dialog-head {
@@ -636,6 +711,7 @@ dialog::backdrop {
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
   background: var(--bg-elevated);
+  flex-shrink: 0;
 }
 
 .dialog-title-group {
@@ -643,9 +719,48 @@ dialog::backdrop {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
 }
 
-.dialog-title-group strong {
+.dialog-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--line);
+}
+
+.dialog-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dialog-title-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dialog-title-meta strong {
+  font-size: 0.96rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dialog-subtitle {
+  font-size: 0.75rem;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -655,11 +770,66 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+}
+
+.dialog-actions .btn {
+  min-height: 38px;
+  padding: 0 13px;
+  font-size: 0.84rem;
+}
+
+.dialog-actions .btn-icon-only {
+  width: 38px;
+  padding: 0;
+}
+
+.dialog-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #ffffff;
+}
+
+.dialog-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.9rem;
+  z-index: 2;
+  transition: opacity 0.2s ease;
+}
+
+.dialog-loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--line);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 dialog iframe {
+  display: block;
   width: 100%;
-  height: calc(100% - 63px);
+  height: 100%;
   border: 0;
   background: #ffffff;
 }
@@ -677,6 +847,11 @@ dialog iframe {
   .areas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  dialog {
+    width: calc(100vw - 24px);
+    height: calc(100dvh - 24px);
+    border-radius: 16px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -684,10 +859,86 @@ dialog iframe {
   .nav-links { display: none; }
   .search-wrap { max-width: none; flex-basis: 100%; }
   .areas { grid-template-columns: 1fr; }
+
+  /* Mobile-friendly buttons */
+  .btn {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 0.9rem;
+  }
+
+  .nav-actions .btn {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 0.85rem;
+  }
+
+  .hero-actions .btn:first-child {
+    flex: 1 1 100%;
+  }
+
+  .hero-actions .btn:not(:first-child) {
+    flex: 1 1 calc(50% - 5px);
+  }
+
+  .featured-box .actions .btn,
+  .card .actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .filter-pill {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+
+  /* Full-screen project modal on mobile */
+  dialog {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .dialog-head {
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+    gap: 8px;
+  }
+
+  .dialog-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .dialog-subtitle {
+    display: none;
+  }
+
+  #dialog-fullscreen {
+    display: none;
+  }
+
+  .dialog-actions {
+    gap: 6px;
+  }
+
+  .dialog-actions .btn {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 0.84rem;
+  }
+
+  .dialog-actions .btn-label-hide-sm {
+    display: none;
+  }
+
+  .dialog-body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; scroll-behavior: auto !important; }
+  * { transition: none !important; scroll-behavior: auto !important; animation: none !important; }
 }
 </style>
 </head>
@@ -723,9 +974,18 @@ dialog iframe {
         <h1>Modelagem 3D paramétrica para projetos e impressão 3D.</h1>
         <p class="hero-desc">ArestaCAD é um aplicativo web em português para criar peças paramétricas, engrenagens, rolamentos, polias e mecanismos direto no navegador — gratuito e em código aberto (GPLv3).</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#projetos">Explorar projetos</a>
-          <a class="btn" href="https://github.com/UKAzXDA" target="_blank" rel="noopener noreferrer">Ver GitHub ↗</a>
-          <a class="btn" href="https://t.me/ukazxda" target="_blank" rel="noopener noreferrer" aria-label="Telegram @ukazxda"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6.5 2.5L19 7l-7 8.5L12 20l3.5-3.5L19 19l2-15Z"/></svg> Telegram @ukazxda</a>
+          <a class="btn btn-primary" href="#projetos">
+            Explorar projetos
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a class="btn" href="https://github.com/UKAzXDA" target="_blank" rel="noopener noreferrer">
+            Ver GitHub
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+          <a class="btn" href="https://t.me/ukazxda" target="_blank" rel="noopener noreferrer" aria-label="Telegram @ukazxda">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6.5 2.5L19 7l-7 8.5L12 20l3.5-3.5L19 19l2-15Z"/></svg>
+            Telegram
+          </a>
         </div>
       </div>
 
@@ -742,8 +1002,14 @@ dialog iframe {
           </div>
         </div>
         <div class="actions" style="padding-top: 6px;">
-          <button class="btn btn-primary" id="featured-open" type="button">Abrir</button>
-          <a class="btn" href="https://github.com/UKAzXDA/ArestaCAD" target="_blank" rel="noopener noreferrer">Repositório</a>
+          <button class="btn btn-primary" id="featured-open" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Abrir
+          </button>
+          <a class="btn" href="https://github.com/UKAzXDA/ArestaCAD" target="_blank" rel="noopener noreferrer">
+            Repositório
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
         </div>
       </aside>
     </div>
@@ -807,14 +1073,34 @@ dialog iframe {
 <dialog id="project-dialog" aria-labelledby="dialog-title">
   <div class="dialog-head">
     <div class="dialog-title-group">
-      <strong id="dialog-title">Projeto</strong>
+      <span class="dialog-icon" id="dialog-icon" aria-hidden="true"></span>
+      <div class="dialog-title-meta">
+        <strong id="dialog-title">Projeto</strong>
+        <span class="dialog-subtitle" id="dialog-subtitle"></span>
+      </div>
     </div>
     <div class="dialog-actions">
-      <a class="btn" id="dialog-external" href="#" target="_blank" rel="noopener noreferrer">Nova aba ↗</a>
-      <button class="btn btn-primary" id="dialog-close" type="button">Fechar</button>
+      <button class="btn btn-ghost btn-icon-only" id="dialog-fullscreen" type="button" aria-label="Expandir janela" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        <svg class="icon-compress" viewBox="0 0 24 24" aria-hidden="true" style="display:none;"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+      </button>
+      <a class="btn btn-ghost" id="dialog-external" href="#" target="_blank" rel="noopener noreferrer" aria-label="Abrir em nova aba">
+        <span class="btn-label-hide-sm">Nova aba</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+      <button class="btn btn-primary" id="dialog-close" type="button" aria-label="Fechar janela">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span>Fechar</span>
+      </button>
     </div>
   </div>
-  <iframe id="project-frame" title="Visualização do projeto" src="about:blank"></iframe>
+  <div class="dialog-body">
+    <div class="dialog-loader" id="dialog-loader" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <span>Carregando projeto...</span>
+    </div>
+    <iframe id="project-frame" title="Visualização do projeto" src="about:blank"></iframe>
+  </div>
 </dialog>
 
 <script>
@@ -891,7 +1177,8 @@ const icons = {
   book: '<svg viewBox="0 0 24 24"><path d="M12 6c-1.5-1.5-3.5-2-6-2-1 0-2 .2-2 .2v13s1-.2 2-.2c2.5 0 4.5.5 6 2 1.5-1.5 3.5-2 6-2 1 0 2 .2 2 .2v-13s-1-.2-2-.2c-2.5 0-4.5.5-6 2Z"/><path d="M12 6v13"/></svg>',
   ai: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg>',
   kernel: '<svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/></svg>',
-  install: '<svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
+  install: '<svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21Z"/></svg>'
 };
 
 const gridEl = document.getElementById("project-grid");
@@ -900,8 +1187,12 @@ const countEl = document.getElementById("project-count");
 const searchInput = document.getElementById("search-input");
 const searchClear = document.getElementById("search-clear");
 const dialog = document.getElementById("project-dialog");
+const dialogIcon = document.getElementById("dialog-icon");
 const dialogTitle = document.getElementById("dialog-title");
+const dialogSubtitle = document.getElementById("dialog-subtitle");
 const dialogExternal = document.getElementById("dialog-external");
+const dialogFullscreen = document.getElementById("dialog-fullscreen");
+const dialogLoader = document.getElementById("dialog-loader");
 const frame = document.getElementById("project-frame");
 
 document.getElementById("featured-icon").innerHTML = icons.cube;
@@ -920,17 +1211,46 @@ function initTheme() {
   setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 }
 
-function openModal(title, url) {
+function setFullscreen(enabled) {
+  dialog.classList.toggle("is-fullscreen", enabled);
+  dialogFullscreen.querySelector(".icon-expand").style.display = enabled ? "none" : "block";
+  dialogFullscreen.querySelector(".icon-compress").style.display = enabled ? "block" : "none";
+  dialogFullscreen.setAttribute("aria-label", enabled ? "Restaurar tamanho da janela" : "Expandir janela");
+  dialogFullscreen.setAttribute("title", enabled ? "Restaurar janela" : "Tela cheia");
+}
+
+function openModal(title, url, meta = {}) {
   dialogTitle.textContent = title;
+  dialogSubtitle.textContent = meta.subtitle || "";
+  dialogIcon.innerHTML = icons[meta.icon] || icons.cube;
   dialogExternal.href = url;
+  dialogLoader.classList.remove("hidden");
+  setFullscreen(false);
   frame.src = url;
+  document.body.classList.add("modal-open");
   dialog.showModal();
 }
 
 function closeModal() {
-  dialog.close();
-  frame.src = "about:blank";
+  if (dialog.open) dialog.close();
 }
+
+dialog.addEventListener("close", () => {
+  document.body.classList.remove("modal-open");
+  setFullscreen(false);
+  frame.src = "about:blank";
+  dialogLoader.classList.remove("hidden");
+});
+
+frame.addEventListener("load", () => {
+  if (frame.src !== "about:blank") {
+    dialogLoader.classList.add("hidden");
+  }
+});
+
+dialogFullscreen.addEventListener("click", () => {
+  setFullscreen(!dialog.classList.contains("is-fullscreen"));
+});
 
 function card(p) {
   const article = document.createElement("article");
@@ -959,8 +1279,8 @@ function card(p) {
     const openBtn = document.createElement("button");
     openBtn.type = "button";
     openBtn.className = "btn btn-primary";
-    openBtn.textContent = "Abrir";
-    openBtn.addEventListener("click", () => openModal(p.title, p.path));
+    openBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Abrir</span>';
+    openBtn.addEventListener("click", () => openModal(p.title, p.path, { icon: p.icon, subtitle: p.category }));
     actions.append(openBtn);
   }
 
@@ -979,7 +1299,11 @@ function card(p) {
     link.href = l.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = l.label;
+    const isDownload = l.label.toLowerCase().includes("download");
+    const svg = isDownload
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+    link.innerHTML = `<span>${l.label}</span>${svg}`;
     actions.append(link);
   });
 
@@ -1061,15 +1385,15 @@ searchClear.addEventListener("click", () => {
 });
 
 document.getElementById("featured-open").addEventListener("click", () => {
-  openModal("ArestaCAD", projects[0].path);
+  openModal("ArestaCAD", projects[0].path, { icon: "cube", subtitle: "Software" });
 });
 
 document.getElementById("support-btn").addEventListener("click", () => {
-  openModal("Apoiar UKAzXDA", BASE + "pages/support.html");
+  openModal("Apoiar UKAzXDA", BASE + "pages/support.html", { icon: "heart", subtitle: "Apoio" });
 });
 
 document.getElementById("footer-support").addEventListener("click", () => {
-  openModal("Apoiar UKAzXDA", BASE + "pages/support.html");
+  openModal("Apoiar UKAzXDA", BASE + "pages/support.html", { icon: "heart", subtitle: "Apoio" });
 });
 
 document.getElementById("dialog-close").addEventListener("click", closeModal);
