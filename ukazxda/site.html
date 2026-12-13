@@ -10,6 +10,9 @@
 <meta property="og:image" content="https://ukazxda.github.io/ukazxda/assets/images/perfil.png">
 <title>UKAzXDA</title>
 <link rel="icon" href="https://ukazxda.github.io/ukazxda/assets/images/favicon.ico">
+<script>
+document.documentElement.classList.add("js-anim");
+</script>
 <style>
 :root {
   color-scheme: light;
@@ -26,8 +29,11 @@
   --accent: #0ea5e9;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 18px 36px -12px rgba(37, 99, 235, 0.18), 0 8px 18px -8px rgba(15, 23, 42, 0.08);
   --radius: 16px;
   --header-bg: rgba(255, 255, 255, 0.82);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 :root[data-theme="dark"] {
@@ -45,6 +51,7 @@
   --accent: #38bdf8;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 14px 30px -8px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 40px -12px rgba(59, 130, 246, 0.24), 0 10px 20px -8px rgba(0, 0, 0, 0.5);
   --header-bg: rgba(8, 13, 23, 0.82);
 }
 
@@ -60,6 +67,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 body.modal-open {
@@ -79,6 +87,96 @@ button {
   margin-inline: auto;
 }
 
+/* Reveal & Entrance Animations */
+.js-anim .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.js-anim .reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.js-anim .hero-stagger {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+  transition-delay: var(--stagger-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.js-anim .hero-card.is-visible .hero-stagger {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.js-anim .card.reveal-card {
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+  transition:
+    opacity 0.55s var(--ease-out-expo),
+    transform 0.55s var(--ease-out-expo),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+  transition-delay: var(--card-delay, 0ms), var(--card-delay, 0ms), 0ms, 0ms, 0ms;
+  will-change: opacity, transform;
+}
+
+.js-anim .card.reveal-card.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.js-anim .card.reveal-card.is-visible:hover {
+  transform: translateY(-4px) scale(1);
+  transition-delay: 0ms;
+}
+
+@keyframes header-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ambient-float {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(18px, -12px) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.28); }
+  60% { transform: scale(0.95); }
+  80% { transform: scale(1.15); }
+}
+
+@keyframes empty-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 /* Header */
 header {
   position: sticky;
@@ -88,6 +186,12 @@ header {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
+  transition: box-shadow 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+  animation: header-drop 0.5s var(--ease-out-expo) both;
+}
+
+header.scrolled {
+  box-shadow: var(--shadow-md);
 }
 
 .nav {
@@ -105,6 +209,7 @@ header {
   font-size: 1rem;
   letter-spacing: -0.02em;
   text-decoration: none;
+  transition: opacity 0.2s ease;
 }
 
 .brand img {
@@ -112,6 +217,12 @@ header {
   height: 34px;
   border-radius: 50%;
   border: 1px solid var(--line);
+  transition: transform 0.35s var(--ease-spring), border-color 0.2s ease;
+}
+
+.brand:hover img {
+  transform: scale(1.08) rotate(-4deg);
+  border-color: var(--primary);
 }
 
 .nav-links {
@@ -123,14 +234,31 @@ header {
 }
 
 .nav-links a {
+  position: relative;
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.15s ease;
+  padding: 4px 0;
+  transition: color 0.2s ease;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s var(--ease-out-expo);
 }
 
 .nav-links a:hover { color: var(--text); }
+.nav-links a:hover::after { transform: scaleX(1); }
 
 .nav-actions {
   display: flex;
@@ -154,15 +282,16 @@ header {
   border-radius: 11px;
   background: var(--surface);
   color: var(--text);
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.2s var(--ease-spring);
 }
 
 .icon-btn:hover {
   background: var(--surface-hover);
   border-color: var(--muted);
+  transform: translateY(-1px);
 }
 
-.icon-btn:active { transform: scale(0.96); }
+.icon-btn:active { transform: scale(0.94); }
 
 .icon-btn svg {
   width: 18px;
@@ -170,6 +299,11 @@ header {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.icon-btn:hover svg {
+  transform: rotate(15deg) scale(1.06);
 }
 
 .sun { display: none; }
@@ -178,6 +312,8 @@ header {
 
 /* Buttons */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -194,7 +330,11 @@ header {
   text-decoration: none;
   white-space: nowrap;
   box-shadow: var(--shadow-sm);
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.22s ease,
+    transform 0.18s var(--ease-out-expo);
 }
 
 .btn svg {
@@ -206,14 +346,21 @@ header {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: transform 0.22s var(--ease-out-expo);
 }
 
 .btn:hover:not(:disabled) {
   background: var(--surface-hover);
   border-color: var(--muted);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
-.btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+.btn:hover:not(:disabled) svg {
+  transform: translateX(2px);
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
 
 .btn:disabled {
   opacity: 0.55;
@@ -228,10 +375,24 @@ header {
   box-shadow: 0 4px 12px -3px var(--primary-soft);
 }
 
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+  transform: translateX(-110%);
+  transition: transform 0.55s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  transform: translateX(110%);
+}
+
 .btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
-  box-shadow: 0 6px 16px -3px var(--primary-soft);
+  box-shadow: 0 8px 20px -4px var(--primary-soft);
 }
 
 :root[data-theme="dark"] .btn-primary {
@@ -248,12 +409,24 @@ header {
   padding: 0;
 }
 
+.btn-icon-only:hover:not(:disabled) svg {
+  transform: scale(1.08);
+}
+
 .btn-support {
   background: var(--surface);
   color: var(--text);
 }
 
-.heart { color: #ef4444; }
+.heart {
+  display: inline-block;
+  color: #ef4444;
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.btn-support:hover .heart {
+  animation: heart-beat 0.75s ease-in-out;
+}
 
 /* Hero */
 .hero {
@@ -271,10 +444,27 @@ header {
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background:
-    radial-gradient(600px circle at 0% 0%, var(--primary-soft), transparent 55%),
-    var(--bg-elevated);
+  background: var(--bg-elevated);
   box-shadow: var(--shadow-sm);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hero-card::before {
+  content: "";
+  position: absolute;
+  top: -140px;
+  left: -120px;
+  width: 520px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--primary-soft) 0%, transparent 65%);
+  pointer-events: none;
+  animation: ambient-float 9s ease-in-out infinite;
+}
+
+.hero-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-eyebrow {
@@ -326,6 +516,14 @@ header {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--bg);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.featured-box:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
 }
 
 .featured-head {
@@ -385,6 +583,7 @@ header {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--muted);
+  transition: opacity 0.2s ease;
 }
 
 /* Toolbar: Search & Filter Pills */
@@ -415,18 +614,29 @@ header {
   color: var(--muted);
   font-size: 0.83rem;
   font-weight: 600;
-  transition: all 0.15s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s var(--ease-spring),
+    box-shadow 0.2s ease;
 }
 
 .filter-pill:hover {
   color: var(--text);
   border-color: var(--muted);
+  transform: translateY(-1px);
+}
+
+.filter-pill:active {
+  transform: scale(0.96);
 }
 
 .filter-pill.active {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
+  box-shadow: 0 4px 12px -3px var(--primary-soft);
 }
 
 :root[data-theme="dark"] .filter-pill.active {
@@ -455,6 +665,11 @@ header {
   fill: none;
   stroke-width: 2;
   pointer-events: none;
+  transition: stroke 0.2s ease;
+}
+
+.search-wrap:focus-within svg {
+  stroke: var(--primary);
 }
 
 .search-input {
@@ -466,21 +681,23 @@ header {
   background: var(--surface);
   color: var(--text);
   font-size: 0.86rem;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search-input:focus {
   outline: none;
   border-color: var(--primary);
   background: var(--bg);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
 .search-clear {
   position: absolute;
   right: 8px;
   top: 50%;
-  transform: translateY(-50%);
-  display: none;
+  transform: translateY(-50%) scale(0.8);
+  display: grid;
+  place-items: center;
   width: 26px;
   height: 26px;
   border: 0;
@@ -489,11 +706,20 @@ header {
   color: var(--muted);
   font-size: 1.1rem;
   line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s var(--ease-spring), background-color 0.15s ease;
 }
 
 .search-clear.visible {
-  display: grid;
-  place-items: center;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.search-clear:hover {
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
 /* Grid & Cards */
@@ -504,6 +730,8 @@ header {
 }
 
 .card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: 20px;
@@ -511,13 +739,32 @@ header {
   border-radius: var(--radius);
   background: var(--surface);
   min-height: 215px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(360px circle at 0% 0%, var(--primary-soft), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
   border-color: var(--primary);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .card .top {
@@ -538,6 +785,14 @@ header {
   background: var(--primary-soft);
   color: var(--primary);
   border: 1px solid var(--line);
+  transition: transform 0.35s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover .icon,
+.featured-box:hover .featured-icon {
+  transform: scale(1.08) rotate(-4deg);
+  border-color: var(--primary);
+  box-shadow: 0 6px 14px -4px var(--primary-soft);
 }
 
 .card .icon svg,
@@ -561,6 +816,12 @@ header {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.card:hover .tag {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .card h3 {
@@ -590,6 +851,7 @@ header {
   border: 1px dashed var(--line);
   border-radius: var(--radius);
   color: var(--muted);
+  animation: empty-pop 0.35s var(--ease-out-expo) both;
 }
 
 .empty-state p { margin: 0 0 14px; }
@@ -650,10 +912,14 @@ footer a,
   background: none;
   border: 0;
   padding: 0;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
 footer a:hover,
-.footer-link-btn:hover { color: var(--text); }
+.footer-link-btn:hover {
+  color: var(--text);
+  transform: translateY(-1px);
+}
 
 /* Dialog */
 dialog {
@@ -670,12 +936,13 @@ dialog {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition: width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo), border-radius 0.25s ease;
 }
 
 dialog[open] {
   display: flex;
   flex-direction: column;
-  animation: dialog-in 0.18s ease-out;
+  animation: dialog-in 0.26s var(--ease-out-expo);
 }
 
 dialog.is-fullscreen {
@@ -689,7 +956,7 @@ dialog.is-fullscreen {
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(14px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -697,10 +964,19 @@ dialog.is-fullscreen {
   }
 }
 
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 dialog::backdrop {
   background: rgba(5, 10, 20, 0.72);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-in 0.22s ease-out;
 }
 
 .dialog-head {
@@ -805,7 +1081,7 @@ dialog::backdrop {
   color: var(--muted);
   font-size: 0.9rem;
   z-index: 2;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.25s ease;
 }
 
 .dialog-loader.hidden {
@@ -938,12 +1214,22 @@ dialog iframe {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; scroll-behavior: auto !important; animation: none !important; }
+  *, *::before, *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+    animation: none !important;
+  }
+  .js-anim .reveal,
+  .js-anim .hero-stagger,
+  .js-anim .card.reveal-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 </style>
 </head>
 <body>
-<header>
+<header id="site-header">
   <nav class="nav container" aria-label="Navegação principal">
     <a class="brand" href="#topo">
       <img src="https://ukazxda.github.io/ukazxda/assets/images/perfil-48.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"><span style="display:none;width:34px;height:34px;border-radius:50%;place-items:center;background:var(--primary-soft);color:var(--primary);font-size:0.78rem;font-weight:800;border:1px solid var(--line);" aria-hidden="true">UK</span>
@@ -969,11 +1255,11 @@ dialog iframe {
 
 <main id="topo">
   <section class="hero container">
-    <div class="hero-card">
+    <div class="hero-card reveal" data-hero>
       <div>
-        <h1>Modelagem 3D paramétrica para projetos e impressão 3D.</h1>
-        <p class="hero-desc">ArestaCAD é um aplicativo web em português para criar peças paramétricas, engrenagens, rolamentos, polias e mecanismos direto no navegador — gratuito e em código aberto (GPLv3).</p>
-        <div class="hero-actions">
+        <h1 class="hero-stagger" style="--stagger-delay: 50ms;">Modelagem 3D paramétrica para projetos e impressão 3D.</h1>
+        <p class="hero-desc hero-stagger" style="--stagger-delay: 130ms;">ArestaCAD é um aplicativo web em português para criar peças paramétricas, engrenagens, rolamentos, polias e mecanismos direto no navegador — gratuito e em código aberto (GPLv3).</p>
+        <div class="hero-actions hero-stagger" style="--stagger-delay: 210ms;">
           <a class="btn btn-primary" href="#projetos">
             Explorar projetos
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
@@ -989,7 +1275,7 @@ dialog iframe {
         </div>
       </div>
 
-      <aside class="featured-box" aria-label="Projeto em destaque">
+      <aside class="featured-box hero-stagger" style="--stagger-delay: 170ms;" aria-label="Projeto em destaque">
         <div class="featured-head">
           <span class="featured-label">Em destaque</span>
           <span class="tag">Software</span>
@@ -1016,12 +1302,12 @@ dialog iframe {
   </section>
 
   <section class="section container" id="projetos">
-    <div class="section-head">
+    <div class="section-head reveal" style="--reveal-delay: 40ms;">
       <h2>Projetos</h2>
       <span class="count-badge" id="project-count"></span>
     </div>
 
-    <div class="toolbar">
+    <div class="toolbar reveal" style="--reveal-delay: 90ms;">
       <div class="filters" id="category-filters" role="tablist" aria-label="Filtrar por categoria"></div>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1029,36 +1315,11 @@ dialog iframe {
         <button class="search-clear" id="search-clear" type="button" aria-label="Limpar busca">×</button>
       </div>
     </div>
-
     <div class="grid" id="project-grid"></div>
-  </section>
-
-  <section class="section container" id="areas" style="padding-top: 0;">
-    <div class="section-head">
-      <h2>Frentes de trabalho</h2>
-    </div>
-    <div class="areas">
-      <div class="area-item">
-        <strong>Software &amp; Web</strong>
-        <span>CAD 3D offline, jogos 3D no navegador e ferramentas de escrita.</span>
-      </div>
-      <div class="area-item">
-        <strong>IA Local</strong>
-        <span>Fluxos e painéis integrados ao Ollama rodando localmente.</span>
-      </div>
-      <div class="area-item">
-        <strong>Firmware &amp; Kernel</strong>
-        <span>Marlin para impressão 3D e kernel open-source Exynos 7870.</span>
-      </div>
-      <div class="area-item">
-        <strong>Android</strong>
-        <span>ROMs customizadas e instaladores touch para dispositivos Galaxy.</span>
-      </div>
-    </div>
   </section>
 </main>
 
-<footer>
+<footer class="reveal" style="--reveal-delay: 60ms;">
   <div class="container">
     <p style="margin:0;">© 2026 UKAzXDA</p>
     <div class="footer-links">
@@ -1180,6 +1441,7 @@ const icons = {
   heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21Z"/></svg>'
 };
 
+const siteHeader = document.getElementById("site-header");
 const gridEl = document.getElementById("project-grid");
 const filtersEl = document.getElementById("category-filters");
 const countEl = document.getElementById("project-count");
@@ -1198,6 +1460,56 @@ document.getElementById("featured-icon").innerHTML = icons.cube;
 
 let activeCategory = "Todos";
 let searchQuery = "";
+
+const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let revealObserver = null;
+function setupRevealObserver() {
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+    document.querySelectorAll(".reveal, .reveal-card").forEach(el => el.classList.add("is-visible"));
+    return;
+  }
+  revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.08,
+    rootMargin: "0px 0px -24px 0px"
+  });
+
+  document.querySelectorAll(".reveal:not([data-hero])").forEach(el => revealObserver.observe(el));
+}
+
+function observeCards() {
+  const cards = gridEl.querySelectorAll(".card.reveal-card");
+  if (!revealObserver || prefersReducedMotion()) {
+    cards.forEach(c => c.classList.add("is-visible"));
+    return;
+  }
+  cards.forEach(c => revealObserver.observe(c));
+}
+
+function triggerHeroReveal() {
+  const heroCard = document.querySelector(".hero-card[data-hero]");
+  if (!heroCard) return;
+  if (prefersReducedMotion()) {
+    heroCard.classList.add("is-visible");
+    return;
+  }
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      heroCard.classList.add("is-visible");
+    });
+  });
+}
+
+window.addEventListener("scroll", () => {
+  siteHeader.classList.toggle("scrolled", window.scrollY > 12);
+}, { passive: true });
 
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
@@ -1251,9 +1563,10 @@ dialogFullscreen.addEventListener("click", () => {
   setFullscreen(!dialog.classList.contains("is-fullscreen"));
 });
 
-function card(p) {
+function card(p, index = 0) {
   const article = document.createElement("article");
-  article.className = "card";
+  article.className = "card reveal-card";
+  article.style.setProperty("--card-delay", `${Math.min(index, 7) * 55}ms`);
 
   const top = document.createElement("div");
   top.className = "top";
@@ -1366,7 +1679,8 @@ function renderProjects() {
     return;
   }
 
-  filtered.forEach(p => gridEl.append(card(p)));
+  filtered.forEach((p, idx) => gridEl.append(card(p, idx)));
+  observeCards();
 }
 
 searchInput.addEventListener("input", e => {
@@ -1405,6 +1719,8 @@ document.getElementById("theme-toggle").addEventListener("click", () => {
 });
 
 initTheme();
+setupRevealObserver();
+triggerHeroReveal();
 renderFilters();
 renderProjects();
 </script>
