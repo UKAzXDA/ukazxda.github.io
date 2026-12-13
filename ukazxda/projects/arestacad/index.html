@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArestaCAD v1.3.8</title>
+  <title>ArestaCAD v1.3.9</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.7,9.25 16,16 4.3,9.25' fill='%23facc15'/%3E%3Cpolygon points='4.3,9.25 16,16 16,29.5 4.3,22.75' fill='%23ef4444'/%3E%3Cpolygon points='16,16 27.7,9.25 27.7,22.75 16,29.5' fill='%2322c55e'/%3E%3Cpath d='M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="author" content="@UKAzXDA (ukazxda@gmail.com)" />
 
@@ -2572,9 +2572,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (out.length > 1 && out[0].pos.distanceToSquared(out[out.length - 1].pos) <= 1e-12) out.pop();
               return out;
             };
+            const hasArea = (arr) => {
+              if (arr.length < 3) return false;
+              const a = arr[0].pos;
+              const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), cr = new THREE.Vector3();
+              for (let k = 2; k < arr.length; k++) {
+                e1.subVectors(arr[k - 1].pos, a);
+                e2.subVectors(arr[k].pos, a);
+                cr.crossVectors(e1, e2);
+                if (cr.lengthSq() > 1e-16) return true;
+              }
+              return false;
+            };
             const fc = dedup(f), bc = dedup(b);
-            if (fc.length >= 3) front.push(new Polygon(fc, polygon.plane.clone()));
-            if (bc.length >= 3) back.push(new Polygon(bc, polygon.plane.clone()));
+            if (hasArea(fc)) front.push(new Polygon(fc, polygon.plane.clone()));
+            if (hasArea(bc)) back.push(new Polygon(bc, polygon.plane.clone()));
             break;
           }
         }
@@ -2605,55 +2617,84 @@ Check your Browserslist config to be sure that your targets are set up correctly
         return node;
       }
       invert() {
-        for (const p of this.polygons) p.flip();
-        if (this.plane) this.plane.flip();
-        if (this.front) this.front.invert();
-        if (this.back) this.back.invert();
-        const tmp = this.front; this.front = this.back; this.back = tmp;
+        const stack = [this];
+        while (stack.length) {
+          const n = stack.pop();
+          for (const p of n.polygons) p.flip();
+          if (n.plane) n.plane.flip();
+          const tmp = n.front; n.front = n.back; n.back = tmp;
+          if (n.front) stack.push(n.front);
+          if (n.back) stack.push(n.back);
+        }
       }
       clipPolygons(polygons) {
         if (!this.plane) return polygons.slice();
-        let front = [], back = [];
-        for (const p of polygons) {
-          this.plane.splitPolygon(p, front, back, front, back);
+        const out = [];
+        const stack = [[this, polygons]];
+        while (stack.length) {
+          const [node, polys] = stack.pop();
+          if (!polys.length) continue;
+          if (!node.plane) { out.push(...polys); continue; }
+          const front = [], back = [];
+          for (const p of polys) {
+            node.plane.splitPolygon(p, front, back, front, back);
+          }
+          if (front.length) {
+            if (node.front) stack.push([node.front, front]);
+            else out.push(...front);
+          }
+          if (back.length && node.back) {
+            stack.push([node.back, back]);
+          }
         }
-        if (this.front) front = this.front.clipPolygons(front);
-        back = this.back ? this.back.clipPolygons(back) : [];
-        return front.concat(back);
+        return out;
       }
       clipTo(bsp) {
-        this.polygons = bsp.clipPolygons(this.polygons);
-        if (this.front) this.front.clipTo(bsp);
-        if (this.back) this.back.clipTo(bsp);
+        const stack = [this];
+        while (stack.length) {
+          const n = stack.pop();
+          n.polygons = bsp.clipPolygons(n.polygons);
+          if (n.front) stack.push(n.front);
+          if (n.back) stack.push(n.back);
+        }
       }
       allPolygons() {
-        let polys = this.polygons.slice();
-        if (this.front) polys = polys.concat(this.front.allPolygons());
-        if (this.back) polys = polys.concat(this.back.allPolygons());
+        const polys = [];
+        const stack = [this];
+        while (stack.length) {
+          const n = stack.pop();
+          polys.push(...n.polygons);
+          if (n.front) stack.push(n.front);
+          if (n.back) stack.push(n.back);
+        }
         return polys;
       }
       build(polygons) {
-        if (!polygons.length) return;
-        if (!this.plane) {
-          const mid = polygons.length >> 1;
-          for (let off = 0; off < polygons.length; off++) {
-            const p = polygons[(mid + off) % polygons.length];
-            if (p.plane) { this.plane = p.plane.clone(); break; }
+        const stack = [[this, polygons]];
+        while (stack.length) {
+          const [node, polys] = stack.pop();
+          if (!polys.length) continue;
+          if (!node.plane) {
+            const mid = polys.length >> 1;
+            for (let off = 0; off < polys.length; off++) {
+              const p = polys[(mid + off) % polys.length];
+              if (p.plane) { node.plane = p.plane.clone(); break; }
+            }
+            if (!node.plane) continue;
           }
-          if (!this.plane) return;
-        }
-        const front = [], back = [];
-        for (const p of polygons) {
-          if (!p.plane) continue;
-          this.plane.splitPolygon(p, this.polygons, this.polygons, front, back);
-        }
-        if (front.length) {
-          if (!this.front) this.front = new Node();
-          this.front.build(front);
-        }
-        if (back.length) {
-          if (!this.back) this.back = new Node();
-          this.back.build(back);
+          const front = [], back = [];
+          for (const p of polys) {
+            if (!p.plane) continue;
+            node.plane.splitPolygon(p, node.polygons, node.polygons, front, back);
+          }
+          if (front.length) {
+            if (!node.front) node.front = new Node();
+            stack.push([node.front, front]);
+          }
+          if (back.length) {
+            if (!node.back) node.back = new Node();
+            stack.push([node.back, back]);
+          }
         }
       }
     }
@@ -2758,13 +2799,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
             e3.subVectors(c.pos, b.pos);
             cr.crossVectors(e1, e2);
             const lenSq = cr.lengthSq();
-            if (lenSq < 1e-14) continue;
+            if (lenSq <= 1e-16) continue;
             const maxE2 = Math.max(e1.lengthSq(), e2.lengthSq(), e3.lengthSq());
-            if (lenSq < 1e-8 * maxE2 * maxE2) continue;
+            if (lenSq < 1e-13 * maxE2 * maxE2) continue;
             for (const v of [a, b, c]) {
               positions.push(v.pos.x, v.pos.y, v.pos.z);
-              const usePlane = v.normal.dot(p.plane.normal) > 0.98;
-              const n = usePlane ? p.plane.normal : v.normal;
+              const dot = v.normal.dot(p.plane.normal);
+              const usePlane = v.normal.lengthSq() < 0.25 || dot > 0.98 || dot <= 0.1;
+              const n = usePlane ? p.plane.normal : v.normal.clone().normalize();
               normals.push(n.x, n.y, n.z);
             }
           }
@@ -3384,32 +3426,29 @@ Check your Browserslist config to be sure that your targets are set up correctly
   }
 
   function buildCleanEdgesGeometry(geom, thresholdDeg = 35) {
+    if (geom && geom.userData && geom.userData._cleanEdges && geom.userData._cleanEdgesDeg === thresholdDeg) {
+      return geom.userData._cleanEdges;
+    }
     const pos = geom.attributes && geom.attributes.position;
     if (!pos || pos.count < 3) return new THREE.BufferGeometry();
     const ix = geom.index;
     const triCount = ix ? Math.floor(ix.count / 3) : Math.floor(pos.count / 3);
     const cosThresh = Math.cos(THREE.MathUtils.degToRad(thresholdDeg));
-    const lines = new Map();
+
+    const vq = (v) => Math.round(v * 1000);
+    const vKey = (p) => `${vq(p.x)},${vq(p.y)},${vq(p.z)}`;
+    const halfEdges = new Map();
     const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
     const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3();
-    const d = new THREE.Vector3(), o = new THREE.Vector3();
 
-    const q = (v) => Math.round(v * 500);
-    const addEdge = (p0, p1, norm) => {
-      d.subVectors(p1, p0);
-      const len = d.length();
-      if (len < 1e-5) return;
-      d.divideScalar(len);
-      if (Math.abs(d.x) > 1e-4 ? d.x < 0 : (Math.abs(d.y) > 1e-4 ? d.y < 0 : d.z < 0)) d.negate();
-      o.copy(p0).addScaledVector(d, -p0.dot(d));
-      const key = `${q(d.x)},${q(d.y)},${q(d.z)}|${q(o.x)},${q(o.y)},${q(o.z)}`;
-      let entry = lines.get(key);
-      if (!entry) {
-        entry = { d: d.clone(), o: o.clone(), segs: [] };
-        lines.set(key, entry);
-      }
-      const t0 = p0.dot(entry.d), t1 = p1.dot(entry.d);
-      entry.segs.push({ tMin: Math.min(t0, t1), tMax: Math.max(t0, t1), n: norm.clone() });
+    const pushHalf = (p0, p1, norm) => {
+      if (p0.distanceToSquared(p1) < 1e-8) return;
+      const k0 = vKey(p0), k1 = vKey(p1);
+      if (k0 === k1) return;
+      const key = k0 < k1 ? k0 + '|' + k1 : k1 + '|' + k0;
+      let arr = halfEdges.get(key);
+      if (!arr) { arr = []; halfEdges.set(key, arr); }
+      arr.push({ p0: p0.clone(), p1: p1.clone(), n: norm.clone() });
     };
 
     for (let i = 0; i < triCount; i++) {
@@ -3424,12 +3463,51 @@ Check your Browserslist config to be sure that your targets are set up correctly
       n.crossVectors(e1, e2);
       if (n.lengthSq() < 1e-14) continue;
       n.normalize();
-      addEdge(a, b, n);
-      addEdge(b, c, n);
-      addEdge(c, a, n);
+      pushHalf(a, b, n);
+      pushHalf(b, c, n);
+      pushHalf(c, a, n);
     }
 
     const out = [];
+    const unmatched = [];
+    for (const arr of halfEdges.values()) {
+      if (arr.length === 2) {
+        if (arr[0].n.dot(arr[1].n) <= cosThresh) {
+          out.push(arr[0].p0.x, arr[0].p0.y, arr[0].p0.z, arr[0].p1.x, arr[0].p1.y, arr[0].p1.z);
+        }
+      } else if (arr.length === 1) {
+        unmatched.push(arr[0]);
+      } else {
+        let sharp = false;
+        for (let u = 0; u < arr.length && !sharp; u++) {
+          for (let v = u + 1; v < arr.length; v++) {
+            if (arr[u].n.dot(arr[v]) <= cosThresh) { sharp = true; break; }
+          }
+        }
+        if (sharp) out.push(arr[0].p0.x, arr[0].p0.y, arr[0].p0.z, arr[0].p1.x, arr[0].p1.y, arr[0].p1.z);
+      }
+    }
+
+    const lines = new Map();
+    const d = new THREE.Vector3(), o = new THREE.Vector3();
+    const q = (v) => Math.round(v * 200);
+    for (const e of unmatched) {
+      d.subVectors(e.p1, e.p0);
+      const len = d.length();
+      if (len < 1e-4) continue;
+      d.divideScalar(len);
+      const ax = Math.abs(d.x), ay = Math.abs(d.y), az = Math.abs(d.z);
+      if ((ax >= ay && ax >= az && d.x < 0) || (ay > ax && ay >= az && d.y < 0) || (az > ax && az > ay && d.z < 0)) {
+        d.negate();
+      }
+      o.copy(e.p0).addScaledVector(d, -e.p0.dot(d));
+      const key = `${q(d.x)},${q(d.y)},${q(d.z)}|${q(o.x)},${q(o.y)},${q(o.z)}`;
+      let entry = lines.get(key);
+      if (!entry) { entry = { d: d.clone(), o: o.clone(), segs: [] }; lines.set(key, entry); }
+      const t0 = e.p0.dot(entry.d), t1 = e.p1.dot(entry.d);
+      entry.segs.push({ tMin: Math.min(t0, t1), tMax: Math.max(t0, t1), n: e.n });
+    }
+
     const pStart = new THREE.Vector3(), pEnd = new THREE.Vector3();
     for (const entry of lines.values()) {
       const ts = [];
@@ -3443,16 +3521,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const m = uniq.length - 1;
       const draw = new Uint8Array(m);
       for (let k = 0; k < m; k++) {
+        const segLen = uniq[k + 1] - uniq[k];
+        if (segLen < 0.02) continue;
         const tm = 0.5 * (uniq[k] + uniq[k + 1]);
         const ns = [];
         for (const s of entry.segs) {
           if (s.tMin <= tm && tm <= s.tMax) ns.push(s.n);
         }
         if (ns.length === 1) {
-          draw[k] = 1;
-        } else if (ns.length === 2) {
-          if (ns[0].dot(ns[1]) <= cosThresh) draw[k] = 1;
-        } else if (ns.length > 2) {
+          if (segLen >= 0.25) draw[k] = 1;
+        } else if (ns.length >= 2) {
           let sharp = false;
           for (let u = 0; u < ns.length && !sharp; u++) {
             for (let v = u + 1; v < ns.length; v++) {
@@ -3469,13 +3547,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
         else if (!on && runStart !== -1) {
           pStart.copy(entry.o).addScaledVector(entry.d, uniq[runStart]);
           pEnd.copy(entry.o).addScaledVector(entry.d, uniq[k]);
-          out.push(pStart.x, pStart.y, pStart.z, pEnd.x, pEnd.y, pEnd.z);
+          if (pStart.distanceTo(pEnd) >= 0.1) {
+            out.push(pStart.x, pStart.y, pStart.z, pEnd.x, pEnd.y, pEnd.z);
+          }
           runStart = -1;
         }
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+    if (geom.userData) {
+      geom.userData._cleanEdges = g;
+      geom.userData._cleanEdgesDeg = thresholdDeg;
+    }
     return g;
   }
 
@@ -3555,7 +3639,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let best = worldAxis, bv = -1;
     for (const [ax, off] of [['x', 0], ['y', 4], ['z', 8]]) {
       const v = Math.abs(e[off + wi]);
-      if (v > bv + 1e-6) { bv = v; best = ax; }
+      if (v > bv + 1e-6 || (Math.abs(v - bv) <= 1e-6 && ax === worldAxis)) { bv = v; best = ax; }
     }
     return best;
   }
@@ -5265,11 +5349,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
         return;
       }
 
-      // Union only overlapping parts; disjoint parts are merged without BSP splitting
-      let csgResult = parts[0].csg;
-      for (let i = 1; i < parts.length; i++) {
-        csgResult = csgResult.union(parts[i].csg);
+      // Balanced binary-tree union to minimize cumulative BSP splitting error
+      let curParts = parts.map(p => p.csg);
+      while (curParts.length > 1) {
+        const nextRound = [];
+        for (let i = 0; i < curParts.length; i += 2) {
+          if (i + 1 < curParts.length) nextRound.push(curParts[i].union(curParts[i + 1]));
+          else nextRound.push(curParts[i]);
+        }
+        curParts = nextRound;
       }
+      const csgResult = curParts[0];
 
       const outGeom = csgResult.toGeometry();
       if (!outGeom.attributes.position || outGeom.attributes.position.count === 0) {
@@ -5404,8 +5494,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   function performUngroup() {
     const sel = getSelectedItems();
-    const groups = sel.filter(s => s.groupChildren && s.groupChildren.length);
-    if (!groups.length) return;
+    const allGroups = sel.filter(s => s.groupChildren && s.groupChildren.length);
+    if (!allGroups.length) return;
+    const groups = allGroups.filter(s => !s.locked);
+    if (!groups.length) { showToast('Desbloqueie o grupo antes de desagrupar'); return; }
     pushUndo();
 
     selectedIds.clear();
@@ -5881,6 +5973,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     rebuildGizmos();
     if (propLocked) syncInspectorValues();
+    scheduleAutoSave();
   }
 
   function applyPosInput(kind, valStr) {
@@ -5953,6 +6046,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       it.pos.z = it.mesh.position.z;
     }
     rebuildGizmos();
+    scheduleAutoSave();
   }
   document.getElementById('inpRotX').addEventListener('change', e => applyRotInput('x', e.target));
   document.getElementById('inpRotY').addEventListener('change', e => applyRotInput('y', e.target));
@@ -7387,7 +7481,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const d0 = ds[j], d1 = ds[k];
         const in0 = d0 <= 0, in1 = d1 <= 0;
         if (in0) { clippedP.push(p0); clippedN.push(n0); }
-        if (in0 !== in1) {
+        if (in0 !== in1 && Math.abs(d0) > 1e-9 && Math.abs(d1) > 1e-9) {
           const t = d0 / (d0 - d1);
           const pi = p0.clone().lerp(p1, t);
           pi[ax] = c;
