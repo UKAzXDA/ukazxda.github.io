@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArestaCAD v1.4.0</title>
+  <title>ArestaCAD v1.5.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.7,9.25 16,16 4.3,9.25' fill='%23facc15'/%3E%3Cpolygon points='4.3,9.25 16,16 16,29.5 4.3,22.75' fill='%23ef4444'/%3E%3Cpolygon points='16,16 27.7,9.25 27.7,22.75 16,29.5' fill='%2322c55e'/%3E%3Cpath d='M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="author" content="@UKAzXDA (ukazxda@gmail.com)" />
 
@@ -2495,347 +2495,1295 @@ Check your Browserslist config to be sure that your targets are set up correctly
   if (!window.TKGeradores) setTimeout(() => showToast('Geradores.js não encontrado — deixe-o na mesma pasta do HTML'), 800);
 
   // =========================================================================
-  // 2. LIGHTWEIGHT BSP-TREE CSG ENGINE FOR THREE.JS (SOLID + HOLE GROUPING)
+  // 2. CONFORMAL MESH-BOOLEAN CSG ENGINE FOR THREE.JS (EXACT & WATERTIGHT)
   // =========================================================================
   const CSG = (() => {
-    const EPSILON = 1e-5;
-    class Vertex {
-      constructor(pos, normal) {
-        this.pos = pos.clone();
-        this.normal = normal.clone();
+    // Spatial-hash VertexPool in Float64 precision
+    class VertexPool {
+      constructor(tol) {
+        this.tol = tol;
+        this.tolSq = tol * tol;
+        this.cellInv = 1 / (tol * 10);
+        this.verts = [];
+        this.grid = new Map();
       }
-      clone() { return new Vertex(this.pos, this.normal); }
-      flip() { this.normal.negate(); }
-      interpolate(other, t) {
-        const n = this.normal.clone().lerp(other.normal, t);
-        if (n.lengthSq() > 1e-12) n.normalize();
-        return new Vertex(this.pos.clone().lerp(other.pos, t), n);
-      }
-    }
-    class Plane {
-      constructor(normal, w) {
-        this.normal = normal;
-        this.w = w;
-      }
-      static fromPoints(a, b, c) {
-        const n = b.clone().sub(a).cross(c.clone().sub(a));
-        const len = n.length();
-        if (len < 1e-10) return null;
-        n.divideScalar(len);
-        return new Plane(n, n.dot(a));
-      }
-      clone() { return new Plane(this.normal.clone(), this.w); }
-      flip() { this.normal.negate(); this.w = -this.w; }
-      splitPolygon(polygon, coplanarFront, coplanarBack, front, back) {
-        const COPLANAR = 0, FRONT = 1, BACK = 2, SPANNING = 3;
-        let polygonType = 0;
-        const types = [];
-        for (let i = 0; i < polygon.vertices.length; i++) {
-          const t = this.normal.dot(polygon.vertices[i].pos) - this.w;
-          const type = (t < -EPSILON) ? BACK : (t > EPSILON) ? FRONT : COPLANAR;
-          polygonType |= type;
-          types.push(type);
-        }
-        switch (polygonType) {
-          case COPLANAR: {
-            const dot = this.normal.dot(polygon.plane.normal);
-            if (Math.abs(dot) < 0.5) {
-              let cx = 0, cy = 0, cz = 0;
-              const n = polygon.vertices.length;
-              for (let i = 0; i < n; i++) {
-                const p = polygon.vertices[i].pos;
-                cx += p.x; cy += p.y; cz += p.z;
-              }
-              const d = (this.normal.x * cx + this.normal.y * cy + this.normal.z * cz) / n - this.w;
-              (d >= 0 ? front : back).push(polygon);
-            } else {
-              (dot > 0 ? coplanarFront : coplanarBack).push(polygon);
-            }
-            break;
-          }
-          case FRONT:
-            front.push(polygon);
-            break;
-          case BACK:
-            back.push(polygon);
-            break;
-          case SPANNING: {
-            const f = [], b = [];
-            for (let i = 0; i < polygon.vertices.length; i++) {
-              const j = (i + 1) % polygon.vertices.length;
-              const ti = types[i], tj = types[j];
-              const vi = polygon.vertices[i], vj = polygon.vertices[j];
-              if (ti !== BACK) f.push(vi);
-              if (ti !== FRONT) b.push(ti !== BACK ? vi.clone() : vi);
-              if ((ti | tj) === SPANNING) {
-                const denom = this.normal.dot(vj.pos.clone().sub(vi.pos));
-                let t = Math.abs(denom) > 1e-12 ? (this.w - this.normal.dot(vi.pos)) / denom : 0.5;
-                t = Math.max(0, Math.min(1, t));
-                const v = t <= 1e-6 ? vi.clone() : (t >= 1 - 1e-6 ? vj.clone() : vi.interpolate(vj, t));
-                f.push(v);
-                b.push(v.clone());
+      add(x, y, z) {
+        const ci = this.cellInv;
+        const cx = Math.round(x * ci);
+        const cy = Math.round(y * ci);
+        const cz = Math.round(z * ci);
+        const tolSq = this.tolSq;
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dz = -1; dz <= 1; dz++) {
+              const key = `${cx + dx},${cy + dy},${cz + dz}`;
+              const bucket = this.grid.get(key);
+              if (!bucket) continue;
+              for (let k = 0; k < bucket.length; k++) {
+                const idx = bucket[k];
+                const v = this.verts[idx];
+                const vx = v[0] - x, vy = v[1] - y, vz = v[2] - z;
+                if (vx * vx + vy * vy + vz * vz <= tolSq) return idx;
               }
             }
-            const dedup = (arr) => {
-              const out = [];
-              for (let k = 0; k < arr.length; k++) {
-                const cur = arr[k];
-                const prev = out.length ? out[out.length - 1] : null;
-                if (!prev || cur.pos.distanceToSquared(prev.pos) > 1e-10) out.push(cur);
+          }
+        }
+        const idx = this.verts.length;
+        this.verts.push([x, y, z]);
+        const home = `${cx},${cy},${cz}`;
+        let bucket = this.grid.get(home);
+        if (!bucket) { bucket = []; this.grid.set(home, bucket); }
+        bucket.push(idx);
+        return idx;
+      }
+    }
+
+    // Flat-node AABB-BVH over triangles
+    class BVH {
+      constructor(verts, tris, pad = 1e-6) {
+        this.verts = verts;
+        this.tris = tris;
+        const n = tris.length;
+        this.triBoxes = new Float64Array(n * 6);
+        const centroids = new Float64Array(n * 3);
+        const indices = new Int32Array(n);
+        for (let i = 0; i < n; i++) {
+          indices[i] = i;
+          const t = tris[i];
+          const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+          const minX = Math.min(a[0], b[0], c[0]) - pad;
+          const minY = Math.min(a[1], b[1], c[1]) - pad;
+          const minZ = Math.min(a[2], b[2], c[2]) - pad;
+          const maxX = Math.max(a[0], b[0], c[0]) + pad;
+          const maxY = Math.max(a[1], b[1], c[1]) + pad;
+          const maxZ = Math.max(a[2], b[2], c[2]) + pad;
+          const o = i * 6;
+          this.triBoxes[o] = minX; this.triBoxes[o + 1] = minY; this.triBoxes[o + 2] = minZ;
+          this.triBoxes[o + 3] = maxX; this.triBoxes[o + 4] = maxY; this.triBoxes[o + 5] = maxZ;
+          const co = i * 3;
+          centroids[co] = (a[0] + b[0] + c[0]) / 3;
+          centroids[co + 1] = (a[1] + b[1] + c[1]) / 3;
+          centroids[co + 2] = (a[2] + b[2] + c[2]) / 3;
+        }
+        this.indices = indices;
+        this.nodes = [];
+        if (n > 0) this._build(0, n, centroids);
+      }
+
+      _build(start, end, centroids) {
+        const nodeIdx = this.nodes.length;
+        const node = { minX: Infinity, minY: Infinity, minZ: Infinity, maxX: -Infinity, maxY: -Infinity, maxZ: -Infinity, left: -1, right: -1, start, end };
+        this.nodes.push(node);
+
+        const tb = this.triBoxes;
+        const idx = this.indices;
+        for (let i = start; i < end; i++) {
+          const o = idx[i] * 6;
+          if (tb[o] < node.minX) node.minX = tb[o];
+          if (tb[o + 1] < node.minY) node.minY = tb[o + 1];
+          if (tb[o + 2] < node.minZ) node.minZ = tb[o + 2];
+          if (tb[o + 3] > node.maxX) node.maxX = tb[o + 3];
+          if (tb[o + 4] > node.maxY) node.maxY = tb[o + 4];
+          if (tb[o + 5] > node.maxZ) node.maxZ = tb[o + 5];
+        }
+
+        const count = end - start;
+        if (count <= 6) return nodeIdx;
+
+        const dx = node.maxX - node.minX;
+        const dy = node.maxY - node.minY;
+        const dz = node.maxZ - node.minZ;
+        const axis = (dx >= dy && dx >= dz) ? 0 : (dy >= dz ? 1 : 2);
+        const midVal = 0.5 * ((axis === 0 ? node.minX + node.maxX : (axis === 1 ? node.minY + node.maxY : node.minZ + node.maxZ)));
+
+        // Partition [start, end) around midVal
+        let l = start, r = end - 1;
+        while (l <= r) {
+          if (centroids[idx[l] * 3 + axis] <= midVal) {
+            l++;
+          } else {
+            const tmp = idx[l]; idx[l] = idx[r]; idx[r] = tmp;
+            r--;
+          }
+        }
+        let mid = l;
+        if (mid === start || mid === end) mid = (start + end) >> 1;
+
+        node.left = this._build(start, mid, centroids);
+        node.right = this._build(mid, end, centroids);
+        return nodeIdx;
+      }
+
+      queryBox(minX, minY, minZ, maxX, maxY, maxZ, out) {
+        if (!this.nodes.length) return;
+        const stack = [0];
+        const nodes = this.nodes;
+        const tb = this.triBoxes;
+        const idx = this.indices;
+        while (stack.length) {
+          const n = nodes[stack.pop()];
+          if (n.maxX < minX || n.minX > maxX || n.maxY < minY || n.minY > maxY || n.maxZ < minZ || n.minZ > maxZ) continue;
+          if (n.left === -1) {
+            for (let i = n.start; i < n.end; i++) {
+              const ti = idx[i];
+              const o = ti * 6;
+              if (tb[o + 3] >= minX && tb[o] <= maxX && tb[o + 4] >= minY && tb[o + 1] <= maxY && tb[o + 5] >= minZ && tb[o + 2] <= maxZ) {
+                out.push(ti);
               }
-              if (out.length > 1 && out[0].pos.distanceToSquared(out[out.length - 1].pos) <= 1e-10) out.pop();
-              return out;
-            };
-            const hasArea = (arr) => {
-              if (arr.length < 3) return false;
-              const a = arr[0].pos;
-              const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), cr = new THREE.Vector3();
-              for (let k = 2; k < arr.length; k++) {
-                e1.subVectors(arr[k - 1].pos, a);
-                e2.subVectors(arr[k].pos, a);
-                cr.crossVectors(e1, e2);
-                if (cr.lengthSq() > 1e-16) return true;
+            }
+          } else {
+            stack.push(n.left, n.right);
+          }
+        }
+      }
+
+      queryRay(ox, oy, oz, dx, dy, dz, out) {
+        if (!this.nodes.length) return;
+        const invX = dx !== 0 ? 1 / dx : 1e30;
+        const invY = dy !== 0 ? 1 / dy : 1e30;
+        const invZ = dz !== 0 ? 1 / dz : 1e30;
+        const stack = [0];
+        const nodes = this.nodes;
+        const idx = this.indices;
+        const tb = this.triBoxes;
+        const hitBox = (minX, minY, minZ, maxX, maxY, maxZ) => {
+          const tx1 = (minX - ox) * invX, tx2 = (maxX - ox) * invX;
+          let tmin = Math.min(tx1, tx2), tmax = Math.max(tx1, tx2);
+          const ty1 = (minY - oy) * invY, ty2 = (maxY - oy) * invY;
+          tmin = Math.max(tmin, Math.min(ty1, ty2));
+          tmax = Math.min(tmax, Math.max(ty1, ty2));
+          const tz1 = (minZ - oz) * invZ, tz2 = (maxZ - oz) * invZ;
+          tmin = Math.max(tmin, Math.min(tz1, tz2));
+          tmax = Math.min(tmax, Math.max(tz1, tz2));
+          return tmax >= Math.max(0, tmin);
+        };
+        while (stack.length) {
+          const n = nodes[stack.pop()];
+          if (!hitBox(n.minX, n.minY, n.minZ, n.maxX, n.maxY, n.maxZ)) continue;
+          if (n.left === -1) {
+            for (let i = n.start; i < n.end; i++) {
+              const ti = idx[i];
+              const o = ti * 6;
+              if (hitBox(tb[o], tb[o + 1], tb[o + 2], tb[o + 3], tb[o + 4], tb[o + 5])) {
+                out.push(ti);
               }
-              return false;
-            };
-            const fc = dedup(f), bc = dedup(b);
-            if (hasArea(fc)) front.push(new Polygon(fc, polygon.plane.clone()));
-            if (hasArea(bc)) back.push(new Polygon(bc, polygon.plane.clone()));
+            }
+          } else {
+            stack.push(n.left, n.right);
+          }
+        }
+      }
+    }
+
+    function triNormalAndD(verts, t) {
+      const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+      const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+      const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+      const nx = e1y * e2z - e1z * e2y;
+      const ny = e1z * e2x - e1x * e2z;
+      const nz = e1x * e2y - e1y * e2x;
+      const len = Math.hypot(nx, ny, nz);
+      if (len < 1e-14) return null;
+      const inv = 1 / len;
+      const ux = nx * inv, uy = ny * inv, uz = nz * inv;
+      return [ux, uy, uz, ux * a[0] + uy * a[1] + uz * a[2]];
+    }
+
+    function build2DBasis(verts, t, n) {
+      const a = verts[t[0]], b = verts[t[1]];
+      let ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+      let len = Math.hypot(ux, uy, uz);
+      if (len < 1e-14) {
+        const c = verts[t[2]];
+        ux = c[0] - a[0]; uy = c[1] - a[1]; uz = c[2] - a[2];
+        len = Math.hypot(ux, uy, uz);
+      }
+      ux /= len; uy /= len; uz /= len;
+      const vx = n[1] * uz - n[2] * uy;
+      const vy = n[2] * ux - n[0] * uz;
+      const vz = n[0] * uy - n[1] * ux;
+      return { ox: a[0], oy: a[1], oz: a[2], ux, uy, uz, vx, vy, vz };
+    }
+
+    function project2D(basis, p) {
+      const dx = p[0] - basis.ox, dy = p[1] - basis.oy, dz = p[2] - basis.oz;
+      return [dx * basis.ux + dy * basis.uy + dz * basis.uz, dx * basis.vx + dy * basis.vy + dz * basis.vz];
+    }
+
+    function orient2d(ax, ay, bx, by, cx, cy) {
+      return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    }
+
+    // Clip 2D segment (p0 -> p1) against 2D CCW triangle (A, B, C). Returns [tMin, tMax] or null.
+    function clipSegment2DTriangle(x0, y0, x1, y1, ax, ay, bx, by, cx, cy, eps) {
+      const edges = [[ax, ay, bx, by], [bx, by, cx, cy], [cx, cy, ax, ay]];
+      const dx = x1 - x0, dy = y1 - y0;
+      let t0 = 0, t1 = 1;
+      for (let i = 0; i < 3; i++) {
+        const ex0 = edges[i][0], ey0 = edges[i][1], ex1 = edges[i][2], ey1 = edges[i][3];
+        const enx = -(ey1 - ey0), eny = (ex1 - ex0); // inward normal for CCW tri
+        const num = enx * (x0 - ex0) + eny * (y0 - ey0);
+        const den = enx * dx + eny * dy;
+        if (Math.abs(den) < 1e-14) {
+          if (num < -eps) return null;
+        } else {
+          const t = -num / den;
+          if (den > 0) {
+            if (t > t0) t0 = t;
+          } else {
+            if (t < t1) t1 = t;
+          }
+          if (t0 > t1 + 1e-9) return null;
+        }
+      }
+      t0 = Math.max(0, Math.min(1, t0));
+      t1 = Math.max(0, Math.min(1, t1));
+      if (t1 <= t0) return null;
+      return [t0, t1];
+    }
+
+    function intersectTriTri(pool, tA, nA, tB, nB, segsA, segsB, snapTol, planeEps) {
+      const verts = pool.verts;
+      const da = [0, 0, 0], db = [0, 0, 0];
+      let posA = 0, negA = 0, zeroA = 0;
+      for (let i = 0; i < 3; i++) {
+        const p = verts[tA[i]];
+        let d = nB[0] * p[0] + nB[1] * p[1] + nB[2] * p[2] - nB[3];
+        if (Math.abs(d) <= planeEps) { d = 0; zeroA++; }
+        else if (d > 0) posA++;
+        else negA++;
+        da[i] = d;
+      }
+      if (posA === 3 || negA === 3) return;
+
+      let posB = 0, negB = 0, zeroB = 0;
+      for (let i = 0; i < 3; i++) {
+        const p = verts[tB[i]];
+        let d = nA[0] * p[0] + nA[1] * p[1] + nA[2] * p[2] - nA[3];
+        if (Math.abs(d) <= planeEps) { d = 0; zeroB++; }
+        else if (d > 0) posB++;
+        else negB++;
+        db[i] = d;
+      }
+      if (posB === 3 || negB === 3) return;
+
+      // Cross product of normals
+      const cx = nA[1] * nB[2] - nA[2] * nB[1];
+      const cy = nA[2] * nB[0] - nA[0] * nB[2];
+      const cz = nA[0] * nB[1] - nA[1] * nB[0];
+      const cLen = Math.hypot(cx, cy, cz);
+
+      // Coplanar case
+      if (zeroA === 3 || (cLen < 1e-6 && zeroA >= 2 && zeroB >= 2)) {
+        const basis = build2DBasis(verts, tA, nA);
+        const a0 = project2D(basis, verts[tA[0]]);
+        const a1 = project2D(basis, verts[tA[1]]);
+        const a2 = project2D(basis, verts[tA[2]]);
+        const b0 = project2D(basis, verts[tB[0]]);
+        const b1 = project2D(basis, verts[tB[1]]);
+        const b2 = project2D(basis, verts[tB[2]]);
+        // Quick 2D AABB reject
+        const aMinX = Math.min(a0[0], a1[0], a2[0]) - snapTol, aMaxX = Math.max(a0[0], a1[0], a2[0]) + snapTol;
+        const aMinY = Math.min(a0[1], a1[1], a2[1]) - snapTol, aMaxY = Math.max(a0[1], a1[1], a2[1]) + snapTol;
+        const bMinX = Math.min(b0[0], b1[0], b2[0]) - snapTol, bMaxX = Math.max(b0[0], b1[0], b2[0]) + snapTol;
+        const bMinY = Math.min(b0[1], b1[1], b2[1]) - snapTol, bMaxY = Math.max(b0[1], b1[1], b2[1]) + snapTol;
+        if (aMaxX < bMinX || bMaxX < aMinX || aMaxY < bMinY || bMaxY < aMinY) return;
+
+        const eps2d = snapTol * 0.5;
+        // Ensure B is CCW in A's 2D basis for clipping A's edges against B
+        const areaB = orient2d(b0[0], b0[1], b1[0], b1[1], b2[0], b2[1]);
+        const bCCW = areaB >= 0 ? [b0, b1, b2] : [b0, b2, b1];
+        const b2d = [b0, b1, b2];
+        const a2d = [a0, a1, a2];
+
+        // Clip B's edges against A
+        for (let e = 0; e < 3; e++) {
+          const i0 = tB[e], i1 = tB[(e + 1) % 3];
+          const q0 = b2d[e], q1 = b2d[(e + 1) % 3];
+          const cl = clipSegment2DTriangle(q0[0], q0[1], q1[0], q1[1], a0[0], a0[1], a1[0], a1[1], a2[0], a2[1], eps2d);
+          if (!cl) continue;
+          const p0 = verts[i0], p1 = verts[i1];
+          const segLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]) * (cl[1] - cl[0]);
+          if (segLen <= snapTol) continue;
+          const v0 = cl[0] <= 1e-7 ? i0 : (cl[0] >= 1 - 1e-7 ? i1 : pool.add(p0[0] + (p1[0] - p0[0]) * cl[0], p0[1] + (p1[1] - p0[1]) * cl[0], p0[2] + (p1[2] - p0[2]) * cl[0]));
+          const v1 = cl[1] <= 1e-7 ? i0 : (cl[1] >= 1 - 1e-7 ? i1 : pool.add(p0[0] + (p1[0] - p0[0]) * cl[1], p0[1] + (p1[1] - p0[1]) * cl[1], p0[2] + (p1[2] - p0[2]) * cl[1]));
+          if (v0 !== v1) {
+            segsA.push([v0, v1]);
+            segsB.push([v0, v1]);
+          }
+        }
+
+        // Clip A's edges against B
+        for (let e = 0; e < 3; e++) {
+          const i0 = tA[e], i1 = tA[(e + 1) % 3];
+          const q0 = a2d[e], q1 = a2d[(e + 1) % 3];
+          const cl = clipSegment2DTriangle(q0[0], q0[1], q1[0], q1[1], bCCW[0][0], bCCW[0][1], bCCW[1][0], bCCW[1][1], bCCW[2][0], bCCW[2][1], eps2d);
+          if (!cl) continue;
+          const p0 = verts[i0], p1 = verts[i1];
+          const segLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]) * (cl[1] - cl[0]);
+          if (segLen <= snapTol) continue;
+          const v0 = cl[0] <= 1e-7 ? i0 : (cl[0] >= 1 - 1e-7 ? i1 : pool.add(p0[0] + (p1[0] - p0[0]) * cl[0], p0[1] + (p1[1] - p0[1]) * cl[0], p0[2] + (p1[2] - p0[2]) * cl[0]));
+          const v1 = cl[1] <= 1e-7 ? i0 : (cl[1] >= 1 - 1e-7 ? i1 : pool.add(p0[0] + (p1[0] - p0[0]) * cl[1], p0[1] + (p1[1] - p0[1]) * cl[1], p0[2] + (p1[2] - p0[2]) * cl[1]));
+          if (v0 !== v1) {
+            segsA.push([v0, v1]);
+            segsB.push([v0, v1]);
+          }
+        }
+        return;
+      }
+
+      if (cLen < 1e-12) return;
+      const dx = cx / cLen, dy = cy / cLen, dz = cz / cLen;
+
+      const getInterval = (tri, d) => {
+        const pts = [];
+        for (let i = 0; i < 3; i++) {
+          if (d[i] === 0) {
+            const p = verts[tri[i]];
+            pts.push({ t: dx * p[0] + dy * p[1] + dz * p[2], p, vid: tri[i] });
+          }
+          const j = (i + 1) % 3;
+          if (d[i] * d[j] < 0) {
+            const s = d[i] / (d[i] - d[j]);
+            const pi = verts[tri[i]], pj = verts[tri[j]];
+            const px = pi[0] + (pj[0] - pi[0]) * s;
+            const py = pi[1] + (pj[1] - pi[1]) * s;
+            const pz = pi[2] + (pj[2] - pi[2]) * s;
+            pts.push({ t: dx * px + dy * py + dz * pz, p: [px, py, pz], vid: -1 });
+          }
+        }
+        if (!pts.length) return null;
+        let minPt = pts[0], maxPt = pts[0];
+        for (let i = 1; i < pts.length; i++) {
+          if (pts[i].t < minPt.t) minPt = pts[i];
+          if (pts[i].t > maxPt.t) maxPt = pts[i];
+        }
+        return [minPt, maxPt];
+      };
+
+      const intA = getInterval(tA, da);
+      const intB = getInterval(tB, db);
+      if (!intA || !intB) return;
+
+      const startPt = intA[0].t >= intB[0].t ? intA[0] : intB[0];
+      const endPt = intA[1].t <= intB[1].t ? intA[1] : intB[1];
+      if (endPt.t - startPt.t <= snapTol) return;
+
+      const v0 = startPt.vid >= 0 ? startPt.vid : pool.add(startPt.p[0], startPt.p[1], startPt.p[2]);
+      const v1 = endPt.vid >= 0 ? endPt.vid : pool.add(endPt.p[0], endPt.p[1], endPt.p[2]);
+      if (v0 !== v1) {
+        segsA.push([v0, v1]);
+        segsB.push([v0, v1]);
+      }
+    }
+
+    // Constrained 2D Triangulation of a single triangle (v0, v1, v2) with interior/boundary segments & extra boundary points
+    function triangulateSplitTriangle(pool, tri, n, rawSegs, extraVerts, snapTol) {
+      const verts = pool.verts;
+      const basis = build2DBasis(verts, tri, n);
+      const p2d = new Map();
+      const get2d = (vid) => {
+        let q = p2d.get(vid);
+        if (!q) {
+          q = project2D(basis, verts[vid]);
+          p2d.set(vid, q);
+        }
+        return q;
+      };
+
+      // Collect all vertices and segments
+      const allVertSet = new Set([tri[0], tri[1], tri[2]]);
+      for (const v of extraVerts) allVertSet.add(v);
+      const segList = [
+        [tri[0], tri[1]],
+        [tri[1], tri[2]],
+        [tri[2], tri[0]]
+      ];
+      for (const s of rawSegs) {
+        if (s[0] !== s[1]) {
+          allVertSet.add(s[0]);
+          allVertSet.add(s[1]);
+          segList.push([s[0], s[1]]);
+        }
+      }
+      for (const v of allVertSet) get2d(v);
+
+      // Find proper 2D crossings among rawSegs (and boundary) and insert intersection vertices
+      const snapSq = snapTol * snapTol;
+      const segCrossMax = segList.length;
+      for (let i = 0; i < segCrossMax; i++) {
+        const a0 = segList[i][0], a1 = segList[i][1];
+        const pa0 = p2d.get(a0), pa1 = p2d.get(a1);
+        const dxa = pa1[0] - pa0[0], dya = pa1[1] - pa0[1];
+        for (let j = i + 1; j < segCrossMax; j++) {
+          const b0 = segList[j][0], b1 = segList[j][1];
+          if (a0 === b0 || a0 === b1 || a1 === b0 || a1 === b1) continue;
+          const pb0 = p2d.get(b0), pb1 = p2d.get(b1);
+          const dxb = pb1[0] - pb0[0], dyb = pb1[1] - pb0[1];
+          const denom = dxa * dyb - dya * dxb;
+          if (Math.abs(denom) < 1e-12) continue;
+          const rx = pb0[0] - pa0[0], ry = pb0[1] - pa0[1];
+          const ta = (rx * dyb - ry * dxb) / denom;
+          const tb = (rx * dya - ry * dxa) / denom;
+          if (ta > 1e-6 && ta < 1 - 1e-6 && tb > 1e-6 && tb < 1 - 1e-6) {
+            const ux = pa0[0] + ta * dxa, uy = pa0[1] + ta * dya;
+            const px = basis.ox + ux * basis.ux + uy * basis.vx;
+            const py = basis.oy + ux * basis.uy + uy * basis.vy;
+            const pz = basis.oz + ux * basis.uz + uy * basis.vz;
+            const vc = pool.add(px, py, pz);
+            allVertSet.add(vc);
+            get2d(vc);
+          }
+        }
+      }
+
+      const allVerts = Array.from(allVertSet);
+
+      // Split every segment at any collinear vertex lying on it
+      const elemSegMap = new Map();
+      const addElemSeg = (u, w) => {
+        if (u === w) return;
+        const k = u < w ? `${u}|${w}` : `${w}|${u}`;
+        if (!elemSegMap.has(k)) elemSegMap.set(k, [u, w]);
+      };
+
+      for (const [u, w] of segList) {
+        if (u === w) continue;
+        const pu = p2d.get(u), pw = p2d.get(w);
+        const dx = pw[0] - pu[0], dy = pw[1] - pu[1];
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq < snapSq) continue;
+        const onSeg = [];
+        for (const v of allVerts) {
+          if (v === u || v === w) continue;
+          const pv = p2d.get(v);
+          const t = ((pv[0] - pu[0]) * dx + (pv[1] - pu[1]) * dy) / lenSq;
+          if (t <= 1e-6 || t >= 1 - 1e-6) continue;
+          const qx = pu[0] + t * dx - pv[0];
+          const qy = pu[1] + t * dy - pv[1];
+          if (qx * qx + qy * qy <= snapSq) {
+            onSeg.push({ v, t });
+          }
+        }
+        if (!onSeg.length) {
+          addElemSeg(u, w);
+        } else {
+          onSeg.sort((a, b) => a.t - b.t);
+          let prev = u;
+          for (const item of onSeg) {
+            addElemSeg(prev, item.v);
+            prev = item.v;
+          }
+          addElemSeg(prev, w);
+        }
+      }
+
+      // Initial triangulation: start with [tri[0], tri[1], tri[2]] (CCW in 2D)
+      const tris2d = [[tri[0], tri[1], tri[2]]];
+      const triScale = Math.max(
+        Math.hypot(p2d.get(tri[1])[0] - p2d.get(tri[0])[0], p2d.get(tri[1])[1] - p2d.get(tri[0])[1]),
+        Math.hypot(p2d.get(tri[2])[0] - p2d.get(tri[0])[0], p2d.get(tri[2])[1] - p2d.get(tri[0])[1]),
+        1e-6
+      );
+      const edgeEps = snapTol * triScale * 0.5;
+
+      const insertVertex = (vid) => {
+        const pv = p2d.get(vid);
+        // First check if vid lies on any existing edge
+        for (let ti = 0; ti < tris2d.length; ti++) {
+          const t = tris2d[ti];
+          for (let e = 0; e < 3; e++) {
+            const u = t[e], w = t[(e + 1) % 3], opp = t[(e + 2) % 3];
+            const pu = p2d.get(u), pw = p2d.get(w);
+            const dx = pw[0] - pu[0], dy = pw[1] - pu[1];
+            const lenSq = dx * dx + dy * dy;
+            if (lenSq < snapSq) continue;
+            const proj = ((pv[0] - pu[0]) * dx + (pv[1] - pu[1]) * dy) / lenSq;
+            if (proj <= 1e-6 || proj >= 1 - 1e-6) continue;
+            const area = orient2d(pu[0], pu[1], pw[0], pw[1], pv[0], pv[1]);
+            if (Math.abs(area) <= snapTol * Math.sqrt(lenSq)) {
+              // Find partner triangle sharing edge (w, u)
+              let partnerIdx = -1, partnerOpp = -1;
+              for (let tj = 0; tj < tris2d.length; tj++) {
+                if (tj === ti) continue;
+                const t2 = tris2d[tj];
+                for (let e2 = 0; e2 < 3; e2++) {
+                  if (t2[e2] === w && t2[(e2 + 1) % 3] === u) {
+                    partnerIdx = tj;
+                    partnerOpp = t2[(e2 + 2) % 3];
+                    break;
+                  }
+                }
+                if (partnerIdx >= 0) break;
+              }
+              tris2d[ti] = [u, vid, opp];
+              tris2d.push([vid, w, opp]);
+              if (partnerIdx >= 0) {
+                tris2d[partnerIdx] = [w, vid, partnerOpp];
+                tris2d.push([vid, u, partnerOpp]);
+              }
+              return;
+            }
+          }
+        }
+        // Otherwise find containing triangle
+        let bestTi = -1, bestMinArea = -Infinity;
+        for (let ti = 0; ti < tris2d.length; ti++) {
+          const t = tris2d[ti];
+          const p0 = p2d.get(t[0]), p1 = p2d.get(t[1]), p2 = p2d.get(t[2]);
+          const a0 = orient2d(p0[0], p0[1], p1[0], p1[1], pv[0], pv[1]);
+          const a1 = orient2d(p1[0], p1[1], p2[0], p2[1], pv[0], pv[1]);
+          const a2 = orient2d(p2[0], p2[1], p0[0], p0[1], pv[0], pv[1]);
+          const m = Math.min(a0, a1, a2);
+          if (m >= -edgeEps) {
+            tris2d[ti] = [t[0], t[1], vid];
+            tris2d.push([t[1], t[2], vid]);
+            tris2d.push([t[2], t[0], vid]);
+            return;
+          }
+          if (m > bestMinArea) { bestMinArea = m; bestTi = ti; }
+        }
+        // Fallback if slightly outside due to float noise: split closest triangle if non-zero
+        if (bestTi >= 0 && bestMinArea > -snapTol * triScale * 4) {
+          const t = tris2d[bestTi];
+          tris2d[bestTi] = [t[0], t[1], vid];
+          tris2d.push([t[1], t[2], vid]);
+          tris2d.push([t[2], t[0], vid]);
+        }
+      };
+
+      for (const v of allVerts) {
+        if (v === tri[0] || v === tri[1] || v === tri[2]) continue;
+        insertVertex(v);
+      }
+
+      // Enforce all elementary constraint segments via Sloan's edge-flipping
+      const hasEdge = (u, w) => {
+        for (let ti = 0; ti < tris2d.length; ti++) {
+          const t = tris2d[ti];
+          for (let e = 0; e < 3; e++) {
+            if ((t[e] === u && t[(e + 1) % 3] === w) || (t[e] === w && t[(e + 1) % 3] === u)) return true;
+          }
+        }
+        return false;
+      };
+
+      const segsCross = (u, w, a, b) => {
+        if (u === a || u === b || w === a || w === b) return false;
+        const pu = p2d.get(u), pw = p2d.get(w), pa = p2d.get(a), pb = p2d.get(b);
+        const d1 = orient2d(pu[0], pu[1], pw[0], pw[1], pa[0], pa[1]);
+        const d2 = orient2d(pu[0], pu[1], pw[0], pw[1], pb[0], pb[1]);
+        const d3 = orient2d(pa[0], pa[1], pb[0], pb[1], pu[0], pu[1]);
+        const d4 = orient2d(pa[0], pa[1], pb[0], pb[1], pw[0], pw[1]);
+        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+      };
+
+      for (const [u, w] of elemSegMap.values()) {
+        if (hasEdge(u, w)) continue;
+        const crossing = [];
+        const seenEdges = new Set();
+        for (let ti = 0; ti < tris2d.length; ti++) {
+          const t = tris2d[ti];
+          for (let e = 0; e < 3; e++) {
+            const a = t[e], b = t[(e + 1) % 3];
+            const ek = a < b ? `${a}|${b}` : `${b}|${a}`;
+            if (seenEdges.has(ek)) continue;
+            seenEdges.add(ek);
+            if (segsCross(u, w, a, b)) crossing.push([a, b]);
+          }
+        }
+        let guard = crossing.length * crossing.length * 4 + 32;
+        while (crossing.length > 0 && guard-- > 0) {
+          const [a, b] = crossing.shift();
+          // Find the two triangles sharing (a, b)
+          let t1Idx = -1, c = -1, t2Idx = -1, d = -1;
+          for (let ti = 0; ti < tris2d.length; ti++) {
+            const t = tris2d[ti];
+            for (let e = 0; e < 3; e++) {
+              if (t[e] === a && t[(e + 1) % 3] === b) { t1Idx = ti; c = t[(e + 2) % 3]; }
+              else if (t[e] === b && t[(e + 1) % 3] === a) { t2Idx = ti; d = t[(e + 2) % 3]; }
+            }
+            if (t1Idx >= 0 && t2Idx >= 0) break;
+          }
+          if (t1Idx < 0 || t2Idx < 0) continue;
+          // Check strict convexity of quad (a, d, b, c)
+          const pa = p2d.get(a), pb = p2d.get(b), pc = p2d.get(c), pd = p2d.get(d);
+          const s1 = orient2d(pc[0], pc[1], pd[0], pd[1], pa[0], pa[1]);
+          const s2 = orient2d(pc[0], pc[1], pd[0], pd[1], pb[0], pb[1]);
+          if (s1 * s2 >= 0) {
+            crossing.push([a, b]);
+            continue;
+          }
+          // Flip (a, b) -> (c, d), preserving CCW orientation
+          // t1 was (a, b, c) CCW; t2 was (b, a, d) CCW -> new tris: (c, a, d) and (d, b, c)
+          tris2d[t1Idx] = [c, a, d];
+          tris2d[t2Idx] = [d, b, c];
+          if (segsCross(u, w, c, d)) crossing.push([c, d]);
+        }
+      }
+
+      // Filter out zero-area triangles and return
+      const out = [];
+      for (const t of tris2d) {
+        const p0 = p2d.get(t[0]), p1 = p2d.get(t[1]), p2 = p2d.get(t[2]);
+        if (orient2d(p0[0], p0[1], p1[0], p1[1], p2[0], p2[1]) > 1e-16) {
+          out.push(t);
+        }
+      }
+      return { subTris: out, constraintSegs: Array.from(elemSegMap.values()) };
+    }
+
+    // Classify a 3D point against solid (verts, tris, triNormals, bvh)
+    // Returns: 'COPLANAR_SAME', 'COPLANAR_OPP', 'INSIDE', or 'OUTSIDE'
+    const RAY_DIRS = [
+      [0.9138115486, 0.3393678123, 0.2229112345],
+      [0.2412345678, 0.8781234567, 0.4132112345],
+      [0.2981234567, 0.1864112345, 0.9361234567]
+    ];
+
+    function classifyPoint(px, py, pz, nx, ny, nz, repA, repB, repC, verts, tris, triNormals, bvh, snapTol, planeEps) {
+      // 1. Check true coplanarity first (all 3 vertices on plane and parallel normals)
+      const cand = [];
+      const pad = snapTol * 2;
+      bvh.queryBox(px - pad, py - pad, pz - pad, px + pad, py + pad, pz + pad, cand);
+      for (let k = 0; k < cand.length; k++) {
+        const ti = cand[k];
+        const tn = triNormals[ti];
+        if (!tn) continue;
+        const dotN = nx * tn[0] + ny * tn[1] + nz * tn[2];
+        if (Math.abs(dotN) < 1 - 1e-5) continue;
+        const dA = Math.abs(tn[0] * repA[0] + tn[1] * repA[1] + tn[2] * repA[2] - tn[3]);
+        const dB = Math.abs(tn[0] * repB[0] + tn[1] * repB[1] + tn[2] * repB[2] - tn[3]);
+        const dC = Math.abs(tn[0] * repC[0] + tn[1] * repC[1] + tn[2] * repC[2] - tn[3]);
+        if (dA > planeEps * 4 || dB > planeEps * 4 || dC > planeEps * 4) continue;
+        // Check if point projects inside triangle ti
+        const t = tris[ti];
+        const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+        const v0x = c[0] - a[0], v0y = c[1] - a[1], v0z = c[2] - a[2];
+        const v1x = b[0] - a[0], v1y = b[1] - a[1], v1z = b[2] - a[2];
+        const v2x = px - a[0], v2y = py - a[1], v2z = pz - a[2];
+        const dot00 = v0x * v0x + v0y * v0y + v0z * v0z;
+        const dot01 = v0x * v1x + v0y * v1y + v0z * v1z;
+        const dot02 = v0x * v2x + v0y * v2y + v0z * v2z;
+        const dot11 = v1x * v1x + v1y * v1y + v1z * v1z;
+        const dot12 = v1x * v2x + v1y * v2y + v1z * v2z;
+        const denom = dot00 * dot11 - dot01 * dot01;
+        if (Math.abs(denom) < 1e-20) continue;
+        const invDen = 1 / denom;
+        const u = (dot11 * dot02 - dot01 * dot12) * invDen;
+        const v = (dot00 * dot12 - dot01 * dot02) * invDen;
+        if (u >= -1e-4 && v >= -1e-4 && u + v <= 1 + 1e-4) {
+          return dotN > 0 ? 'COPLANAR_SAME' : 'COPLANAR_OPP';
+        }
+      }
+
+      // 2. Ray-triangle parity using 3 irrational-direction rays via BVH
+      let votesIn = 0, votesOut = 0;
+      for (let r = 0; r < 3; r++) {
+        const dir = RAY_DIRS[r];
+        const hits = [];
+        bvh.queryRay(px, py, pz, dir[0], dir[1], dir[2], hits);
+        let count = 0;
+        let ambiguous = false;
+        for (let k = 0; k < hits.length; k++) {
+          const t = tris[hits[k]];
+          const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+          const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+          const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+          const hx = dir[1] * e2z - dir[2] * e2y;
+          const hy = dir[2] * e2x - dir[0] * e2z;
+          const hz = dir[0] * e2y - dir[1] * e2x;
+          const det = e1x * hx + e1y * hy + e1z * hz;
+          if (Math.abs(det) < 1e-12) continue;
+          const invDet = 1 / det;
+          const sx = px - a[0], sy = py - a[1], sz = pz - a[2];
+          const u = (sx * hx + sy * hy + sz * hz) * invDet;
+          if (u < -1e-6 || u > 1 + 1e-6) continue;
+          const qx = sy * e1z - sz * e1y;
+          const qy = sz * e1x - sx * e1z;
+          const qz = sx * e1y - sy * e1x;
+          const v = (dir[0] * qx + dir[1] * qy + dir[2] * qz) * invDet;
+          if (v < -1e-6 || u + v > 1 + 1e-6) continue;
+          const tDist = (e2x * qx + e2y * qy + e2z * qz) * invDet;
+          if (tDist <= 1e-7) continue;
+          if (u < 1e-5 || v < 1e-5 || u + v > 1 - 1e-5) {
+            ambiguous = true;
             break;
           }
+          count++;
+        }
+        if (!ambiguous) {
+          if (count & 1) votesIn++;
+          else votesOut++;
         }
       }
+      if (votesIn !== votesOut) {
+        return votesIn > votesOut ? 'INSIDE' : 'OUTSIDE';
+      }
+
+      // 3. Exact Solid-Angle Generalized Winding Number fallback
+      let wn = 0;
+      for (let ti = 0; ti < tris.length; ti++) {
+        const t = tris[ti];
+        const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+        const ax = a[0] - px, ay = a[1] - py, az = a[2] - pz;
+        const bx = b[0] - px, by = b[1] - py, bz = b[2] - pz;
+        const cx = c[0] - px, cy = c[1] - py, cz = c[2] - pz;
+        const la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz), lc = Math.hypot(cx, cy, cz);
+        if (la < 1e-12 || lb < 1e-12 || lc < 1e-12) continue;
+        const det = ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+        const dab = ax * bx + ay * by + az * bz;
+        const dbc = bx * cx + by * cy + bz * cz;
+        const dca = cx * ax + cy * ay + cz * az;
+        const denom = la * lb * lc + dab * lc + dbc * la + dca * lb;
+        wn += Math.atan2(det, denom);
+      }
+      wn /= (2 * Math.PI);
+      return wn > 0.5 ? 'INSIDE' : 'OUTSIDE';
     }
-    class Polygon {
-      constructor(vertices, plane) {
-        this.vertices = vertices;
-        this.plane = plane || Plane.fromPoints(vertices[0].pos, vertices[1].pos, vertices[2].pos);
+
+    function booleanOp(solidA, solidB, op) {
+      if (!solidA.tris.length && !solidB.tris.length) return new Solid([], []);
+      if (!solidA.tris.length) {
+        if (op === 'union') return solidB.clone();
+        return new Solid([], []);
       }
-      clone() { return new Polygon(this.vertices.map(v => v.clone()), this.plane ? this.plane.clone() : null); }
-      flip() {
-        this.vertices.reverse().forEach(v => v.flip());
-        if (this.plane) this.plane.flip();
+      if (!solidB.tris.length) {
+        if (op === 'intersect') return new Solid([], []);
+        return solidA.clone();
       }
-    }
-    class Node {
-      constructor(polygons) {
-        this.plane = null; this.front = null; this.back = null; this.polygons = [];
-        if (polygons && polygons.length) this.build(polygons);
+
+      const boxA = solidA.getBox();
+      const boxB = solidB.getBox();
+      const pad = 1e-4;
+      const overlap =
+        boxA.max.x + pad >= boxB.min.x && boxA.min.x - pad <= boxB.max.x &&
+        boxA.max.y + pad >= boxB.min.y && boxA.min.y - pad <= boxB.max.y &&
+        boxA.max.z + pad >= boxB.min.z && boxA.min.z - pad <= boxB.max.z;
+
+      if (!overlap) {
+        if (op === 'union') {
+          const verts = solidA.verts.map(v => [v[0], v[1], v[2]]);
+          const off = verts.length;
+          for (const v of solidB.verts) verts.push([v[0], v[1], v[2]]);
+          const tris = solidA.tris.map(t => [t[0], t[1], t[2]]);
+          for (const t of solidB.tris) tris.push([t[0] + off, t[1] + off, t[2] + off]);
+          return new Solid(verts, tris);
+        }
+        if (op === 'subtract') return solidA.clone();
+        return new Solid([], []);
       }
-      clone() {
-        const node = new Node();
-        node.plane = this.plane && this.plane.clone();
-        node.front = this.front && this.front.clone();
-        node.back = this.back && this.back.clone();
-        node.polygons = this.polygons.map(p => p.clone());
-        return node;
+
+      const unionBox = boxA.clone().union(boxB);
+      const diag = unionBox.getSize(new THREE.Vector3()).length();
+      const snapTol = Math.min(1e-5, Math.max(1e-8, diag * 1e-7));
+      const planeEps = snapTol * 0.5;
+
+      // 1. Unified VertexPool for both meshes
+      const pool = new VertexPool(snapTol);
+      const mapA = new Int32Array(solidA.verts.length);
+      for (let i = 0; i < solidA.verts.length; i++) {
+        const v = solidA.verts[i];
+        mapA[i] = pool.add(v[0], v[1], v[2]);
       }
-      invert() {
-        const stack = [this];
-        while (stack.length) {
-          const n = stack.pop();
-          for (const p of n.polygons) p.flip();
-          if (n.plane) n.plane.flip();
-          const tmp = n.front; n.front = n.back; n.back = tmp;
-          if (n.front) stack.push(n.front);
-          if (n.back) stack.push(n.back);
+      const mapB = new Int32Array(solidB.verts.length);
+      for (let i = 0; i < solidB.verts.length; i++) {
+        const v = solidB.verts[i];
+        mapB[i] = pool.add(v[0], v[1], v[2]);
+      }
+
+      const trisA = solidA.tris.map(t => [mapA[t[0]], mapA[t[1]], mapA[t[2]]]).filter(t => t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[0]);
+      const trisB = solidB.tris.map(t => [mapB[t[0]], mapB[t[1]], mapB[t[2]]]).filter(t => t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[0]);
+      const normsA = trisA.map(t => triNormalAndD(pool.verts, t));
+      const normsB = trisB.map(t => triNormalAndD(pool.verts, t));
+
+      const bvhA = new BVH(pool.verts, trisA, snapTol * 2);
+      const bvhB = new BVH(pool.verts, trisB, snapTol * 2);
+
+      // 2. Collect intersection segments per triangle
+      const segsA = Array.from({ length: trisA.length }, () => []);
+      const segsB = Array.from({ length: trisB.length }, () => []);
+      const cand = [];
+      for (let ia = 0; ia < trisA.length; ia++) {
+        const nA = normsA[ia];
+        if (!nA) continue;
+        const o = ia * 6;
+        const tbA = bvhA.triBoxes;
+        cand.length = 0;
+        bvhB.queryBox(tbA[o], tbA[o + 1], tbA[o + 2], tbA[o + 3], tbA[o + 4], tbA[o + 5], cand);
+        for (let k = 0; k < cand.length; k++) {
+          const ib = cand[k];
+          const nB = normsB[ib];
+          if (!nB) continue;
+          intersectTriTri(pool, trisA[ia], nA, trisB[ib], nB, segsA[ia], segsB[ib], snapTol, planeEps);
         }
       }
-      clipPolygons(polygons) {
-        if (!this.plane) return polygons.slice();
-        const out = [];
-        const stack = [[this, polygons]];
-        while (stack.length) {
-          const [node, polys] = stack.pop();
-          if (!polys.length) continue;
-          if (!node.plane) { out.push(...polys); continue; }
-          const front = [], back = [];
-          for (const p of polys) {
-            node.plane.splitPolygon(p, front, back, front, back);
+
+      // 3. Propagate boundary-edge split vertices to neighboring triangles (prevents ALL T-junctions!)
+      const propagateBoundaryVerts = (tris, segs) => {
+        const edgeToTris = new Map();
+        for (let ti = 0; ti < tris.length; ti++) {
+          const t = tris[ti];
+          for (let e = 0; e < 3; e++) {
+            const u = t[e], w = t[(e + 1) % 3];
+            const k = u < w ? `${u}|${w}` : `${w}|${u}`;
+            let arr = edgeToTris.get(k);
+            if (!arr) { arr = []; edgeToTris.set(k, arr); }
+            arr.push(ti);
           }
-          if (front.length) {
-            if (node.front) stack.push([node.front, front]);
-            else out.push(...front);
-          }
-          if (back.length && node.back) {
-            stack.push([node.back, back]);
-          }
         }
-        return out;
-      }
-      clipTo(bsp) {
-        const stack = [this];
-        while (stack.length) {
-          const n = stack.pop();
-          n.polygons = bsp.clipPolygons(n.polygons);
-          if (n.front) stack.push(n.front);
-          if (n.back) stack.push(n.back);
-        }
-      }
-      allPolygons() {
-        const polys = [];
-        const stack = [this];
-        while (stack.length) {
-          const n = stack.pop();
-          polys.push(...n.polygons);
-          if (n.front) stack.push(n.front);
-          if (n.back) stack.push(n.back);
-        }
-        return polys;
-      }
-      build(polygons) {
-        const stack = [[this, polygons]];
-        while (stack.length) {
-          const [node, polys] = stack.pop();
-          if (!polys.length) continue;
-          if (!node.plane) {
-            const mid = polys.length >> 1;
-            for (let off = 0; off < polys.length; off++) {
-              const p = polys[(mid + off) % polys.length];
-              if (p.plane) { node.plane = p.plane.clone(); break; }
+        const extraVerts = Array.from({ length: tris.length }, () => new Set());
+        const verts = pool.verts;
+        const snapSq = snapTol * snapTol;
+        for (let ti = 0; ti < tris.length; ti++) {
+          if (!segs[ti].length) continue;
+          const t = tris[ti];
+          const ptSet = new Set();
+          for (const s of segs[ti]) { ptSet.add(s[0]); ptSet.add(s[1]); }
+          for (let e = 0; e < 3; e++) {
+            const u = t[e], w = t[(e + 1) % 3];
+            const pu = verts[u], pw = verts[w];
+            const dx = pw[0] - pu[0], dy = pw[1] - pu[1], dz = pw[2] - pu[2];
+            const lenSq = dx * dx + dy * dy + dz * dz;
+            if (lenSq < snapSq) continue;
+            for (const v of ptSet) {
+              if (v === u || v === w) continue;
+              const pv = verts[v];
+              const param = ((pv[0] - pu[0]) * dx + (pv[1] - pu[1]) * dy + (pv[2] - pu[2]) * dz) / lenSq;
+              if (param <= 1e-6 || param >= 1 - 1e-6) continue;
+              const qx = pu[0] + param * dx - pv[0];
+              const qy = pu[1] + param * dy - pv[1];
+              const qz = pu[2] + param * dz - pv[2];
+              if (qx * qx + qy * qy + qz * qz <= snapSq) {
+                const k = u < w ? `${u}|${w}` : `${w}|${u}`;
+                const neighbors = edgeToTris.get(k);
+                if (neighbors) {
+                  for (const nb of neighbors) extraVerts[nb].add(v);
+                }
+              }
             }
-            if (!node.plane) continue;
           }
-          const front = [], back = [];
-          for (const p of polys) {
-            if (!p.plane) continue;
-            node.plane.splitPolygon(p, node.polygons, node.polygons, front, back);
+        }
+        return extraVerts;
+      };
+
+      const extraA = propagateBoundaryVerts(trisA, segsA);
+      const extraB = propagateBoundaryVerts(trisB, segsB);
+
+      // 4. Conformal 2D retriangulation of split faces
+      const splitMesh = (tris, norms, segs, extra) => {
+        const subTris = [];
+        const isSplit = [];
+        for (let ti = 0; ti < tris.length; ti++) {
+          const t = tris[ti];
+          const n = norms[ti];
+          if (!n) continue;
+          if (!segs[ti].length && !extra[ti].size) {
+            subTris.push(t);
+            isSplit.push(0);
+          } else {
+            const res = triangulateSplitTriangle(pool, t, n, segs[ti], extra[ti], snapTol);
+            for (const st of res.subTris) {
+              subTris.push(st);
+              isSplit.push(1);
+            }
           }
-          if (front.length) {
-            if (!node.front) node.front = new Node();
-            stack.push([node.front, front]);
+        }
+        return { subTris, isSplit };
+      };
+
+      const splitA = splitMesh(trisA, normsA, segsA, extraA);
+      const splitB = splitMesh(trisB, normsB, segsB, extraB);
+
+      // 5. Leak-proof classification: classify each split sub-triangle individually, flood-fill only across unsplit triangles
+      const classifyPatches = (subTris, isSplit, otherVerts, otherTris, otherNorms, otherBVH) => {
+        const n = subTris.length;
+        const edgeToTris = new Map();
+        for (let ti = 0; ti < n; ti++) {
+          if (isSplit[ti]) continue;
+          const t = subTris[ti];
+          for (let e = 0; e < 3; e++) {
+            const u = t[e], w = t[(e + 1) % 3];
+            const k = u < w ? `${u}|${w}` : `${w}|${u}`;
+            let arr = edgeToTris.get(k);
+            if (!arr) { arr = []; edgeToTris.set(k, arr); }
+            arr.push(ti);
           }
-          if (back.length) {
-            if (!node.back) node.back = new Node();
-            stack.push([node.back, back]);
+        }
+
+        const visited = new Uint8Array(n);
+        const triClass = new Array(n);
+        const verts = pool.verts;
+        const queue = [];
+
+        for (let start = 0; start < n; start++) {
+          if (visited[start]) continue;
+          visited[start] = 1;
+          if (isSplit[start]) {
+            const repT = subTris[start];
+            const rn = triNormalAndD(verts, repT);
+            let cls = 'OUTSIDE';
+            if (rn) {
+              const p0 = verts[repT[0]], p1 = verts[repT[1]], p2 = verts[repT[2]];
+              const mx = (p0[0] + p1[0] + p2[0]) / 3;
+              const my = (p0[1] + p1[1] + p2[1]) / 3;
+              const mz = (p0[2] + p1[2] + p2[2]) / 3;
+              cls = classifyPoint(mx, my, mz, rn[0], rn[1], rn[2], p0, p1, p2, otherVerts, otherTris, otherNorms, otherBVH, snapTol, planeEps);
+            }
+            triClass[start] = cls;
+            continue;
+          }
+
+          queue.length = 0;
+          queue.push(start);
+          let head = 0;
+          let bestTi = start, bestAreaSq = -1;
+
+          while (head < queue.length) {
+            const cur = queue[head++];
+            const t = subTris[cur];
+            const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+            const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+            const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+            const cx = e1y * e2z - e1z * e2y;
+            const cy = e1z * e2x - e1x * e2z;
+            const cz = e1x * e2y - e1y * e2x;
+            const areaSq = cx * cx + cy * cy + cz * cz;
+            if (areaSq > bestAreaSq) { bestAreaSq = areaSq; bestTi = cur; }
+
+            for (let e = 0; e < 3; e++) {
+              const u = t[e], w = t[(e + 1) % 3];
+              const k = u < w ? `${u}|${w}` : `${w}|${u}`;
+              const nb = edgeToTris.get(k);
+              if (!nb) continue;
+              for (let j = 0; j < nb.length; j++) {
+                const ni = nb[j];
+                if (!visited[ni]) {
+                  visited[ni] = 1;
+                  queue.push(ni);
+                }
+              }
+            }
+          }
+
+          const repT = subTris[bestTi];
+          const rn = triNormalAndD(verts, repT);
+          let cls = 'OUTSIDE';
+          if (rn) {
+            const p0 = verts[repT[0]], p1 = verts[repT[1]], p2 = verts[repT[2]];
+            const mx = (p0[0] + p1[0] + p2[0]) / 3;
+            const my = (p0[1] + p1[1] + p2[1]) / 3;
+            const mz = (p0[2] + p1[2] + p2[2]) / 3;
+            cls = classifyPoint(mx, my, mz, rn[0], rn[1], rn[2], p0, p1, p2, otherVerts, otherTris, otherNorms, otherBVH, snapTol, planeEps);
+          }
+          for (let q = 0; q < queue.length; q++) triClass[queue[q]] = cls;
+        }
+        return triClass;
+      };
+
+      const clsA = classifyPatches(splitA.subTris, splitA.isSplit, pool.verts, trisB, normsB, bvhB);
+      const clsB = classifyPatches(splitB.subTris, splitB.isSplit, pool.verts, trisA, normsA, bvhA);
+
+      // 6. Select & orient output triangles according to boolean operation
+      const rawOutTris = [];
+      const discardedCands = [];
+      for (let i = 0; i < splitA.subTris.length; i++) {
+        const c = clsA[i];
+        const t = splitA.subTris[i];
+        let keep = false;
+        if (op === 'union') keep = (c === 'OUTSIDE' || c === 'COPLANAR_SAME');
+        else if (op === 'subtract') keep = (c === 'OUTSIDE' || c === 'COPLANAR_OPP');
+        else if (op === 'intersect') keep = (c === 'INSIDE' || c === 'COPLANAR_SAME');
+        if (keep) rawOutTris.push(t);
+        else if (splitA.isSplit[i]) discardedCands.push(t);
+      }
+      for (let i = 0; i < splitB.subTris.length; i++) {
+        const c = clsB[i];
+        const t = splitB.subTris[i];
+        let keep = false;
+        const oriented = (op === 'subtract') ? [t[0], t[2], t[1]] : t;
+        if (op === 'union') keep = (c === 'OUTSIDE');
+        else if (op === 'subtract') keep = (c === 'INSIDE');
+        else if (op === 'intersect') keep = (c === 'INSIDE');
+        if (keep) rawOutTris.push(oriented);
+        else if (splitB.isSplit[i] && c !== 'COPLANAR_SAME' && c !== 'COPLANAR_OPP') discardedCands.push(oriented);
+      }
+
+      // 7. Conformal boundary closure for near-boundary sliver triangles
+      if (discardedCands.length > 0 && rawOutTris.length > 0) {
+        const dirSet = new Set();
+        for (const t of rawOutTris) {
+          dirSet.add(`${t[0]}->${t[1]}`);
+          dirSet.add(`${t[1]}->${t[2]}`);
+          dirSet.add(`${t[2]}->${t[0]}`);
+        }
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (let i = discardedCands.length - 1; i >= 0; i--) {
+            const t = discardedCands[i];
+            const e0 = `${t[0]}->${t[1]}`, e1 = `${t[1]}->${t[2]}`, e2 = `${t[2]}->${t[0]}`;
+            if (dirSet.has(e0) || dirSet.has(e1) || dirSet.has(e2)) continue;
+            const r0 = `${t[1]}->${t[0]}`, r1 = `${t[2]}->${t[1]}`, r2 = `${t[0]}->${t[2]}`;
+            const matches = (dirSet.has(r0) ? 1 : 0) + (dirSet.has(r1) ? 1 : 0) + (dirSet.has(r2) ? 1 : 0);
+            if (matches >= 2) {
+              rawOutTris.push(t);
+              dirSet.add(e0); dirSet.add(e1); dirSet.add(e2);
+              discardedCands.splice(i, 1);
+              changed = true;
+            }
           }
         }
       }
+
+      // 8. Close any remaining small conformal boundary loops (e.g. curved-surface sliver chords)
+      {
+        const edgeCnt = new Map();
+        for (const t of rawOutTris) {
+          for (let k = 0; k < 3; k++) {
+            const u = t[k], v = t[(k + 1) % 3];
+            const uk = u < v ? `${u}|${v}` : `${v}|${u}`;
+            edgeCnt.set(uk, (edgeCnt.get(uk) || 0) + 1);
+          }
+        }
+        const nextMap = new Map();
+        let hasBoundary = false;
+        for (const t of rawOutTris) {
+          for (let k = 0; k < 3; k++) {
+            const u = t[k], v = t[(k + 1) % 3];
+            const uk = u < v ? `${u}|${v}` : `${v}|${u}`;
+            if (edgeCnt.get(uk) === 1) {
+              hasBoundary = true;
+              let arr = nextMap.get(v);
+              if (!arr) { arr = []; nextMap.set(v, arr); }
+              arr.push(u);
+            }
+          }
+        }
+        if (hasBoundary) {
+          const used = new Set();
+          for (const [startV, nexts] of nextMap.entries()) {
+            for (const nextV of nexts) {
+              const ek = `${startV}->${nextV}`;
+              if (used.has(ek)) continue;
+              const loop = [startV];
+              used.add(ek);
+              let cur = nextV;
+              let guard = 0;
+              while (cur !== startV && guard++ < 16) {
+                loop.push(cur);
+                const cand = nextMap.get(cur);
+                if (!cand) break;
+                let picked = -1;
+                for (const nv of cand) {
+                  if (!used.has(`${cur}->${nv}`)) { picked = nv; break; }
+                }
+                if (picked < 0) break;
+                used.add(`${cur}->${picked}`);
+                cur = picked;
+              }
+              if (cur === startV && loop.length >= 3 && loop.length <= 16) {
+                let bestAnchor = 0;
+                if (loop.length > 3) {
+                  for (let a = 0; a < loop.length; a++) {
+                    const va = loop[a];
+                    let conflict = false;
+                    for (let b = 2; b < loop.length - 1; b++) {
+                      const vb = loop[(a + b) % loop.length];
+                      const dk = va < vb ? `${va}|${vb}` : `${vb}|${va}`;
+                      if (edgeCnt.has(dk)) { conflict = true; break; }
+                    }
+                    if (!conflict) { bestAnchor = a; break; }
+                  }
+                }
+                const i0 = loop[bestAnchor];
+                for (let i = 2; i < loop.length; i++) {
+                  const i1 = loop[(bestAnchor + i - 1) % loop.length];
+                  const i2 = loop[(bestAnchor + i) % loop.length];
+                  if (i0 === i1 || i1 === i2 || i2 === i0) continue;
+                  rawOutTris.push([i0, i1, i2]);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Compact vertex list to only referenced vertices
+      const remap = new Int32Array(pool.verts.length).fill(-1);
+      const outVerts = [];
+      const outTris = [];
+      for (const t of rawOutTris) {
+        if (t[0] === t[1] || t[1] === t[2] || t[2] === t[0]) continue;
+        const nt = [0, 0, 0];
+        for (let k = 0; k < 3; k++) {
+          let r = remap[t[k]];
+          if (r < 0) {
+            r = outVerts.length;
+            remap[t[k]] = r;
+            const v = pool.verts[t[k]];
+            outVerts.push([v[0], v[1], v[2]]);
+          }
+          nt[k] = r;
+        }
+        outTris.push(nt);
+      }
+
+      return new Solid(outVerts, outTris);
     }
-    function polyBox(p) {
-      const b = new THREE.Box3();
-      for (const v of p.vertices) b.expandByPoint(v.pos);
-      return b;
-    }
-    function solidBox(polys) {
-      const b = new THREE.Box3();
-      for (const p of polys) for (const v of p.vertices) b.expandByPoint(v.pos);
-      return b;
-    }
+
     class Solid {
-      constructor(polygons) { this.polygons = polygons || []; }
-      clone() { return new Solid(this.polygons.map(p => p.clone())); }
-      getBox() { return solidBox(this.polygons); }
-      union(other) {
-        const boxA = solidBox(this.polygons), boxB = solidBox(other.polygons);
-        if (!boxA.intersectsBox(boxB)) {
-          return new Solid(this.clone().polygons.concat(other.clone().polygons));
+      constructor(verts, tris) {
+        this.verts = verts || [];
+        this.tris = tris || [];
+      }
+      get polygons() { return this.tris; }
+      clone() {
+        return new Solid(
+          this.verts.map(v => [v[0], v[1], v[2]]),
+          this.tris.map(t => [t[0], t[1], t[2]])
+        );
+      }
+      getBox() {
+        const b = new THREE.Box3();
+        const v = new THREE.Vector3();
+        for (let i = 0; i < this.verts.length; i++) {
+          const p = this.verts[i];
+          v.set(p[0], p[1], p[2]);
+          b.expandByPoint(v);
         }
-        boxA.expandByScalar(1e-3); boxB.expandByScalar(1e-3);
-        const outA = [], inA = [];
-        for (const p of this.polygons) (polyBox(p).intersectsBox(boxB) ? inA : outA).push(p.clone());
-        const outB = [], inB = [];
-        for (const p of other.polygons) (polyBox(p).intersectsBox(boxA) ? inB : outB).push(p.clone());
+        return b;
+      }
+      union(other) { return booleanOp(this, other, 'union'); }
+      subtract(other) { return booleanOp(this, other, 'subtract'); }
+      intersect(other) { return booleanOp(this, other, 'intersect'); }
 
-        const aFull = new Node(this.clone().polygons);
-        const bFull = new Node(other.clone().polygons);
-        const aPolys = bFull.clipPolygons(inA);
-        let bPolys = aFull.clipPolygons(inB);
-        bPolys.forEach(p => p.flip());
-        bPolys = aFull.clipPolygons(bPolys);
-        bPolys.forEach(p => p.flip());
-        return new Solid(outA.concat(outB, aPolys, bPolys));
-      }
-      subtract(other) {
-        const boxA = solidBox(this.polygons), boxB = solidBox(other.polygons);
-        if (!boxA.intersectsBox(boxB)) {
-          return this.clone();
-        }
-        boxA.expandByScalar(1e-3); boxB.expandByScalar(1e-3);
-        const outA = [], inA = [];
-        for (const p of this.polygons) (polyBox(p).intersectsBox(boxB) ? inA : outA).push(p.clone());
-        const inB = [];
-        for (const p of other.polygons) if (polyBox(p).intersectsBox(boxA)) inB.push(p.clone());
-
-        const aFull = new Node(this.clone().polygons);
-        aFull.invert();
-        const bFull = new Node(other.clone().polygons);
-        inA.forEach(p => p.flip());
-        const aPolys = bFull.clipPolygons(inA);
-        aPolys.forEach(p => p.flip());
-        let bPolys = aFull.clipPolygons(inB);
-        bPolys.forEach(p => p.flip());
-        bPolys = aFull.clipPolygons(bPolys);
-        return new Solid(outA.concat(aPolys, bPolys));
-      }
-      intersect(other) {
-        const boxA = solidBox(this.polygons), boxB = solidBox(other.polygons);
-        if (!boxA.intersectsBox(boxB)) return new Solid([]);
-        const a = new Node(this.clone().polygons);
-        const b = new Node(other.clone().polygons);
-        a.invert();
-        b.clipTo(a);
-        b.invert();
-        a.clipTo(b);
-        b.clipTo(a);
-        a.build(b.allPolygons());
-        a.invert();
-        return new Solid(a.allPolygons());
-      }
       static fromGeometry(geom, matrix) {
-        const g = geom.index ? geom.toNonIndexed() : geom.clone();
-        if (matrix) g.applyMatrix4(matrix);
-        if (!g.attributes.normal) g.computeVertexNormals();
-        const pos = g.attributes.position;
-        const norm = g.attributes.normal;
-        const polys = [];
-        const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), cr = new THREE.Vector3();
-        for (let i = 0; i + 2 < pos.count; i += 3) {
-          const p0 = new THREE.Vector3().fromBufferAttribute(pos, i);
-          const p1 = new THREE.Vector3().fromBufferAttribute(pos, i + 1);
-          const p2 = new THREE.Vector3().fromBufferAttribute(pos, i + 2);
-          e1.subVectors(p1, p0);
-          e2.subVectors(p2, p0);
-          cr.crossVectors(e1, e2);
-          if (cr.lengthSq() < 1e-12) continue;
-          const verts = [
-            new Vertex(p0, new THREE.Vector3().fromBufferAttribute(norm, i)),
-            new Vertex(p1, new THREE.Vector3().fromBufferAttribute(norm, i + 1)),
-            new Vertex(p2, new THREE.Vector3().fromBufferAttribute(norm, i + 2))
-          ];
-          const poly = new Polygon(verts);
-          if (poly.plane) polys.push(poly);
+        const pos = geom.attributes && geom.attributes.position;
+        if (!pos || pos.count < 3) return new Solid([], []);
+        const idx = geom.index;
+        const m = matrix || null;
+        const v = new THREE.Vector3();
+
+        // Compute bounding box diagonal for scale-aware weld tolerance
+        const bb = new THREE.Box3();
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i);
+          if (m) v.applyMatrix4(m);
+          bb.expandByPoint(v);
         }
-        g.dispose();
-        return new Solid(polys);
+        const diag = bb.getSize(new THREE.Vector3()).length();
+        const weldTol = Math.min(1e-5, Math.max(1e-8, diag * 1e-7));
+        const pool = new VertexPool(weldTol);
+        const vMap = new Int32Array(pos.count);
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i);
+          if (m) v.applyMatrix4(m);
+          vMap[i] = pool.add(v.x, v.y, v.z);
+        }
+
+        const tris = [];
+        const triCount = idx ? idx.count : pos.count;
+        const areaMinSq = 1e-16;
+        for (let i = 0; i + 2 < triCount; i += 3) {
+          const i0 = vMap[idx ? idx.getX(i) : i];
+          const i1 = vMap[idx ? idx.getX(i + 1) : i + 1];
+          const i2 = vMap[idx ? idx.getX(i + 2) : i + 2];
+          if (i0 === i1 || i1 === i2 || i2 === i0) continue;
+          const a = pool.verts[i0], b = pool.verts[i1], c = pool.verts[i2];
+          const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+          const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+          const cx = e1y * e2z - e1z * e2y;
+          const cy = e1z * e2x - e1x * e2z;
+          const cz = e1x * e2y - e1y * e2x;
+          if (cx * cx + cy * cy + cz * cz < areaMinSq) continue;
+          tris.push([i0, i1, i2]);
+        }
+        return new Solid(pool.verts, tris);
       }
-      toGeometry() {
-        const positions = [], normals = [];
-        const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), cr = new THREE.Vector3();
-        for (const p of this.polygons) {
-          if (!p.plane || p.vertices.length < 3) continue;
-          for (let i = 2; i < p.vertices.length; i++) {
-            const a = p.vertices[0], b = p.vertices[i - 1], c = p.vertices[i];
-            e1.subVectors(b.pos, a.pos);
-            e2.subVectors(c.pos, a.pos);
-            cr.crossVectors(e1, e2);
-            const lenSq = cr.lengthSq();
-            if (lenSq <= 1e-14) continue;
-            for (const v of [a, b, c]) {
-              positions.push(v.pos.x, v.pos.y, v.pos.z);
-              const dot = v.normal.dot(p.plane.normal);
-              const usePlane = v.normal.lengthSq() < 0.25 || dot <= 0.1;
-              const n = usePlane ? p.plane.normal : v.normal.clone().normalize();
-              normals.push(n.x, n.y, n.z);
+
+      toGeometry(creaseDeg = 42) {
+        const nTris = this.tris.length;
+        if (!nTris) {
+          const empty = new THREE.BufferGeometry();
+          empty.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+          empty.setAttribute('normal', new THREE.Float32BufferAttribute([], 3));
+          empty.computeBoundingBox();
+          return empty;
+        }
+
+        const verts = this.verts;
+        const tris = this.tris;
+        const faceNormals = new Array(nTris);
+        const faceAreas = new Float64Array(nTris);
+        const vertToTris = Array.from({ length: verts.length }, () => []);
+
+        for (let ti = 0; ti < nTris; ti++) {
+          const [i0, i1, i2] = tris[ti];
+          const a = verts[i0], b = verts[i1], c = verts[i2];
+          const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+          const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+          const cx = e1y * e2z - e1z * e2y;
+          const cy = e1z * e2x - e1x * e2z;
+          const cz = e1x * e2y - e1y * e2x;
+          const len = Math.hypot(cx, cy, cz);
+          faceAreas[ti] = 0.5 * len;
+          faceNormals[ti] = len > 1e-12 ? [cx / len, cy / len, cz / len] : [0, 1, 0];
+          vertToTris[i0].push(ti);
+          vertToTris[i1].push(ti);
+          vertToTris[i2].push(ti);
+        }
+
+        const cosCrease = Math.cos(THREE.MathUtils.degToRad(creaseDeg));
+        const outPos = new Float32Array(nTris * 9);
+        const outNorm = new Float32Array(nTris * 9);
+
+        for (let ti = 0; ti < nTris; ti++) {
+          const t = tris[ti];
+          const fn = faceNormals[ti];
+          for (let k = 0; k < 3; k++) {
+            const vi = t[k];
+            const p = verts[vi];
+            const base = ti * 9 + k * 3;
+            outPos[base] = p[0];
+            outPos[base + 1] = p[1];
+            outPos[base + 2] = p[2];
+
+            let ax = 0, ay = 0, az = 0;
+            const adj = vertToTris[vi];
+            for (let j = 0; j < adj.length; j++) {
+              const oti = adj[j];
+              const on = faceNormals[oti];
+              const dot = fn[0] * on[0] + fn[1] * on[1] + fn[2] * on[2];
+              if (dot >= cosCrease) {
+                const w = faceAreas[oti];
+                ax += on[0] * w;
+                ay += on[1] * w;
+                az += on[2] * w;
+              }
+            }
+            const alen = Math.hypot(ax, ay, az);
+            if (alen > 1e-12) {
+              outNorm[base] = ax / alen;
+              outNorm[base + 1] = ay / alen;
+              outNorm[base + 2] = az / alen;
+            } else {
+              outNorm[base] = fn[0];
+              outNorm[base + 1] = fn[1];
+              outNorm[base + 2] = fn[2];
             }
           }
         }
-        const raw = new THREE.BufferGeometry();
-        raw.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-        raw.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-        return repairAndSmoothCSGGeometry(raw, 42);
+
+        const outGeom = new THREE.BufferGeometry();
+        outGeom.setAttribute('position', new THREE.BufferAttribute(outPos, 3));
+        outGeom.setAttribute('normal', new THREE.BufferAttribute(outNorm, 3));
+        outGeom.computeBoundingBox();
+        outGeom.computeBoundingSphere();
+        return outGeom;
       }
     }
+
     return { Solid };
   })();
 
