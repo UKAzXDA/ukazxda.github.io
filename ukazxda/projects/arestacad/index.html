@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArestaCAD v1.3.9</title>
+  <title>ArestaCAD v1.4.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.7,9.25 16,16 4.3,9.25' fill='%23facc15'/%3E%3Cpolygon points='4.3,9.25 16,16 16,29.5 4.3,22.75' fill='%23ef4444'/%3E%3Cpolygon points='16,16 27.7,9.25 27.7,22.75 16,29.5' fill='%2322c55e'/%3E%3Cpath d='M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="author" content="@UKAzXDA (ukazxda@gmail.com)" />
 
@@ -2537,9 +2537,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
           types.push(type);
         }
         switch (polygonType) {
-          case COPLANAR:
-            (this.normal.dot(polygon.plane.normal) > 0 ? coplanarFront : coplanarBack).push(polygon);
+          case COPLANAR: {
+            const dot = this.normal.dot(polygon.plane.normal);
+            if (Math.abs(dot) < 0.5) {
+              let cx = 0, cy = 0, cz = 0;
+              const n = polygon.vertices.length;
+              for (let i = 0; i < n; i++) {
+                const p = polygon.vertices[i].pos;
+                cx += p.x; cy += p.y; cz += p.z;
+              }
+              const d = (this.normal.x * cx + this.normal.y * cy + this.normal.z * cz) / n - this.w;
+              (d >= 0 ? front : back).push(polygon);
+            } else {
+              (dot > 0 ? coplanarFront : coplanarBack).push(polygon);
+            }
             break;
+          }
           case FRONT:
             front.push(polygon);
             break;
@@ -2556,8 +2569,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (ti !== FRONT) b.push(ti !== BACK ? vi.clone() : vi);
               if ((ti | tj) === SPANNING) {
                 const denom = this.normal.dot(vj.pos.clone().sub(vi.pos));
-                const t = Math.abs(denom) > 1e-12 ? (this.w - this.normal.dot(vi.pos)) / denom : 0.5;
-                const v = vi.interpolate(vj, Math.max(0, Math.min(1, t)));
+                let t = Math.abs(denom) > 1e-12 ? (this.w - this.normal.dot(vi.pos)) / denom : 0.5;
+                t = Math.max(0, Math.min(1, t));
+                const v = t <= 1e-6 ? vi.clone() : (t >= 1 - 1e-6 ? vj.clone() : vi.interpolate(vj, t));
                 f.push(v);
                 b.push(v.clone());
               }
@@ -2567,9 +2581,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
               for (let k = 0; k < arr.length; k++) {
                 const cur = arr[k];
                 const prev = out.length ? out[out.length - 1] : null;
-                if (!prev || cur.pos.distanceToSquared(prev.pos) > 1e-12) out.push(cur);
+                if (!prev || cur.pos.distanceToSquared(prev.pos) > 1e-10) out.push(cur);
               }
-              if (out.length > 1 && out[0].pos.distanceToSquared(out[out.length - 1].pos) <= 1e-12) out.pop();
+              if (out.length > 1 && out[0].pos.distanceToSquared(out[out.length - 1].pos) <= 1e-10) out.pop();
               return out;
             };
             const hasArea = (arr) => {
@@ -2771,55 +2785,366 @@ Check your Browserslist config to be sure that your targets are set up correctly
       static fromGeometry(geom, matrix) {
         const g = geom.index ? geom.toNonIndexed() : geom.clone();
         if (matrix) g.applyMatrix4(matrix);
-        g.computeVertexNormals();
+        if (!g.attributes.normal) g.computeVertexNormals();
         const pos = g.attributes.position;
         const norm = g.attributes.normal;
         const polys = [];
-        for (let i = 0; i < pos.count; i += 3) {
-          const verts = [];
-          for (let j = 0; j < 3; j++) {
-            const p = new THREE.Vector3().fromBufferAttribute(pos, i + j);
-            const n = new THREE.Vector3().fromBufferAttribute(norm, i + j);
-            verts.push(new Vertex(p, n));
-          }
+        const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), cr = new THREE.Vector3();
+        for (let i = 0; i + 2 < pos.count; i += 3) {
+          const p0 = new THREE.Vector3().fromBufferAttribute(pos, i);
+          const p1 = new THREE.Vector3().fromBufferAttribute(pos, i + 1);
+          const p2 = new THREE.Vector3().fromBufferAttribute(pos, i + 2);
+          e1.subVectors(p1, p0);
+          e2.subVectors(p2, p0);
+          cr.crossVectors(e1, e2);
+          if (cr.lengthSq() < 1e-12) continue;
+          const verts = [
+            new Vertex(p0, new THREE.Vector3().fromBufferAttribute(norm, i)),
+            new Vertex(p1, new THREE.Vector3().fromBufferAttribute(norm, i + 1)),
+            new Vertex(p2, new THREE.Vector3().fromBufferAttribute(norm, i + 2))
+          ];
           const poly = new Polygon(verts);
           if (poly.plane) polys.push(poly);
         }
+        g.dispose();
         return new Solid(polys);
       }
       toGeometry() {
         const positions = [], normals = [];
-        const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), e3 = new THREE.Vector3(), cr = new THREE.Vector3();
+        const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), cr = new THREE.Vector3();
         for (const p of this.polygons) {
           if (!p.plane || p.vertices.length < 3) continue;
           for (let i = 2; i < p.vertices.length; i++) {
             const a = p.vertices[0], b = p.vertices[i - 1], c = p.vertices[i];
             e1.subVectors(b.pos, a.pos);
             e2.subVectors(c.pos, a.pos);
-            e3.subVectors(c.pos, b.pos);
             cr.crossVectors(e1, e2);
             const lenSq = cr.lengthSq();
-            if (lenSq <= 1e-16) continue;
-            const maxE2 = Math.max(e1.lengthSq(), e2.lengthSq(), e3.lengthSq());
-            if (lenSq < 1e-13 * maxE2 * maxE2) continue;
+            if (lenSq <= 1e-14) continue;
             for (const v of [a, b, c]) {
               positions.push(v.pos.x, v.pos.y, v.pos.z);
               const dot = v.normal.dot(p.plane.normal);
-              const usePlane = v.normal.lengthSq() < 0.25 || dot > 0.98 || dot <= 0.1;
+              const usePlane = v.normal.lengthSq() < 0.25 || dot <= 0.1;
               const n = usePlane ? p.plane.normal : v.normal.clone().normalize();
               normals.push(n.x, n.y, n.z);
             }
           }
         }
-        const geom = new THREE.BufferGeometry();
-        geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-        geom.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-        geom.computeBoundingBox();
-        return geom;
+        const raw = new THREE.BufferGeometry();
+        raw.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        raw.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+        return repairAndSmoothCSGGeometry(raw, 42);
       }
     }
     return { Solid };
   })();
+
+  function repairAndSmoothCSGGeometry(rawGeom, creaseDeg = 42) {
+    const posAttr = rawGeom.attributes && rawGeom.attributes.position;
+    if (!posAttr || posAttr.count < 3) {
+      rawGeom.computeBoundingBox();
+      return rawGeom;
+    }
+
+    // 1. Spatial-hash vertex welding (tolerance 1e-4 mm) immune to grid boundaries
+    const weldTol = 1e-4;
+    const weldTolSq = weldTol * weldTol;
+    const cellInv = 1000; // 0.001 mm cells
+    const grid = new Map();
+    const verts = [];
+
+    const getOrAddVert = (x, y, z) => {
+      const cx = Math.round(x * cellInv);
+      const cy = Math.round(y * cellInv);
+      const cz = Math.round(z * cellInv);
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            const key = `${cx + dx},${cy + dy},${cz + dz}`;
+            const bucket = grid.get(key);
+            if (!bucket) continue;
+            for (const idx of bucket) {
+              const v = verts[idx];
+              const vx = v.x - x, vy = v.y - y, vz = v.z - z;
+              if (vx * vx + vy * vy + vz * vz <= weldTolSq) return idx;
+            }
+          }
+        }
+      }
+      const idx = verts.length;
+      verts.push(new THREE.Vector3(x, y, z));
+      const homeKey = `${cx},${cy},${cz}`;
+      let bucket = grid.get(homeKey);
+      if (!bucket) { bucket = []; grid.set(homeKey, bucket); }
+      bucket.push(idx);
+      return idx;
+    };
+
+    let tris = [];
+    const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), cr = new THREE.Vector3();
+    const triSet = new Set();
+    for (let i = 0; i + 2 < posAttr.count; i += 3) {
+      const i0 = getOrAddVert(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i));
+      const i1 = getOrAddVert(posAttr.getX(i + 1), posAttr.getY(i + 1), posAttr.getZ(i + 1));
+      const i2 = getOrAddVert(posAttr.getX(i + 2), posAttr.getY(i + 2), posAttr.getZ(i + 2));
+      if (i0 === i1 || i1 === i2 || i2 === i0) continue;
+      e1.subVectors(verts[i1], verts[i0]);
+      e2.subVectors(verts[i2], verts[i0]);
+      cr.crossVectors(e1, e2);
+      if (cr.lengthSq() < 1e-12) continue;
+      const minIdx = Math.min(i0, i1, i2);
+      const rotKey = minIdx === i0 ? `${i0},${i1},${i2}` : (minIdx === i1 ? `${i1},${i2},${i0}` : `${i2},${i0},${i1}`);
+      if (triSet.has(rotKey)) continue;
+      triSet.add(rotKey);
+      tris.push([i0, i1, i2]);
+    }
+    rawGeom.dispose();
+
+    if (!tris.length) {
+      const empty = new THREE.BufferGeometry();
+      empty.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+      empty.setAttribute('normal', new THREE.Float32BufferAttribute([], 3));
+      empty.computeBoundingBox();
+      return empty;
+    }
+
+    // 2. Iterative T-junction resolution so adjacent BSP faces share conformal edges
+    if (tris.length <= 150000 && verts.length <= 150000) {
+      const bb = new THREE.Box3();
+      for (const v of verts) bb.expandByPoint(v);
+      const diag = bb.getSize(new THREE.Vector3()).length();
+      const cellSize = Math.max(0.5, diag / 32);
+      const invCell = 1 / cellSize;
+      const vGrid = new Map();
+      for (let vi = 0; vi < verts.length; vi++) {
+        const v = verts[vi];
+        const key = `${Math.floor(v.x * invCell)},${Math.floor(v.y * invCell)},${Math.floor(v.z * invCell)}`;
+        let b = vGrid.get(key);
+        if (!b) { b = []; vGrid.set(key, b); }
+        b.push(vi);
+      }
+
+      const tjTolSq = 1e-6; // 0.001 mm perpendicular tolerance
+      const ab = new THREE.Vector3(), ap = new THREE.Vector3(), proj = new THREE.Vector3();
+      const findEdgeSplits = (u, v) => {
+        const A = verts[u], B = verts[v];
+        ab.subVectors(B, A);
+        const abLenSq = ab.lengthSq();
+        if (abLenSq < 1e-8) return null;
+        const pad = 1e-2;
+        const x0 = Math.floor((Math.min(A.x, B.x) - pad) * invCell);
+        const x1 = Math.floor((Math.max(A.x, B.x) + pad) * invCell);
+        const y0 = Math.floor((Math.min(A.y, B.y) - pad) * invCell);
+        const y1 = Math.floor((Math.max(A.y, B.y) + pad) * invCell);
+        const z0 = Math.floor((Math.min(A.z, B.z) - pad) * invCell);
+        const z1 = Math.floor((Math.max(A.z, B.z) + pad) * invCell);
+        if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 1024) return null;
+        const splits = [];
+        for (let cx = x0; cx <= x1; cx++) {
+          for (let cy = y0; cy <= y1; cy++) {
+            for (let cz = z0; cz <= z1; cz++) {
+              const bucket = vGrid.get(`${cx},${cy},${cz}`);
+              if (!bucket) continue;
+              for (const wi of bucket) {
+                if (wi === u || wi === v) continue;
+                const P = verts[wi];
+                ap.subVectors(P, A);
+                const t = ap.dot(ab) / abLenSq;
+                if (t <= 1e-4 || t >= 1 - 1e-4) continue;
+                proj.copy(A).addScaledVector(ab, t);
+                if (P.distanceToSquared(proj) <= tjTolSq) {
+                  splits.push({ wi, t });
+                }
+              }
+            }
+          }
+        }
+        if (!splits.length) return null;
+        splits.sort((p, q) => p.t - q.t);
+        const deduped = [];
+        let lastT = -1;
+        for (const s of splits) {
+          if (lastT < 0 || s.t - lastT > 1e-4) { deduped.push(s.wi); lastT = s.t; }
+        }
+        return deduped.length ? deduped : null;
+      };
+
+      for (let pass = 0; pass < 3; pass++) {
+        let didSplit = false;
+        for (let edgeIdx = 0; edgeIdx < 3; edgeIdx++) {
+          const out = [];
+          for (const tri of tris) {
+            const u = tri[edgeIdx], v = tri[(edgeIdx + 1) % 3], opp = tri[(edgeIdx + 2) % 3];
+            const splits = findEdgeSplits(u, v);
+            if (!splits) {
+              out.push(tri);
+            } else {
+              didSplit = true;
+              let prev = u;
+              for (const wi of splits) {
+                if (wi !== prev && wi !== opp) {
+                  const ordered = edgeIdx === 0 ? [prev, wi, opp] : (edgeIdx === 1 ? [opp, prev, wi] : [wi, opp, prev]);
+                  out.push(ordered);
+                }
+                prev = wi;
+              }
+              if (prev !== v && prev !== opp) {
+                const ordered = edgeIdx === 0 ? [prev, v, opp] : (edgeIdx === 1 ? [opp, prev, v] : [v, opp, prev]);
+                out.push(ordered);
+              }
+            }
+          }
+          tris = out;
+        }
+        if (!didSplit) break;
+      }
+
+      tris = tris.filter(([i0, i1, i2]) => {
+        if (i0 === i1 || i1 === i2 || i2 === i0) return false;
+        e1.subVectors(verts[i1], verts[i0]);
+        e2.subVectors(verts[i2], verts[i0]);
+        cr.crossVectors(e1, e2);
+        return cr.lengthSq() >= 1e-12;
+      });
+    }
+
+    // 3. Remove cancelling opposite-winding pairs & exact duplicates
+    {
+      const canonicalMap = new Map();
+      const kept = [];
+      for (const tri of tris) {
+        const sorted = [tri[0], tri[1], tri[2]].sort((a, b) => a - b);
+        const key = `${sorted[0]},${sorted[1]},${sorted[2]}`;
+        const existing = canonicalMap.get(key);
+        if (!existing) {
+          canonicalMap.set(key, [tri]);
+        } else {
+          const oppIdx = existing.findIndex(t =>
+            (t[0] === tri[0] && t[1] === tri[2] && t[2] === tri[1]) ||
+            (t[0] === tri[1] && t[1] === tri[0] && t[2] === tri[2]) ||
+            (t[0] === tri[2] && t[1] === tri[1] && t[2] === tri[0])
+          );
+          if (oppIdx >= 0) existing.splice(oppIdx, 1);
+          else {
+            const sameIdx = existing.findIndex(t =>
+              (t[0] === tri[0] && t[1] === tri[1] && t[2] === tri[2]) ||
+              (t[0] === tri[1] && t[1] === tri[2] && t[2] === tri[0]) ||
+              (t[0] === tri[2] && t[1] === tri[0] && t[2] === tri[1])
+            );
+            if (sameIdx < 0) existing.push(tri);
+          }
+        }
+      }
+      for (const arr of canonicalMap.values()) for (const t of arr) kept.push(t);
+      tris = kept;
+    }
+
+    // 4. Fill small boundary loops (closes minor CSG gaps)
+    {
+      const edgeCount = new Map();
+      const directedBoundary = new Map();
+      for (const t of tris) {
+        for (let k = 0; k < 3; k++) {
+          const u = t[k], v = t[(k + 1) % 3];
+          const key = u < v ? `${u}|${v}` : `${v}|${u}`;
+          edgeCount.set(key, (edgeCount.get(key) || 0) + 1);
+        }
+      }
+      for (const t of tris) {
+        for (let k = 0; k < 3; k++) {
+          const u = t[k], v = t[(k + 1) % 3];
+          const key = u < v ? `${u}|${v}` : `${v}|${u}`;
+          if (edgeCount.get(key) === 1) {
+            let arr = directedBoundary.get(v);
+            if (!arr) { arr = []; directedBoundary.set(v, arr); }
+            arr.push(u);
+          }
+        }
+      }
+      const usedEdges = new Set();
+      for (const [startV, nexts] of directedBoundary.entries()) {
+        for (const nextV of nexts) {
+          const ek = `${startV}->${nextV}`;
+          if (usedEdges.has(ek)) continue;
+          const loop = [startV];
+          let cur = nextV;
+          usedEdges.add(ek);
+          let guard = 0;
+          while (cur !== startV && guard++ < 64) {
+            loop.push(cur);
+            const cand = directedBoundary.get(cur);
+            if (!cand || !cand.length) break;
+            let picked = null;
+            for (const nv of cand) {
+              if (!usedEdges.has(`${cur}->${nv}`)) { picked = nv; break; }
+            }
+            if (picked === null) break;
+            usedEdges.add(`${cur}->${picked}`);
+            cur = picked;
+          }
+          if (cur === startV && loop.length >= 3 && loop.length <= 32) {
+            for (let i = 2; i < loop.length; i++) {
+              const i0 = loop[0], i1 = loop[i - 1], i2 = loop[i];
+              if (i0 === i1 || i1 === i2 || i2 === i0) continue;
+              e1.subVectors(verts[i1], verts[i0]);
+              e2.subVectors(verts[i2], verts[i0]);
+              cr.crossVectors(e1, e2);
+              if (cr.lengthSq() >= 1e-14) tris.push([i0, i1, i2]);
+            }
+          }
+        }
+      }
+    }
+
+    // 5. Crease-angle-aware area-weighted smooth vertex normals (ignoring degenerate slivers)
+    const faceNormals = new Array(tris.length);
+    const faceAreas = new Float64Array(tris.length);
+    const vertToTris = Array.from({ length: verts.length }, () => []);
+    for (let ti = 0; ti < tris.length; ti++) {
+      const [i0, i1, i2] = tris[ti];
+      e1.subVectors(verts[i1], verts[i0]);
+      e2.subVectors(verts[i2], verts[i0]);
+      cr.crossVectors(e1, e2);
+      const len = cr.length();
+      faceAreas[ti] = 0.5 * len;
+      faceNormals[ti] = len > 1e-12 ? cr.clone().divideScalar(len) : new THREE.Vector3(0, 1, 0);
+      vertToTris[i0].push(ti);
+      vertToTris[i1].push(ti);
+      vertToTris[i2].push(ti);
+    }
+
+    const cosCrease = Math.cos(THREE.MathUtils.degToRad(creaseDeg));
+    const outPos = new Float32Array(tris.length * 9);
+    const outNorm = new Float32Array(tris.length * 9);
+    const acc = new THREE.Vector3();
+    for (let ti = 0; ti < tris.length; ti++) {
+      const tri = tris[ti];
+      const fn = faceNormals[ti];
+      for (let c = 0; c < 3; c++) {
+        const vi = tri[c];
+        const v = verts[vi];
+        acc.set(0, 0, 0);
+        const adj = vertToTris[vi];
+        for (let k = 0; k < adj.length; k++) {
+          const ati = adj[k];
+          if (faceAreas[ati] > 1e-8 && fn.dot(faceNormals[ati]) >= cosCrease) {
+            acc.addScaledVector(faceNormals[ati], faceAreas[ati]);
+          }
+        }
+        if (acc.lengthSq() > 1e-14) acc.normalize();
+        else acc.copy(fn);
+        const base = (ti * 3 + c) * 3;
+        outPos[base] = v.x; outPos[base + 1] = v.y; outPos[base + 2] = v.z;
+        outNorm[base] = acc.x; outNorm[base + 1] = acc.y; outNorm[base + 2] = acc.z;
+      }
+    }
+
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(outPos, 3));
+    geom.setAttribute('normal', new THREE.BufferAttribute(outNorm, 3));
+    geom.computeBoundingBox();
+    return geom;
+  }
 
   // =========================================================================
   // 3. THREE.JS SCENE, CAMERA, LIGHTING & WORKPLANE
@@ -3435,15 +3760,38 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const triCount = ix ? Math.floor(ix.count / 3) : Math.floor(pos.count / 3);
     const cosThresh = Math.cos(THREE.MathUtils.degToRad(thresholdDeg));
 
-    const vq = (v) => Math.round(v * 1000);
-    const vKey = (p) => `${vq(p.x)},${vq(p.y)},${vq(p.z)}`;
+    const wCell = 1000, wTolSq = 1e-6;
+    const wGrid = new Map(), wVerts = [];
+    const getVertIdx = (p) => {
+      const cx = Math.round(p.x * wCell), cy = Math.round(p.y * wCell), cz = Math.round(p.z * wCell);
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            const b = wGrid.get(`${cx + dx},${cy + dy},${cz + dz}`);
+            if (!b) continue;
+            for (const idx of b) {
+              const v = wVerts[idx];
+              const vx = v.x - p.x, vy = v.y - p.y, vz = v.z - p.z;
+              if (vx * vx + vy * vy + vz * vz <= wTolSq) return idx;
+            }
+          }
+        }
+      }
+      const idx = wVerts.length;
+      wVerts.push(p.clone());
+      const hk = `${cx},${cy},${cz}`;
+      let b = wGrid.get(hk);
+      if (!b) { b = []; wGrid.set(hk, b); }
+      b.push(idx);
+      return idx;
+    };
     const halfEdges = new Map();
     const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
     const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3();
 
     const pushHalf = (p0, p1, norm) => {
-      if (p0.distanceToSquared(p1) < 1e-8) return;
-      const k0 = vKey(p0), k1 = vKey(p1);
+      if (p0.distanceToSquared(p1) < 4e-4) return;
+      const k0 = getVertIdx(p0), k1 = getVertIdx(p1);
       if (k0 === k1) return;
       const key = k0 < k1 ? k0 + '|' + k1 : k1 + '|' + k0;
       let arr = halfEdges.get(key);
@@ -3528,9 +3876,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         for (const s of entry.segs) {
           if (s.tMin <= tm && tm <= s.tMax) ns.push(s.n);
         }
-        if (ns.length === 1) {
-          if (segLen >= 0.25) draw[k] = 1;
-        } else if (ns.length >= 2) {
+        if (ns.length >= 2) {
           let sharp = false;
           for (let u = 0; u < ns.length && !sharp; u++) {
             for (let v = u + 1; v < ns.length; v++) {
@@ -3577,11 +3923,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     const posCount = geom.attributes && geom.attributes.position ? geom.attributes.position.count : 0;
     if (item.isHole) {
-      const edges = new THREE.EdgesGeometry(geom, 30);
+      const edges = item.type === 'custom' ? buildCleanEdgesGeometry(geom, 30) : new THREE.EdgesGeometry(geom, 30);
       const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.55 }));
       mesh.add(line);
     } else if (posCount < 120000) {
-      const edges = item.type === 'custom' ? buildCleanEdgesGeometry(geom, 35) : new THREE.EdgesGeometry(geom, 35);
+      const edges = item.type === 'custom' ? buildCleanEdgesGeometry(geom, 42) : new THREE.EdgesGeometry(geom, 35);
       const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.45 }));
       mesh.add(line);
     }
@@ -5316,41 +5662,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
     pushUndo();
 
     try {
-      // Keep each solid separate while subtracting only intersecting holes, then merge/union
-      let parts = solids.map(s => {
+      // Balanced binary-tree union of solids first, then subtract intersecting holes
+      let curParts = solids.map(s => {
         s.mesh.updateMatrixWorld(true);
-        return {
-          csg: csgFromMesh(s.mesh),
-          box: new THREE.Box3().setFromObject(s.mesh)
-        };
+        return csgFromMesh(s.mesh);
       });
-
-      for (const h of holes) {
-        h.mesh.updateMatrixWorld(true);
-        const hBox = new THREE.Box3().setFromObject(h.mesh);
-        const hCsg = csgFromMesh(h.mesh);
-        const nextParts = [];
-        for (const part of parts) {
-          if (part.box.intersectsBox(hBox)) {
-            const sub = part.csg.subtract(hCsg);
-            if (sub.polygons.length > 0) {
-              nextParts.push({ csg: sub, box: sub.getBox() });
-            }
-          } else {
-            nextParts.push(part);
-          }
-        }
-        parts = nextParts;
-      }
-
-      if (!parts.length) {
-        showToast('O corte removeu todo o sólido!');
-        undo();
-        return;
-      }
-
-      // Balanced binary-tree union to minimize cumulative BSP splitting error
-      let curParts = parts.map(p => p.csg);
       while (curParts.length > 1) {
         const nextRound = [];
         for (let i = 0; i < curParts.length; i += 2) {
@@ -5359,7 +5675,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
         }
         curParts = nextRound;
       }
-      const csgResult = curParts[0];
+      let csgResult = curParts[0];
+
+      for (const h of holes) {
+        h.mesh.updateMatrixWorld(true);
+        const hBox = new THREE.Box3().setFromObject(h.mesh);
+        const sBox = csgResult.getBox();
+        const ovX = Math.min(sBox.max.x, hBox.max.x) - Math.max(sBox.min.x, hBox.min.x);
+        const ovY = Math.min(sBox.max.y, hBox.max.y) - Math.max(sBox.min.y, hBox.min.y);
+        const ovZ = Math.min(sBox.max.z, hBox.max.z) - Math.max(sBox.min.z, hBox.min.z);
+        if (ovX > 1e-4 && ovY > 1e-4 && ovZ > 1e-4) {
+          const hCsg = csgFromMesh(h.mesh);
+          csgResult = csgResult.subtract(hCsg);
+          if (!csgResult.polygons.length) break;
+        }
+      }
+
+      if (!csgResult.polygons.length) {
+        showToast('O corte removeu todo o sólido!');
+        undo();
+        return;
+      }
 
       const outGeom = csgResult.toGeometry();
       if (!outGeom.attributes.position || outGeom.attributes.position.count === 0) {
@@ -6497,12 +6833,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const bufferLen = 84 + totalTris * 50;
     const buf = new ArrayBuffer(bufferLen);
     const dv = new DataView(buf);
-    const hdr = 'Exported from ArestaCAD v1.1.0';
+    const hdr = 'Exported from ArestaCAD v3.3.9';
     for (let i = 0; i < hdr.length; i++) dv.setUint8(i, hdr.charCodeAt(i));
-    dv.setUint32(80, totalTris, true);
 
     let offset = 84;
-    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+    let validTris = 0;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), ac = new THREE.Vector3();
     for (const { g, pos, flip } of baked) {
       for (let i = 0; i + 2 < pos.count; i += 3) {
         const i1 = flip ? i + 2 : i + 1;
@@ -6510,8 +6846,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         a.set(pos.getX(i), -pos.getZ(i), pos.getY(i));
         b.set(pos.getX(i1), -pos.getZ(i1), pos.getY(i1));
         c.set(pos.getX(i2), -pos.getZ(i2), pos.getY(i2));
-        n.copy(b).sub(a).cross(c.clone().sub(a));
-        if (n.lengthSq() > 1e-12) n.normalize();
+        n.copy(b).sub(a);
+        ac.copy(c).sub(a);
+        n.cross(ac);
+        const lenSq = n.lengthSq();
+        if (lenSq <= 1e-16) continue;
+        n.divideScalar(Math.sqrt(lenSq));
 
         dv.setFloat32(offset, n.x, true); offset += 4;
         dv.setFloat32(offset, n.y, true); offset += 4;
@@ -6522,12 +6862,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
           dv.setFloat32(offset, v.z, true); offset += 4;
         }
         dv.setUint16(offset, 0, true); offset += 2;
+        validTris++;
       }
       g.dispose();
     }
+    dv.setUint32(80, validTris, true);
 
+    const finalBuf = validTris === totalTris ? buf : buf.slice(0, 84 + validTris * 50);
     const title = (document.getElementById('projectTitle').value || 'modelo').replace(/[^a-z0-9_-]/gi, '_');
-    downloadBlob(new Blob([buf], { type: 'application/octet-stream' }), `${title}.stl`);
+    downloadBlob(new Blob([finalBuf], { type: 'application/octet-stream' }), `${title}.stl`);
     document.getElementById('exportModal').classList.remove('open');
     showToast('Arquivo .STL exportado!');
   }
@@ -6536,8 +6879,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const solids = getExportSolids();
     if (!solids.length) { showToast('Adicione pelo menos uma forma sólida para exportar'); return; }
 
-    let out = '# ArestaCAD v1.1.0 OBJ Export\n';
+    let out = '# ArestaCAD v3.3.9 OBJ Export\n';
     let vOffset = 1;
+    const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
     for (const it of solids) {
       it.mesh.updateMatrixWorld(true);
       const flip = it.mesh.matrixWorld.determinant() < 0;
@@ -6545,14 +6889,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
       g.applyMatrix4(it.mesh.matrixWorld);
       const pos = g.attributes.position;
       out += `o ${it.name.replace(/\s+/g, '_')}_${it.id}\n`;
+      const vMap = new Map();
+      const idxMap = new Int32Array(pos.count);
+      let uniqueCount = 0;
       for (let i = 0; i < pos.count; i++) {
-        out += `v ${pos.getX(i).toFixed(4)} ${pos.getY(i).toFixed(4)} ${pos.getZ(i).toFixed(4)}\n`;
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        const key = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
+        let idx = vMap.get(key);
+        if (idx === undefined) {
+          idx = uniqueCount++;
+          vMap.set(key, idx);
+          out += `v ${x.toFixed(4)} ${y.toFixed(4)} ${z.toFixed(4)}\n`;
+        }
+        idxMap[i] = idx;
       }
       for (let i = 0; i + 2 < pos.count; i += 3) {
-        if (flip) out += `f ${vOffset + i} ${vOffset + i + 2} ${vOffset + i + 1}\n`;
-        else out += `f ${vOffset + i} ${vOffset + i + 1} ${vOffset + i + 2}\n`;
+        const i0 = idxMap[i];
+        const i1 = idxMap[flip ? i + 2 : i + 1];
+        const i2 = idxMap[flip ? i + 1 : i + 2];
+        if (i0 === i1 || i1 === i2 || i2 === i0) continue;
+        va.fromBufferAttribute(pos, i);
+        vb.fromBufferAttribute(pos, flip ? i + 2 : i + 1);
+        vc.fromBufferAttribute(pos, flip ? i + 1 : i + 2);
+        if (vb.sub(va).cross(vc.sub(va)).lengthSq() <= 1e-16) continue;
+        out += `f ${vOffset + i0} ${vOffset + i1} ${vOffset + i2}\n`;
       }
-      vOffset += pos.count;
+      vOffset += uniqueCount;
       g.dispose();
     }
     const title = (document.getElementById('projectTitle').value || 'modelo').replace(/[^a-z0-9_-]/gi, '_');
