@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XDRZCJ3L0B"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WHCMJMK7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XDRZCJ3L0B');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="UKAzXDA">
+<meta name="robots" content="index, follow, max-image-preview:none">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:title" content="UKAzXDA">
+<meta property="og:description" content="Projetos de software, firmware, eletrônica e Android.">
+<title>UKAzXDA</title>
+<link rel="icon" type="image/png" href="https://ukazxda.github.io/ukazxda/assets/images/perfil.png">
+<script>
+document.documentElement.classList.add("js-anim");
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-elevated: #f8fafc;
+  --surface: #f4f6f9; 
+  --surface-hover: #eef2f7;
+  --text: #0f172a;
+  --muted: #526075;
+  --line: #e2e8f0;
+  --primary: #2563eb;
+  --primary-soft: rgba(37, 99, 235, 0.12);
+  --primary-hover: #1d4ed8;
+  --accent: #0ea5e9;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 18px 36px -12px rgba(37, 99, 235, 0.18), 0 8px 18px -8px rgba(15, 23, 42, 0.08);
+  --radius: 16px;
+  --header-bg: rgba(255, 255, 255, 0.82);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #080d17;
+  --bg-elevated: #0f172a;
+  --surface: #111a2b;
+  --surface-hover: #172338;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --line: #233044;
+  --primary: #60a5fa;
+  --primary-soft: rgba(96, 165, 250, 0.16);
+  --primary-hover: #3b82f6;
+  --accent: #38bdf8;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 14px 30px -8px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 40px -12px rgba(59, 130, 246, 0.24), 0 10px 20px -8px rgba(0, 0, 0, 0.5);
+  --header-bg: rgba(8, 13, 23, 0.82);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+button, input { font: inherit; }
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  width: min(980px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+/* Reveal & Entrance Animations */
+.js-anim .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.js-anim .reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.js-anim .hero-stagger {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+  transition-delay: var(--stagger-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.js-anim .hero-card.is-visible .hero-stagger {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.js-anim .card.reveal-card {
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+  transition:
+    opacity 0.55s var(--ease-out-expo),
+    transform 0.55s var(--ease-out-expo),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+  transition-delay: var(--card-delay, 0ms), var(--card-delay, 0ms), 0ms, 0ms, 0ms;
+  will-change: opacity, transform;
+}
+
+.js-anim .card.reveal-card.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.js-anim .card.reveal-card.is-visible:hover {
+  transform: translateY(-4px) scale(1);
+  transition-delay: 0ms;
+}
+
+@keyframes header-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ambient-float {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(18px, -12px) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.28); }
+  60% { transform: scale(0.95); }
+  80% { transform: scale(1.15); }
+}
+
+@keyframes empty-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+  animation: header-drop 0.5s var(--ease-out-expo) both;
+}
+
+header.scrolled {
+  box-shadow: var(--shadow-md);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  transition: transform 0.35s var(--ease-spring), border-color 0.2s ease;
+}
+
+.brand:hover img {
+  transform: scale(1.08) rotate(-4deg);
+  border-color: var(--primary);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-left: auto;
+  margin-right: 6px;
+}
+
+.nav-links a {
+  position: relative;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 4px 0;
+  transition: color 0.2s ease;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+.nav-links a:hover { color: var(--text); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (min-width: 641px) {
+  .nav-actions {
+    margin-left: 0;
+  }
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.2s var(--ease-spring);
+}
+
+.icon-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--muted);
+  transform: translateY(-1px);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: transform 0.35s var(--ease-spring);
+}
+
+.icon-btn:hover svg {
+  transform: rotate(15deg) scale(1.06);
+}
+
+.sun { display: none; }
+[data-theme="dark"] .moon { display: none; }
+[data-theme="dark"] .sun { display: block; }
+
+/* Buttons */
+.btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.22s ease,
+    transform 0.18s var(--ease-out-expo);
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.22s var(--ease-out-expo);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--muted);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn:hover:not(:disabled) svg {
+  transform: translateX(2px);
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -3px var(--primary-soft);
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+  transform: translateX(-110%);
+  transition: transform 0.55s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  transform: translateX(110%);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  box-shadow: 0 8px 20px -4px var(--primary-soft);
+}
+
+:root[data-theme="dark"] .btn-primary {
+  color: #080d17;
+}
+
+.btn-ghost {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.btn-icon-only {
+  width: 40px;
+  padding: 0;
+}
+
+.btn-icon-only:hover:not(:disabled) svg {
+  transform: scale(1.08);
+}
+
+.btn-support {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.heart {
+  display: inline-block;
+  color: #ef4444;
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.btn-support:hover .heart {
+  animation: heart-beat 0.75s ease-in-out;
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  padding: 44px 0 24px;
+}
+
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.35fr 0.95fr;
+  gap: 24px;
+  align-items: center;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hero-card::before {
+  content: "";
+  position: absolute;
+  top: -140px;
+  left: -120px;
+  width: 520px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--primary-soft) 0%, transparent 65%);
+  pointer-events: none;
+  animation: ambient-float 9s ease-in-out infinite;
+}
+
+.hero-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.hero-desc {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 0.98rem;
+  max-width: 52ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.featured-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.featured-box:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary);
+}
+
+.featured-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.featured-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+}
+
+.featured-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.featured-box h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.featured-box p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Section */
+.section {
+  padding: 28px 0 40px;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+
+.count-badge {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: opacity 0.2s ease;
+}
+
+/* Toolbar: Search & Filter Pills */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s var(--ease-spring),
+    box-shadow 0.2s ease;
+}
+
+.filter-pill:hover {
+  color: var(--text);
+  border-color: var(--muted);
+  transform: translateY(-1px);
+}
+
+.filter-pill:active {
+  transform: scale(0.96);
+}
+
+.filter-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -3px var(--primary-soft);
+}
+
+:root[data-theme="dark"] .filter-pill.active {
+  color: #080d17;
+}
+
+.filter-pill .pill-count {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 280px;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  stroke: var(--muted);
+  fill: none;
+  stroke-width: 2;
+  pointer-events: none;
+  transition: stroke 0.2s ease;
+}
+
+.search-wrap:focus-within svg {
+  stroke: var(--primary);
+}
+
+.search-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 36px 0 38px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.86rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--bg);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%) scale(0.8);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s var(--ease-spring), background-color 0.15s ease;
+}
+
+.search-clear.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.search-clear:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Grid & Cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  min-height: 215px;
+  transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(360px circle at 0% 0%, var(--primary-soft), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.card .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.card .icon,
+.featured-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--line);
+  transition: transform 0.35s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card:hover .icon,
+.featured-box:hover .featured-icon {
+  transform: scale(1.08) rotate(-4deg);
+  border-color: var(--primary);
+  box-shadow: 0 6px 14px -4px var(--primary-soft);
+}
+
+.card .icon svg,
+.featured-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tag {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.card:hover .tag {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.card h3 {
+  margin: 16px 0 6px;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  animation: empty-pop 0.35s var(--ease-out-expo) both;
+}
+
+.empty-state p { margin: 0 0 14px; }
+
+/* Areas strip */
+.areas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.area-item {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+}
+
+.area-item strong {
+  display: block;
+  font-size: 0.92rem;
+  margin-bottom: 4px;
+}
+
+.area-item span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+footer .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 16px;
+}
+
+footer a,
+.footer-link-btn {
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+footer a:hover,
+.footer-link-btn:hover {
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+/* Dialog */
+dialog {
+  width: min(1180px, calc(100vw - 40px));
+  height: min(860px, calc(100dvh - 40px));
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition: width 0.25s var(--ease-out-expo), height 0.25s var(--ease-out-expo), border-radius 0.25s ease;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: dialog-in 0.26s var(--ease-out-expo);
+}
+
+dialog.is-fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+dialog::backdrop {
+  background: rgba(5, 10, 20, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-in 0.22s ease-out;
+}
+
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-elevated);
+  flex-shrink: 0;
+}
+
+.dialog-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dialog-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--line);
+}
+
+.dialog-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dialog-title-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dialog-title-meta strong {
+  font-size: 0.96rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dialog-subtitle {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dialog-actions .btn {
+  min-height: 38px;
+  padding: 0 13px;
+  font-size: 0.84rem;
+}
+
+.dialog-actions .btn-icon-only {
+  width: 38px;
+  padding: 0;
+}
+
+.dialog-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #ffffff;
+}
+
+.dialog-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.9rem;
+  z-index: 2;
+  transition: opacity 0.25s ease;
+}
+
+.dialog-loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--line);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+dialog iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 780px) {
+  .hero-card {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  dialog {
+    width: calc(100vw - 24px);
+    height: calc(100dvh - 24px);
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .search-wrap { max-width: none; flex-basis: 100%; }
+  .areas { grid-template-columns: 1fr; }
+
+  /* Mobile-friendly buttons */
+  .btn {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 0.9rem;
+  }
+
+  .nav-actions .btn {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 0.85rem;
+  }
+
+  .hero-actions .btn:first-child {
+    flex: 1 1 100%;
+  }
+
+  .hero-actions .btn:not(:first-child) {
+    flex: 1 1 calc(50% - 5px);
+  }
+
+  .featured-box .actions .btn,
+  .card .actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .filter-pill {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+
+  /* Full-screen project modal on mobile */
+  dialog {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .dialog-head {
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+    gap: 8px;
+  }
+
+  .dialog-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .dialog-subtitle {
+    display: none;
+  }
+
+  #dialog-fullscreen {
+    display: none;
+  }
+
+  .dialog-actions {
+    gap: 6px;
+  }
+
+  .dialog-actions .btn {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 0.84rem;
+  }
+
+  .dialog-actions .btn-label-hide-sm {
+    display: none;
+  }
+
+  .dialog-body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+    animation: none !important;
+  }
+  .js-anim .reveal,
+  .js-anim .hero-stagger,
+  .js-anim .card.reveal-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<header id="site-header">
+  <nav class="nav container" aria-label="Navegação principal">
+    <a class="brand" href="#topo">
+      <img src="https://ukazxda.github.io/ukazxda/assets/images/perfil.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"><span style="display:none;width:34px;height:34px;border-radius:50%;place-items:center;background:var(--primary-soft);color:var(--primary);font-size:0.78rem;font-weight:800;border:1px solid var(--line);" aria-hidden="true">UK</span>
+      <span>UKAzXDA</span>
+    </a>
+    <div class="nav-links">
+      <a href="#projetos">Projetos</a>
+      <a href="#areas">Áreas</a>
+      <a href="https://github.com/UKAzXDA" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://t.me/ukazxda" target="_blank" rel="noopener noreferrer">Telegram</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-support" id="support-btn" type="button" aria-label="Apoiar">
+        <span class="heart" aria-hidden="true">♥</span> Apoiar
+      </button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Mudar tema" title="Mudar tema">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="topo">
+  <section class="hero container">
+    <div class="hero-card reveal" data-hero>
+      <div>
+        <h1 class="hero-stagger" style="--stagger-delay: 50ms;">Modelagem 3D paramétrica para projetos e impressão 3D.</h1>
+        <p class="hero-desc hero-stagger" style="--stagger-delay: 130ms;">ArestaCAD é um aplicativo web em português para criar peças paramétricas, engrenagens, rolamentos, polias e mecanismos direto no navegador — gratuito e offline.</p>
+        <div class="hero-actions hero-stagger" style="--stagger-delay: 210ms;">
+          <a class="btn btn-primary" href="#projetos">
+            Explorar projetos
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a class="btn" href="https://github.com/UKAzXDA" target="_blank" rel="noopener noreferrer">
+            Ver GitHub
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+          <a class="btn" href="https://t.me/ukazxda" target="_blank" rel="noopener noreferrer" aria-label="Telegram @ukazxda">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l6.5 2.5L19 7l-7 8.5L12 20l3.5-3.5L19 19l2-15Z"/></svg>
+            Telegram
+          </a>
+        </div>
+      </div>
+
+      <aside class="featured-box hero-stagger" style="--stagger-delay: 170ms;" aria-label="Projeto em destaque">
+        <div class="featured-head">
+          <span class="featured-label">Em destaque</span>
+          <span class="tag">Software</span>
+        </div>
+        <div class="featured-title-row">
+          <span class="featured-icon" id="featured-icon"></span>
+          <div>
+            <h2>ArestaCAD</h2>
+            <p>CAD 3D Grátis.</p>
+          </div>
+        </div>
+        <div class="actions" style="padding-top: 6px;">
+          <button class="btn btn-primary" id="featured-open" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Abrir
+          </button>
+          <a class="btn" href="https://github.com/UKAzXDA/ArestaCAD" target="_blank" rel="noopener noreferrer">
+            Repositório
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container" id="projetos">
+    <div class="section-head reveal" style="--reveal-delay: 40ms;">
+      <h2>Projetos</h2>
+      <span class="count-badge" id="project-count"></span>
+    </div>
+
+    <div class="toolbar reveal" style="--reveal-delay: 90ms;">
+      <div class="filters" id="category-filters" role="tablist" aria-label="Filtrar por categoria"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-input" id="search-input" type="search" placeholder="Buscar projeto..." aria-label="Buscar projeto">
+        <button class="search-clear" id="search-clear" type="button" aria-label="Limpar busca">×</button>
+      </div>
+    </div>
+    <div class="grid" id="project-grid"></div>
+  </section>
+</main>
+
+<footer class="reveal" style="--reveal-delay: 60ms;">
+  <div class="container">
+    <p style="margin:0;">© 2026 UKAzXDA</p>
+    <div class="footer-links">
+      <a href="#topo">Topo</a>
+      <a href="https://github.com/UKAzXDA" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://t.me/ukazxda" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <button class="footer-link-btn" id="footer-support" type="button">Apoiar</button>
+    </div>
+  </div>
+</footer>
+
+<dialog id="project-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head">
+    <div class="dialog-title-group">
+      <span class="dialog-icon" id="dialog-icon" aria-hidden="true"></span>
+      <div class="dialog-title-meta">
+        <strong id="dialog-title">Projeto</strong>
+        <span class="dialog-subtitle" id="dialog-subtitle"></span>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost btn-icon-only" id="dialog-fullscreen" type="button" aria-label="Expandir janela" title="Tela cheia">
+        <svg class="icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        <svg class="icon-compress" viewBox="0 0 24 24" aria-hidden="true" style="display:none;"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+      </button>
+      <a class="btn btn-ghost" id="dialog-external" href="#" target="_blank" rel="noopener noreferrer" aria-label="Abrir em nova aba">
+        <span class="btn-label-hide-sm">Nova aba</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+      <button class="btn btn-primary" id="dialog-close" type="button" aria-label="Fechar janela">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <span>Fechar</span>
+      </button>
+    </div>
+  </div>
+  <div class="dialog-body">
+    <div class="dialog-loader" id="dialog-loader" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <span>Carregando projeto...</span>
+    </div>
+    <iframe id="project-frame" title="Visualização do projeto" src="about:blank"></iframe>
+  </div>
+</dialog>
+
+<script>
+const BASE = "https://ukazxda.github.io/ukazxda/";
+
+const projects = [
+  {
+    title: "ArestaCAD",
+    category: "Software",
+    icon: "cube",
+    description: "CAD 3D grátis, em português, offline.",
+	path: BASE + "projects/arestacad/index.html"
+  },
+  {
+    title: "Aetheris3D",
+    category: "Jogos",
+    icon: "game",
+    description: "Jogo 3D na web.",
+    path: BASE + "projects/aetheris/index.html"
+  },
+  {
+    title: "Limpo ROMs",
+    category: "Android",
+    icon: "android",
+    description: "ROMs para Galaxy J7 Prime.",
+    path: BASE + "projects/limpo-roms/index.html"
+  },
+  {
+    title: "Neptune 3 Pro",
+    category: "Firmware",
+    icon: "chip",
+    description: "Firmware Marlin para Neptune 3 Pro.",
+    links: [
+      { label: "Repositório", url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro" },
+      { label: "Download", url: "https://github.com/UKAzXDA/neptune-3-pro-marlin-speed4pro/releases/download/v1.0.0/ZNP_ROBIN_NANO.bin" }
+    ]
+  },
+  {
+    title: "Kernel Exynos 7870",
+    category: "Firmware",
+    icon: "kernel",
+    description: "Kernel Samsung, código aberto.",
+    links: [{ label: "Repositório", url: "https://github.com/UKAzXDA/android_kernel_exynos7870" }]
+  },
+  {
+    title: "Aroma-Kyubey",
+    category: "Android",
+    icon: "install",
+    description: "Instalador de ROMs, touch.",
+    links: [{ label: "Repositório", url: "https://github.com/UKAzXDA/Aroma-Kyubey" }]
+  }
+];
+
+const icons = {
+  cube: '<svg viewBox="0 0 24 24"><path fill="#facc15" stroke="#fff" stroke-width="0.5" d="M12 2l8 4.5-8 4.5-8-4.5L12 2Z"/><path fill="#ef4444" stroke="#fff" stroke-width="0.5" d="M4 6.5L12 11v9L4 15.5v-9Z"/><path fill="#22c55e" stroke="#fff" stroke-width="0.5" d="M20 6.5L12 11v9l8-4.5v-9Z"/></svg>',
+  game: '<svg viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.9 6l-.8 3.2a2.5 2.5 0 0 1-4.3 1.1L15.5 17h-7l-1.3 1.3a2.5 2.5 0 0 1-4.3-1.1L2.1 14A5 5 0 0 1 7 8Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16.5" cy="11.5" r="0.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="13.5" r="0.7" fill="currentColor" stroke="none"/></svg>',
+  android: '<svg viewBox="0 0 24 24"><path d="M8.5 4.5 10 6.5M15.5 4.5 14 6.5"/><path d="M5 10.5a7 7 0 0 1 14 0v.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-.5Z"/><circle cx="9.5" cy="9" r="0.7" fill="currentColor" stroke="none"/><circle cx="14.5" cy="9" r="0.7" fill="currentColor" stroke="none"/><path d="M9 14.5V19M15 14.5V19M5 14.5v3M19 14.5v3"/></svg>',
+  chip: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10.5" y="10.5" width="3" height="3" rx="0.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
+  book: '<svg viewBox="0 0 24 24"><path d="M12 6c-1.5-1.5-3.5-2-6-2-1 0-2 .2-2 .2v13s1-.2 2-.2c2.5 0 4.5.5 6 2 1.5-1.5 3.5-2 6-2 1 0 2 .2 2 .2v-13s-1-.2-2-.2c-2.5 0-4.5.5-6 2Z"/><path d="M12 6v13"/></svg>',
+  ai: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg>',
+  kernel: '<svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/></svg>',
+  install: '<svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21Z"/></svg>'
+};
+
+const siteHeader = document.getElementById("site-header");
+const gridEl = document.getElementById("project-grid");
+const filtersEl = document.getElementById("category-filters");
+const countEl = document.getElementById("project-count");
+const searchInput = document.getElementById("search-input");
+const searchClear = document.getElementById("search-clear");
+const dialog = document.getElementById("project-dialog");
+const dialogIcon = document.getElementById("dialog-icon");
+const dialogTitle = document.getElementById("dialog-title");
+const dialogSubtitle = document.getElementById("dialog-subtitle");
+const dialogExternal = document.getElementById("dialog-external");
+const dialogFullscreen = document.getElementById("dialog-fullscreen");
+const dialogLoader = document.getElementById("dialog-loader");
+const frame = document.getElementById("project-frame");
+
+document.getElementById("featured-icon").innerHTML = icons.cube;
+
+let activeCategory = "Todos";
+let searchQuery = "";
+
+const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let revealObserver = null;
+function setupRevealObserver() {
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+    document.querySelectorAll(".reveal, .reveal-card").forEach(el => el.classList.add("is-visible"));
+    return;
+  }
+  revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.08,
+    rootMargin: "0px 0px -24px 0px"
+  });
+
+  document.querySelectorAll(".reveal:not([data-hero])").forEach(el => revealObserver.observe(el));
+}
+
+function observeCards() {
+  const cards = gridEl.querySelectorAll(".card.reveal-card");
+  if (!revealObserver || prefersReducedMotion()) {
+    cards.forEach(c => c.classList.add("is-visible"));
+    return;
+  }
+  cards.forEach(c => revealObserver.observe(c));
+}
+
+function triggerHeroReveal() {
+  const heroCard = document.querySelector(".hero-card[data-hero]");
+  if (!heroCard) return;
+  if (prefersReducedMotion()) {
+    heroCard.classList.add("is-visible");
+    return;
+  }
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      heroCard.classList.add("is-visible");
+    });
+  });
+}
+
+window.addEventListener("scroll", () => {
+  siteHeader.classList.toggle("scrolled", window.scrollY > 12);
+}, { passive: true });
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("ukazxda-theme", t); } catch {}
+}
+
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem("ukazxda-theme"); } catch {}
+  setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+}
+
+function setFullscreen(enabled) {
+  dialog.classList.toggle("is-fullscreen", enabled);
+  dialogFullscreen.querySelector(".icon-expand").style.display = enabled ? "none" : "block";
+  dialogFullscreen.querySelector(".icon-compress").style.display = enabled ? "block" : "none";
+  dialogFullscreen.setAttribute("aria-label", enabled ? "Restaurar tamanho da janela" : "Expandir janela");
+  dialogFullscreen.setAttribute("title", enabled ? "Restaurar janela" : "Tela cheia");
+}
+
+function openModal(title, url, meta = {}) {
+  dialogTitle.textContent = title;
+  dialogSubtitle.textContent = meta.subtitle || "";
+  dialogIcon.innerHTML = icons[meta.icon] || icons.cube;
+  dialogExternal.href = url;
+  dialogLoader.classList.remove("hidden");
+  setFullscreen(false);
+  frame.src = url;
+  document.body.classList.add("modal-open");
+  dialog.showModal();
+}
+
+function closeModal() {
+  if (dialog.open) dialog.close();
+}
+
+dialog.addEventListener("close", () => {
+  document.body.classList.remove("modal-open");
+  setFullscreen(false);
+  frame.src = "about:blank";
+  dialogLoader.classList.remove("hidden");
+});
+
+frame.addEventListener("load", () => {
+  if (frame.src !== "about:blank") {
+    dialogLoader.classList.add("hidden");
+  }
+});
+
+dialogFullscreen.addEventListener("click", () => {
+  setFullscreen(!dialog.classList.contains("is-fullscreen"));
+});
+
+function card(p, index = 0) {
+  const article = document.createElement("article");
+  article.className = "card reveal-card";
+  article.style.setProperty("--card-delay", `${Math.min(index, 7) * 55}ms`);
+
+  const top = document.createElement("div");
+  top.className = "top";
+  const iconWrap = document.createElement("span");
+  iconWrap.className = "icon";
+  iconWrap.innerHTML = icons[p.icon];
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = p.category;
+  top.append(iconWrap, tag);
+
+  const title = document.createElement("h3");
+  title.textContent = p.title;
+
+  const desc = document.createElement("p");
+  desc.textContent = p.description;
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  if (p.path) {
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "btn btn-primary";
+    openBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Abrir</span>';
+    openBtn.addEventListener("click", () => openModal(p.title, p.path, { icon: p.icon, subtitle: p.category }));
+    actions.append(openBtn);
+  }
+
+  if (!p.path && !(p.links || []).length) {
+    const soonBtn = document.createElement("button");
+    soonBtn.type = "button";
+    soonBtn.className = "btn";
+    soonBtn.disabled = true;
+    soonBtn.textContent = "Em breve";
+    actions.append(soonBtn);
+  }
+
+  (p.links || []).forEach(l => {
+    const link = document.createElement("a");
+    link.className = "btn";
+    link.href = l.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const isDownload = l.label.toLowerCase().includes("download");
+    const svg = isDownload
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+    link.innerHTML = `<span>${l.label}</span>${svg}`;
+    actions.append(link);
+  });
+
+  article.append(top, title, desc, actions);
+  return article;
+}
+
+function renderFilters() {
+  const categories = ["Todos", ...new Set(projects.map(p => p.category))];
+  filtersEl.replaceChildren();
+  categories.forEach(cat => {
+    const count = cat === "Todos" ? projects.length : projects.filter(p => p.category === cat).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "filter-pill" + (activeCategory === cat ? " active" : "");
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", activeCategory === cat ? "true" : "false");
+    btn.innerHTML = `${cat} <span class="pill-count">${count}</span>`;
+    btn.addEventListener("click", () => {
+      activeCategory = cat;
+      renderFilters();
+      renderProjects();
+    });
+    filtersEl.append(btn);
+  });
+}
+
+function renderProjects() {
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = projects.filter(p => {
+    const matchesCat = activeCategory === "Todos" || p.category === activeCategory;
+    const matchesQuery = !q ||
+      p.title.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q);
+    return matchesCat && matchesQuery;
+  });
+
+  countEl.textContent = `${filtered.length} de ${projects.length} projetos`;
+  gridEl.replaceChildren();
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    const msg = document.createElement("p");
+    msg.textContent = "Nenhum projeto encontrado para esse filtro.";
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "btn";
+    resetBtn.textContent = "Limpar filtros";
+    resetBtn.addEventListener("click", () => {
+      activeCategory = "Todos";
+      searchQuery = "";
+      searchInput.value = "";
+      searchClear.classList.remove("visible");
+      renderFilters();
+      renderProjects();
+    });
+    empty.append(msg, resetBtn);
+    gridEl.append(empty);
+    return;
+  }
+
+  filtered.forEach((p, idx) => gridEl.append(card(p, idx)));
+  observeCards();
+}
+
+searchInput.addEventListener("input", e => {
+  searchQuery = e.target.value;
+  searchClear.classList.toggle("visible", searchQuery.length > 0);
+  renderProjects();
+});
+
+searchClear.addEventListener("click", () => {
+  searchQuery = "";
+  searchInput.value = "";
+  searchClear.classList.remove("visible");
+  searchInput.focus();
+  renderProjects();
+});
+
+document.getElementById("featured-open").addEventListener("click", () => {
+  openModal("ArestaCAD", projects[0].path, { icon: "cube", subtitle: "Software" });
+});
+
+document.getElementById("support-btn").addEventListener("click", () => {
+  openModal("Apoiar UKAzXDA", BASE + "pages/support.html", { icon: "heart", subtitle: "Apoio" });
+});
+
+document.getElementById("footer-support").addEventListener("click", () => {
+  openModal("Apoiar UKAzXDA", BASE + "pages/support.html", { icon: "heart", subtitle: "Apoio" });
+});
+
+document.getElementById("dialog-close").addEventListener("click", closeModal);
+dialog.addEventListener("click", e => {
+  if (e.target === dialog) closeModal();
+});
+
+document.getElementById("theme-toggle").addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+
+initTheme();
+setupRevealObserver();
+triggerHeroReveal();
+renderFilters();
+renderProjects();
+</script>
+</body>
+</html>
