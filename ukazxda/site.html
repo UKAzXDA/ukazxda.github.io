@@ -177,17 +177,6 @@ button {
   80% { transform: scale(1.15); }
 }
 
-@keyframes empty-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
 /* Header */
 header {
   position: sticky;
@@ -590,149 +579,6 @@ header.scrolled {
   letter-spacing: -0.03em;
 }
 
-.count-badge {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--muted);
-  transition: opacity 0.2s ease;
-}
-
-/* Toolbar: Search & Filter Pills */
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.filter-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 7px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.83rem;
-  font-weight: 600;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s var(--ease-spring),
-    box-shadow 0.2s ease;
-}
-
-.filter-pill:hover {
-  color: var(--text);
-  border-color: var(--muted);
-  transform: translateY(-1px);
-}
-
-.filter-pill:active {
-  transform: scale(0.96);
-}
-
-.filter-pill.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
-  box-shadow: 0 4px 12px -3px var(--primary-soft);
-}
-
-:root[data-theme="dark"] .filter-pill.active {
-  color: #080d17;
-}
-
-.filter-pill .pill-count {
-  font-size: 0.72rem;
-  opacity: 0.8;
-}
-
-.search-wrap {
-  position: relative;
-  flex: 1 1 220px;
-  max-width: 280px;
-}
-
-.search-wrap svg {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  stroke: var(--muted);
-  fill: none;
-  stroke-width: 2;
-  pointer-events: none;
-  transition: stroke 0.2s ease;
-}
-
-.search-wrap:focus-within svg {
-  stroke: var(--primary);
-}
-
-.search-input {
-  width: 100%;
-  min-height: 40px;
-  padding: 0 36px 0 38px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.86rem;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.search-input:focus {
-  outline: none;
-  border-color: var(--primary);
-  background: var(--bg);
-  box-shadow: 0 0 0 3px var(--primary-soft);
-}
-
-.search-clear {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%) scale(0.8);
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.1rem;
-  line-height: 1;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.2s var(--ease-spring), background-color 0.15s ease;
-}
-
-.search-clear.visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(-50%) scale(1);
-}
-
-.search-clear:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
 /* Grid & Cards */
 .grid {
   display: grid;
@@ -854,18 +700,6 @@ header.scrolled {
   margin-top: auto;
   padding-top: 18px;
 }
-
-.empty-state {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 40px 20px;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius);
-  color: var(--muted);
-  animation: empty-pop 0.35s var(--ease-out-expo) both;
-}
-
-.empty-state p { margin: 0 0 14px; }
 
 /* Areas strip */
 .areas {
@@ -1144,7 +978,6 @@ dialog iframe {
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
   .nav-links { display: none; }
-  .search-wrap { max-width: none; flex-basis: 100%; }
   .areas { grid-template-columns: 1fr; }
 
   /* Mobile-friendly buttons */
@@ -1171,11 +1004,6 @@ dialog iframe {
   .featured-box .actions .btn,
   .card .actions .btn {
     flex: 1 1 auto;
-  }
-
-  .filter-pill {
-    min-height: 40px;
-    padding: 8px 14px;
   }
 
   /* Full-screen project modal on mobile */
@@ -1315,16 +1143,6 @@ dialog iframe {
   <section class="section container" id="projetos">
     <div class="section-head reveal" style="--reveal-delay: 40ms;">
       <h2>Projetos</h2>
-      <span class="count-badge" id="project-count"></span>
-    </div>
-
-    <div class="toolbar reveal" style="--reveal-delay: 90ms;">
-      <div class="filters" id="category-filters" role="tablist" aria-label="Filtrar por categoria"></div>
-      <div class="search-wrap">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input class="search-input" id="search-input" type="search" placeholder="Buscar projeto..." aria-label="Buscar projeto">
-        <button class="search-clear" id="search-clear" type="button" aria-label="Limpar busca">×</button>
-      </div>
     </div>
     <div class="grid" id="project-grid"></div>
   </section>
@@ -1440,10 +1258,6 @@ const icons = {
 
 const siteHeader = document.getElementById("site-header");
 const gridEl = document.getElementById("project-grid");
-const filtersEl = document.getElementById("category-filters");
-const countEl = document.getElementById("project-count");
-const searchInput = document.getElementById("search-input");
-const searchClear = document.getElementById("search-clear");
 const dialog = document.getElementById("project-dialog");
 const dialogIcon = document.getElementById("dialog-icon");
 const dialogTitle = document.getElementById("dialog-title");
@@ -1454,9 +1268,6 @@ const dialogLoader = document.getElementById("dialog-loader");
 const frame = document.getElementById("project-frame");
 
 document.getElementById("featured-icon").innerHTML = icons.cube;
-
-let activeCategory = "Todos";
-let searchQuery = "";
 
 const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1620,79 +1431,11 @@ function card(p, index = 0) {
   return article;
 }
 
-function renderFilters() {
-  const categories = ["Todos", ...new Set(projects.map(p => p.category))];
-  filtersEl.replaceChildren();
-  categories.forEach(cat => {
-    const count = cat === "Todos" ? projects.length : projects.filter(p => p.category === cat).length;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "filter-pill" + (activeCategory === cat ? " active" : "");
-    btn.setAttribute("role", "tab");
-    btn.setAttribute("aria-selected", activeCategory === cat ? "true" : "false");
-    btn.innerHTML = `${cat} <span class="pill-count">${count}</span>`;
-    btn.addEventListener("click", () => {
-      activeCategory = cat;
-      renderFilters();
-      renderProjects();
-    });
-    filtersEl.append(btn);
-  });
-}
-
 function renderProjects() {
-  const q = searchQuery.trim().toLowerCase();
-  const filtered = projects.filter(p => {
-    const matchesCat = activeCategory === "Todos" || p.category === activeCategory;
-    const matchesQuery = !q ||
-      p.title.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q);
-    return matchesCat && matchesQuery;
-  });
-
-  countEl.textContent = `${filtered.length} de ${projects.length} projetos`;
   gridEl.replaceChildren();
-
-  if (filtered.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    const msg = document.createElement("p");
-    msg.textContent = "Nenhum projeto encontrado para esse filtro.";
-    const resetBtn = document.createElement("button");
-    resetBtn.type = "button";
-    resetBtn.className = "btn";
-    resetBtn.textContent = "Limpar filtros";
-    resetBtn.addEventListener("click", () => {
-      activeCategory = "Todos";
-      searchQuery = "";
-      searchInput.value = "";
-      searchClear.classList.remove("visible");
-      renderFilters();
-      renderProjects();
-    });
-    empty.append(msg, resetBtn);
-    gridEl.append(empty);
-    return;
-  }
-
-  filtered.forEach((p, idx) => gridEl.append(card(p, idx)));
+  projects.forEach((p, idx) => gridEl.append(card(p, idx)));
   observeCards();
 }
-
-searchInput.addEventListener("input", e => {
-  searchQuery = e.target.value;
-  searchClear.classList.toggle("visible", searchQuery.length > 0);
-  renderProjects();
-});
-
-searchClear.addEventListener("click", () => {
-  searchQuery = "";
-  searchInput.value = "";
-  searchClear.classList.remove("visible");
-  searchInput.focus();
-  renderProjects();
-});
 
 document.getElementById("featured-open").addEventListener("click", () => {
   openModal("ArestaCAD", projects[0].path, { icon: "cube", subtitle: "Software" });
@@ -1718,7 +1461,6 @@ document.getElementById("theme-toggle").addEventListener("click", () => {
 initTheme();
 setupRevealObserver();
 triggerHeroReveal();
-renderFilters();
 renderProjects();
 </script>
 </body>
