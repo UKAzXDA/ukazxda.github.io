@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArestaCAD v1.8.0</title>
+  <title>ArestaCAD v1.8.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.7,9.25 16,16 4.3,9.25' fill='%23facc15'/%3E%3Cpolygon points='4.3,9.25 16,16 16,29.5 4.3,22.75' fill='%23ef4444'/%3E%3Cpolygon points='16,16 27.7,9.25 27.7,22.75 16,29.5' fill='%2322c55e'/%3E%3Cpath d='M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="author" content="@UKAzXDA (ukazxda@gmail.com)" />
  
@@ -1388,7 +1388,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
     </div>
     <footer class="py-2.5 px-5 border-t border-slate-200 bg-white text-center text-[11px] text-slate-500 shrink-0">
-      ArestaCAD v1.8.0 · Desenvolvido por <strong class="text-slate-700">@UKAzXDA</strong> (<a href="mailto:ukazxda@gmail.com" class="text-sky-600 hover:underline">ukazxda@gmail.com</a>)
+      ArestaCAD v1.8.1 · Desenvolvido por <strong class="text-slate-700">@UKAzXDA</strong> (<a href="mailto:ukazxda@gmail.com" class="text-sky-600 hover:underline">ukazxda@gmail.com</a>)
     </footer>
   </div>
   <div id="toast"></div>
@@ -3726,7 +3726,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 
   function repairAndSmoothCSGGeometry(rawGeom, creaseDeg = 42, opts = {}) {
-    const maxPlanarPasses = opts.maxPlanarPasses !== undefined ? opts.maxPlanarPasses : 4;
+    const maxPlanarPasses = opts.maxPlanarPasses !== undefined ? opts.maxPlanarPasses : 6;
     const posAttr = rawGeom.attributes && rawGeom.attributes.position;
     if (!posAttr || posAttr.count < 3) {
       rawGeom.computeBoundingBox();
@@ -3742,7 +3742,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       bb0.expandByPoint(tmpV);
     }
     const diag0 = bb0.getSize(new THREE.Vector3()).length();
-    const weldTol = Math.min(5e-5, Math.max(1e-8, diag0 * 2e-6));
+    const weldTol = Math.min(5e-4, Math.max(1e-8, diag0 * 2e-6));
     const weldTolSq = weldTol * weldTol;
     const minAreaSq = Math.max(1e-18, weldTolSq * weldTolSq);
     const cellInv = 1 / (weldTol * 10);
@@ -4134,14 +4134,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
         let cleanBoundary = true;
         let totalEdges = 0;
         for (const [ek, cnt] of dirSet.entries()) {
-          if (cnt !== 1) { cleanBoundary = false; break; }
+          if (cnt < 1) { cleanBoundary = false; break; }
           const sep = ek.indexOf('>');
           const u = parseInt(ek.slice(0, sep), 10);
           const v = parseInt(ek.slice(sep + 1), 10);
           let list = outAdj.get(u);
           if (!list) { list = []; outAdj.set(u, list); }
-          list.push(v);
-          totalEdges++;
+          for (let c = 0; c < cnt; c++) {
+            list.push(v);
+            totalEdges++;
+          }
         }
         if (!cleanBoundary || totalEdges < 3) return { origTris: patchTris, canSimplify: false };
 
@@ -4332,7 +4334,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const outerV2 = (outer.sa >= 0 ? outer.pts2 : outer.pts2.slice().reverse()).map(p => new THREE.Vector2(p.x, p.y));
           const holesV2 = [];
           const allVids = outerVids.slice();
+          const sliverAreaTol = Math.max(1e-3, outer.absArea * 1e-6);
+          const sliverThickTol = Math.max(5e-4, diag0 * 1e-5);
           for (const h of outer.holes) {
+            let perim = 0;
+            for (let hi = 0; hi < h.pts2.length; hi++) {
+              const pA = h.pts2[hi], pB = h.pts2[(hi + 1) % h.pts2.length];
+              perim += Math.hypot(pB.x - pA.x, pB.y - pA.y);
+            }
+            const thick = (2 * h.absArea) / Math.max(1e-12, perim);
+            if (h.absArea < sliverAreaTol || thick < sliverThickTol) continue;
             const hVids = h.sa <= 0 ? h.vids.slice() : h.vids.slice().reverse();
             const hV2 = (h.sa <= 0 ? h.pts2 : h.pts2.slice().reverse()).map(p => new THREE.Vector2(p.x, p.y));
             holesV2.push(hV2);
@@ -4353,7 +4364,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             else newPatchTris.push([va, vc, vb]);
           }
         }
-        if (triOk && newPatchTris.length > 0 && Math.abs(newArea - pd.origArea) <= Math.max(1e-3, pd.origArea * 2e-3)) {
+        if (triOk && newPatchTris.length > 0 && Math.abs(newArea - pd.origArea) <= Math.max(1e-2, pd.origArea * 2e-3)) {
           for (const nt of newPatchTris) unifiedTris.push(nt);
         } else {
           for (const ti of pd.origTris) unifiedTris.push(tris[ti]);
@@ -4373,7 +4384,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
         };
         const prevTopo = countTopo(tris);
         const nextTopo = countTopo(unifiedTris);
-        if (nextTopo.b <= prevTopo.b && nextTopo.nm <= prevTopo.nm) {
+        const topoOk = (prevTopo.b === 0 && prevTopo.nm === 0)
+          ? (nextTopo.b === 0 && nextTopo.nm === 0)
+          : (nextTopo.nm <= prevTopo.nm && (nextTopo.b + nextTopo.nm * 2) <= (prevTopo.b + prevTopo.nm * 2) + 8);
+        if (topoOk) {
           tris = unifiedTris;
         } else {
           break;
@@ -5452,7 +5466,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         let sharp = false;
         for (let u = 0; u < arr.length && !sharp; u++) {
           for (let v = u + 1; v < arr.length; v++) {
-            if (arr[u].n.dot(arr[v]) <= cosThresh) { sharp = true; break; }
+            if (arr[u].n.dot(arr[v].n) <= cosThresh) { sharp = true; break; }
           }
         }
         if (sharp) out.push(arr[0].p0.x, arr[0].p0.y, arr[0].p0.z, arr[0].p1.x, arr[0].p1.y, arr[0].p1.z);
@@ -8875,7 +8889,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const bufferLen = 84 + totalTris * 50;
     const buf = new ArrayBuffer(bufferLen);
     const dv = new DataView(buf);
-    const hdr = 'Exported from ArestaCAD v1.8.0';
+    const hdr = 'Exported from ArestaCAD v1.8.1';
     for (let i = 0; i < hdr.length; i++) dv.setUint8(i, hdr.charCodeAt(i));
 
     let offset = 84;
@@ -8921,7 +8935,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const solids = getExportSolids();
     if (!solids.length) { showToast('Adicione pelo menos uma forma sólida para exportar'); return; }
 
-    let out = '# ArestaCAD v1.8.0 OBJ Export\n';
+    let out = '# ArestaCAD v1.8.1 OBJ Export\n';
     let vOffset = 1;
     const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
     for (const it of solids) {
