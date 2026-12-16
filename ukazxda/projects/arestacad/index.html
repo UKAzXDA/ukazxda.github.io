@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArestaCAD v1.6.0</title>
+  <title>ArestaCAD v1.7.1</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.7,9.25 16,16 4.3,9.25' fill='%23facc15'/%3E%3Cpolygon points='4.3,9.25 16,16 16,29.5 4.3,22.75' fill='%23ef4444'/%3E%3Cpolygon points='16,16 27.7,9.25 27.7,22.75 16,29.5' fill='%2322c55e'/%3E%3Cpath d='M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="author" content="@UKAzXDA (ukazxda@gmail.com)" />
  
@@ -5242,7 +5242,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   }
 
   function buildCleanEdgesGeometry(geom, thresholdDeg = 35) {
-    if (geom && geom.userData && geom.userData._cleanEdges && geom.userData._cleanEdgesDeg === thresholdDeg) {
+    if (geom && geom.userData && geom.userData._cleanEdges && geom.userData._cleanEdges.isBufferGeometry && geom.userData._cleanEdges.attributes && geom.userData._cleanEdges.attributes.position && geom.userData._cleanEdgesDeg === thresholdDeg) {
       return geom.userData._cleanEdges;
     }
     const pos = geom.attributes && geom.attributes.position;
@@ -5519,13 +5519,43 @@ Check your Browserslist config to be sure that your targets are set up correctly
     scheduleAutoSave();
   }
 
+  function serializeCustomGeom(geom) {
+    if (!geom) return null;
+    const savedClean = geom.userData ? geom.userData._cleanEdges : undefined;
+    const savedDeg = geom.userData ? geom.userData._cleanEdgesDeg : undefined;
+    if (geom.userData) {
+      delete geom.userData._cleanEdges;
+      delete geom.userData._cleanEdgesDeg;
+    }
+    try {
+      return geom.toJSON();
+    } finally {
+      if (geom.userData) {
+        if (savedClean !== undefined) geom.userData._cleanEdges = savedClean;
+        if (savedDeg !== undefined) geom.userData._cleanEdgesDeg = savedDeg;
+      }
+    }
+  }
+
+  function cloneCustomGeomJSON(jsonObj) {
+    if (!jsonObj) return null;
+    const copy = JSON.parse(JSON.stringify(jsonObj));
+    if (copy && copy.data && copy.data.userData) {
+      delete copy.data.userData._cleanEdges;
+      delete copy.data.userData._cleanEdgesDeg;
+    }
+    return copy;
+  }
+
   function serializeList(list) {
     return list.map(it => ({
       id: it.id, name: it.name, type: it.type, color: it.color,
       isHole: it.isHole, locked: it.locked, hidden: it.hidden,
-      pos: { ...it.pos }, rot: { ...it.rot }, scale: { ...it.scale },
+      pos: it.pos ? { ...it.pos } : { x: 0, y: 0, z: 0 },
+      rot: it.rot ? { ...it.rot } : { x: 0, y: 0, z: 0 },
+      scale: it.scale ? { ...it.scale } : { x: 1, y: 1, z: 1 },
       params: JSON.parse(JSON.stringify(it.params || {})),
-      customGeomJSON: it.customGeom ? it.customGeom.toJSON() : null,
+      customGeomJSON: it.customGeom ? serializeCustomGeom(it.customGeom) : cloneCustomGeomJSON(it.customGeomJSON),
       groupChildren: it.groupChildren ? serializeList(it.groupChildren) : null,
       groupOrigin: it.groupOrigin ? { ...it.groupOrigin } : null
     }));
@@ -5537,15 +5567,33 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   function deserializeList(list) {
     const loader = new THREE.BufferGeometryLoader();
-    return list.map(d => ({
-      id: d.id, name: d.name, type: d.type, color: d.color,
-      isHole: d.isHole, locked: d.locked, hidden: d.hidden,
-      pos: { ...d.pos }, rot: { ...d.rot }, scale: { ...d.scale },
-      params: JSON.parse(JSON.stringify(d.params || {})),
-      customGeom: d.customGeomJSON ? loader.parse(d.customGeomJSON) : null,
-      groupChildren: d.groupChildren ? deserializeList(d.groupChildren) : null,
-      groupOrigin: d.groupOrigin ? { ...d.groupOrigin } : null
-    }));
+    return list.map(d => {
+      let customGeom = null;
+      if (d.customGeomJSON) {
+        try {
+          customGeom = loader.parse(d.customGeomJSON);
+          if (customGeom && customGeom.userData) {
+            delete customGeom.userData._cleanEdges;
+            delete customGeom.userData._cleanEdgesDeg;
+          }
+        } catch (err) {
+          console.warn('Falha ao carregar customGeomJSON:', err);
+        }
+      } else if (d.customGeom && d.customGeom.isBufferGeometry) {
+        customGeom = d.customGeom.clone();
+      }
+      return {
+        id: d.id, name: d.name, type: d.type, color: d.color,
+        isHole: !!d.isHole, locked: !!d.locked, hidden: !!d.hidden,
+        pos: d.pos ? { ...d.pos } : { x: 0, y: 0, z: 0 },
+        rot: d.rot ? { ...d.rot } : { x: 0, y: 0, z: 0 },
+        scale: d.scale ? { ...d.scale } : { x: 1, y: 1, z: 1 },
+        params: JSON.parse(JSON.stringify(d.params || {})),
+        customGeom,
+        groupChildren: d.groupChildren ? deserializeList(d.groupChildren) : null,
+        groupOrigin: d.groupOrigin ? { ...d.groupOrigin } : null
+      };
+    });
   }
 
   function restoreState(snapshot) {
@@ -7512,6 +7560,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
     showToast('Objetos empilhados!');
   }
 
+  function matrixHasSignificantShear(m) {
+    const e = m.elements;
+    const c0 = new THREE.Vector3(e[0], e[1], e[2]);
+    const c1 = new THREE.Vector3(e[4], e[5], e[6]);
+    const c2 = new THREE.Vector3(e[8], e[9], e[10]);
+    const l0 = c0.length(), l1 = c1.length(), l2 = c2.length();
+    if (l0 < 1e-6 || l1 < 1e-6 || l2 < 1e-6) return true;
+    const d01 = Math.abs(c0.dot(c1)) / (l0 * l1);
+    const d02 = Math.abs(c0.dot(c2)) / (l0 * l2);
+    const d12 = Math.abs(c1.dot(c2)) / (l1 * l2);
+    return d01 > 1e-3 || d02 > 1e-3 || d12 > 1e-3;
+  }
+
   function performUngroup() {
     const sel = getSelectedItems();
     const allGroups = sel.filter(s => s.groupChildren && s.groupChildren.length);
@@ -7523,29 +7584,89 @@ Check your Browserslist config to be sure that your targets are set up correctly
     selectedIds.clear();
     repeatState = null;
     for (const g of groups) {
+      const children = deserializeList(g.groupChildren);
+      g.mesh.updateMatrixWorld(true);
+      let origin = g.groupOrigin;
+      if (!origin || !Number.isFinite(origin.x) || !Number.isFinite(origin.y) || !Number.isFinite(origin.z)) {
+        const tmpBox = new THREE.Box3();
+        for (const ch of children) {
+          const m = createMeshForItem(ch);
+          m.updateMatrixWorld(true);
+          tmpBox.expandByObject(m);
+          disposeMesh(m);
+        }
+        if (!tmpBox.isEmpty()) {
+          origin = {
+            x: (tmpBox.min.x + tmpBox.max.x) / 2,
+            y: tmpBox.min.y,
+            z: (tmpBox.min.z + tmpBox.max.z) / 2
+          };
+        } else {
+          origin = { x: g.pos.x, y: g.pos.y, z: g.pos.z };
+        }
+      }
+      const base = new THREE.Matrix4().makeTranslation(origin.x, origin.y, origin.z);
+      const delta = new THREE.Matrix4().multiplyMatrices(g.mesh.matrixWorld, base.invert());
+
       objectsGroup.remove(g.mesh);
       sceneItems = sceneItems.filter(it => it.id !== g.id);
-
-      const children = deserializeList(g.groupChildren);
-      let delta = null;
-      if (g.groupOrigin) {
-        g.mesh.updateMatrixWorld(true);
-        const base = new THREE.Matrix4().makeTranslation(g.groupOrigin.x, g.groupOrigin.y, g.groupOrigin.z);
-        delta = new THREE.Matrix4().multiplyMatrices(g.mesh.matrixWorld, base.invert());
-      }
       disposeMesh(g.mesh);
+
       for (const ch of children) {
-        if (delta) {
-          const m = new THREE.Matrix4().compose(
-            new THREE.Vector3(ch.pos.x, ch.pos.y, ch.pos.z),
-            new THREE.Quaternion().setFromEuler(new THREE.Euler(ch.rot.x, ch.rot.y, ch.rot.z)),
-            new THREE.Vector3(ch.scale.x, ch.scale.y, ch.scale.z));
-          m.premultiply(delta);
+        const sx = (ch.scale && Number.isFinite(ch.scale.x) && Math.abs(ch.scale.x) > 1e-5) ? ch.scale.x : 1;
+        const sy = (ch.scale && Number.isFinite(ch.scale.y) && Math.abs(ch.scale.y) > 1e-5) ? ch.scale.y : 1;
+        const sz = (ch.scale && Number.isFinite(ch.scale.z) && Math.abs(ch.scale.z) > 1e-5) ? ch.scale.z : 1;
+        const m = new THREE.Matrix4().compose(
+          new THREE.Vector3(ch.pos.x || 0, ch.pos.y || 0, ch.pos.z || 0),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(ch.rot.x || 0, ch.rot.y || 0, ch.rot.z || 0)),
+          new THREE.Vector3(sx, sy, sz)
+        );
+        m.premultiply(delta);
+
+        if (matrixHasSignificantShear(m) && !(ch.groupChildren && ch.groupChildren.length)) {
+          const bakedGeom = buildShapeGeometry(ch);
+          bakedGeom.applyMatrix4(m);
+          if (m.determinant() < 0) {
+            if (bakedGeom.index) {
+              const ix = bakedGeom.index.array;
+              for (let i = 0; i + 2 < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+            } else if (bakedGeom.attributes && bakedGeom.attributes.position) {
+              const p = bakedGeom.attributes.position;
+              for (let i = 0; i + 2 < p.count; i += 3) {
+                const x = p.getX(i + 1), y = p.getY(i + 1), z = p.getZ(i + 1);
+                p.setXYZ(i + 1, p.getX(i + 2), p.getY(i + 2), p.getZ(i + 2));
+                p.setXYZ(i + 2, x, y, z);
+              }
+            }
+          }
+          bakedGeom.computeVertexNormals();
+          bakedGeom.computeBoundingBox();
+          const bb = bakedGeom.boundingBox;
+          if (bb && !bb.isEmpty()) {
+            const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, by = bb.min.y;
+            bakedGeom.translate(-cx, -by, -cz);
+            ch.type = 'custom';
+            ch.params = {};
+            ch.customGeom = bakedGeom;
+            ch.pos = { x: cx, y: by, z: cz };
+            ch.rot = { x: 0, y: 0, z: 0 };
+            ch.scale = { x: 1, y: 1, z: 1 };
+          }
+        } else {
           const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
           m.decompose(p, q, sc);
+          if (Math.abs(sc.x) < 1e-5) sc.x = sc.x < 0 ? -1e-5 : 1e-5;
+          if (Math.abs(sc.y) < 1e-5) sc.y = sc.y < 0 ? -1e-5 : 1e-5;
+          if (Math.abs(sc.z) < 1e-5) sc.z = sc.z < 0 ? -1e-5 : 1e-5;
           const eu = new THREE.Euler().setFromQuaternion(q);
-          ch.pos = { x: p.x, y: p.y, z: p.z }; ch.rot = { x: eu.x, y: eu.y, z: eu.z }; ch.scale = { x: sc.x, y: sc.y, z: sc.z };
+          if (Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z) &&
+              Number.isFinite(eu.x) && Number.isFinite(eu.y) && Number.isFinite(eu.z)) {
+            ch.pos = { x: p.x, y: p.y, z: p.z };
+            ch.rot = { x: eu.x, y: eu.y, z: eu.z };
+            ch.scale = { x: sc.x, y: sc.y, z: sc.z };
+          }
         }
+
         const added = addItem(ch, false);
         selectedIds.add(added.id);
       }
