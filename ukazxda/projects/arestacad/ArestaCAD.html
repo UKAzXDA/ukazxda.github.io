@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArestaCAD v2.0.0</title>
+  <title>ArestaCAD</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.7,9.25 16,16 4.3,9.25' fill='%23facc15'/%3E%3Cpolygon points='4.3,9.25 16,16 16,29.5 4.3,22.75' fill='%23ef4444'/%3E%3Cpolygon points='16,16 27.7,9.25 27.7,22.75 16,29.5' fill='%2322c55e'/%3E%3Cpath d='M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="author" content="@UKAzXDA (ukazxda@gmail.com)" />
  
@@ -940,7 +940,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <!-- SINGLE TOP HEADER (merged with secondary toolbar, minimalist) -->
   <header class="tk-toolbar" role="banner">
     <div class="flex items-center gap-1.5 shrink-0">
-      <div class="flex items-center justify-center w-[34px] h-[34px] rounded-lg cursor-pointer select-none hover:bg-black/5 transition shrink-0" title="ArestaCAD — Projetos" id="logoHomeBtn">
+      <div class="flex items-center justify-center w-[34px] h-[34px] rounded-lg cursor-pointer select-none hover:bg-black/5 transition shrink-0" title="Projetos" id="logoHomeBtn">
         <svg class="w-6 h-6 shrink-0" viewBox="0 0 32 32" fill="none">
           <polygon points="16,2.5 27.7,9.25 16,16 4.3,9.25" fill="#facc15"></polygon>
           <polygon points="4.3,9.25 16,16 16,29.5 4.3,22.75" fill="#ef4444"></polygon>
@@ -948,13 +948,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <path d="M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
       </div>
-      <input id="projectTitle" type="text" value="Projeto 3D"
+      <input id="projectTitle" type="text" value="Projeto"
         class="tk-title-input text-xs font-semibold text-slate-800 bg-transparent border border-transparent hover:border-slate-300 focus:border-sky-500 focus:bg-white rounded-lg outline-none transition w-20 sm:w-28 min-w-0"
-        title="Renomear projeto" />
+        title="Nome" />
       <button id="btnSaveProject" class="tk-btn-pill tk-icon-pill text-[#248A3D] border-[#34C759]/30 bg-[#34C759]/12 hover:bg-[#34C759]/20" title="Salvar (Ctrl+S)" aria-label="Salvar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       </button>
-      <label id="btnAutoSaveToggle" class="tk-btn-pill tk-text-pill text-[11px] font-semibold text-slate-700 cursor-pointer select-none" title="Salvamento automático">
+      <label id="btnAutoSaveToggle" class="tk-btn-pill tk-text-pill text-[11px] font-semibold text-slate-700 cursor-pointer select-none" title="Auto">
         <input id="chkAutoSave" type="checkbox" class="w-3.5 h-3.5 accent-sky-600 rounded cursor-pointer m-0" />
         <span id="autoSaveState">Auto</span>
       </label>
@@ -987,14 +987,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
         </button>
       </div>
-      <div class="tk-btn-group" role="group" aria-label="Operações booleanas">
-        <button id="btnShowAll" class="tk-btn" title="Mostrar ocultos (Ctrl+Shift+H)" aria-label="Mostrar ocultos">
+      <div class="tk-btn-group" role="group" aria-label="Booleanas">
+        <button id="btnShowAll" class="tk-btn" title="Mostrar (Ctrl+Shift+H)" aria-label="Mostrar ocultos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
         </button>
-        <button id="btnIntersect" class="tk-btn" title="Interseção booleana" aria-label="Interseção" disabled>
+        <button id="btnIntersect" class="tk-btn" title="Interseção" aria-label="Interseção" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9.5" cy="12" r="6"/><circle cx="14.5" cy="12" r="6"/><path d="M12 7.1a6 6 0 0 1 0 9.8 6 6 0 0 1 0-9.8z" fill="currentColor" fill-opacity="0.28"/></svg>
         </button>
-        <button id="btnGroup" class="tk-btn" title="Agrupar / Cortar Vazios (Ctrl+G)" aria-label="Agrupar" disabled>
+        <button id="btnGroup" class="tk-btn" title="Agrupar (Ctrl+G)" aria-label="Agrupar" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="11" height="11" rx="1.5"/><circle cx="15" cy="15" r="6" fill="currentColor" fill-opacity="0.2"/></svg>
         </button>
         <button id="btnUngroup" class="tk-btn" title="Desagrupar (Ctrl+Shift+G)" aria-label="Desagrupar" disabled>
@@ -1011,11 +1011,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button id="btnCut" class="tk-btn" title="Cortar (K)" aria-label="Cortar" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.1" y2="15.9"/><line x1="14.5" y1="14.5" x2="20" y2="20"/><line x1="8.1" y1="8.1" x2="12" y2="12"/></svg>
         </button>
-        <button id="btnOptimize" class="tk-btn" title="Otimizar malha (Shift+O)" aria-label="Otimizar" disabled>
+        <button id="btnOptimize" class="tk-btn" title="Otimizar (Shift+O)" aria-label="Otimizar" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="12" x2="12" y2="22"/></svg>
         </button>
       </div>
-      <div class="tk-btn-group" role="group" aria-label="Apoio e plano">
+      <div class="tk-btn-group" role="group" aria-label="Plano">
         <button id="btnLocalOrigin" class="tk-btn" title="Origem local (O)" aria-label="Origem local" disabled>
           <svg viewBox="0 0 26 26" fill="none">
             <polygon points="3,15 17,9 23,13 9,19" fill="#86efac" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
@@ -1026,7 +1026,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button id="btnStack" class="tk-btn" title="Empilhar (T)" aria-label="Empilhar" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="13" width="14" height="6" rx="1"/><rect x="7" y="5" width="10" height="6" rx="1"/></svg>
         </button>
-        <button id="btnDrop" class="tk-btn" title="Apoiar no plano (D)" aria-label="Apoiar no plano" disabled>
+        <button id="btnDrop" class="tk-btn" title="Apoiar (D)" aria-label="Apoiar" disabled>
           <svg viewBox="0 0 26 26" fill="none">
             <polygon points="3,18 9,14 17,14 23,18 21,22 5,22" fill="#ffffff" stroke="#1e293b" stroke-width="1.3" stroke-linejoin="round"/>
             <path d="M8,18 L18,18 M10,14 L8.5,22 M16,14 L17.5,22 M13,14 L13,22" stroke="#1e293b" stroke-width="0.85" opacity="0.55"/>
@@ -1038,19 +1038,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btnSupportDev" class="tk-btn-pill tk-icon-pill text-[#FF3B30] border-[#FF3B30]/25 bg-[#FF3B30]/10 hover:bg-[#FF3B30]/15" title="Doar para @UKAzXDA" aria-label="Doar">
+      <button id="btnSupportDev" class="tk-btn-pill tk-icon-pill text-[#FF3B30] border-[#FF3B30]/25 bg-[#FF3B30]/10 hover:bg-[#FF3B30]/15" title="Apoiar" aria-label="Doar">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </button>
       <button id="btnHomeDashboard" class="tk-btn-pill tk-icon-pill" title="Projetos" aria-label="Projetos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       </button>
-      <button id="btnNewProject" class="tk-btn-pill tk-icon-pill" title="Novo projeto" aria-label="Novo">
+      <button id="btnNewProject" class="tk-btn-pill tk-icon-pill" title="Novo" aria-label="Novo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
-      <button id="btnImport" class="tk-btn-pill tk-icon-pill" title="Importar .STL / .JSON" aria-label="Importar">
+      <button id="btnImport" class="tk-btn-pill tk-icon-pill" title="Importar" aria-label="Importar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       </button>
-      <button id="btnExport" class="tk-btn-pill tk-text-pill px-3.5 bg-[#007AFF] text-white border-[#007AFF] hover:bg-[#0066D6] hover:border-[#0066D6] shadow-sm" title="Exportar .STL / .OBJ / .JSON">
+      <button id="btnExport" class="tk-btn-pill tk-text-pill px-3.5 bg-[#007AFF] text-white border-[#007AFF] hover:bg-[#0066D6] hover:border-[#0066D6] shadow-sm" title="Exportar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <span class="hidden sm:inline">Exportar</span>
       </button>
@@ -1071,15 +1071,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="cut-row" style="margin-top:0">
           <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#0f172a;white-space:nowrap">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.1" y2="15.9"/><line x1="14.5" y1="14.5" x2="20" y2="20"/><line x1="8.1" y1="8.1" x2="12" y2="12"/></svg>
-            Cortar modelo
+            Cortar
           </div>
           <div id="cutAxes" style="display:flex;gap:6px;flex:1;margin-left:10px">
-            <button class="cut-ax on" data-ax="x">Eixo X</button>
-            <button class="cut-ax" data-ax="z">Eixo Y</button>
-            <button class="cut-ax" data-ax="y">Eixo Z (vertical)</button>
+            <button class="cut-ax on" data-ax="x">X</button>
+            <button class="cut-ax" data-ax="z">Y</button>
+            <button class="cut-ax" data-ax="y">Z</button>
           </div>
-          <button id="cutAdvToggle" class="cut-adv-toggle" type="button" title="Encaixes, inclinação e cortes múltiplos">⚙ Avançado</button>
-          <button id="cutClose" class="cut-x" title="Cancelar (Esc)">✕</button>
+          <button id="cutAdvToggle" class="cut-adv-toggle" type="button" title="Avançado">⚙</button>
+          <button id="cutClose" class="cut-x" title="Fechar (Esc)">✕</button>
         </div>
         <div id="cutPosRow" class="cut-row">
           <span class="cut-lbl">Posição</span>
@@ -1095,51 +1095,51 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <label style="display:flex;align-items:center;gap:5px"><input id="cutSep" type="checkbox"> Afastar</label>
             <input id="cutGap" type="number" min="0" max="100" step="1" value="5" style="width:54px"><span>mm</span>
           </span>
-          <button id="cutApply" class="cut-btn primary">Aplicar corte</button>
+          <button id="cutApply" class="cut-btn primary">Cortar</button>
           <button id="cutCancel" class="cut-btn">Cancelar</button>
         </div>
         <div id="cutAdvBox" class="cut-adv-box">
           <div class="cut-adv-sec">
             <div class="cut-adv-title">
-              <span>Encaixes entre as peças</span>
+              <span>Encaixes</span>
               <label style="display:flex;align-items:center;gap:5px;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer">
-                <input id="cutJointFlip" type="checkbox"> Inverter macho/fêmea
+                <input id="cutJointFlip" type="checkbox"> Inverter
               </label>
             </div>
             <div class="cut-row" style="margin-top:0">
               <span class="cut-lbl" style="width:auto">Tipo</span>
               <select id="cutJointType" style="flex:1">
-                <option value="none">Nenhum (corte reto)</option>
-                <option value="pin">Pinos cilíndricos (macho / fêmea)</option>
-                <option value="hex">Pinos sextavados (anti-giro)</option>
-                <option value="cone">Pinos cônicos (auto-alinhamento)</option>
-                <option value="dovetail">Rabo de andorinha (Dovetail deslizante)</option>
-                <option value="tongue">Espiga e ranhura (Guia retangular)</option>
+                <option value="none">Reto</option>
+                <option value="pin">Pino</option>
+                <option value="hex">Hex</option>
+                <option value="cone">Cone</option>
+                <option value="dovetail">Dovetail</option>
+                <option value="tongue">Espiga</option>
               </select>
             </div>
             <div id="cutJointParams" class="cut-adv-grid" style="margin-top:8px;display:none">
               <label class="cut-field">
-                <span>Qtd. encaixes</span>
+                <span>Qtd</span>
                 <input id="cutJointCount" type="number" min="1" max="6" step="1" value="2">
               </label>
               <label class="cut-field">
-                <span>Tamanho / Ø (mm)</span>
+                <span>Ø (mm)</span>
                 <input id="cutJointSize" type="number" min="1.5" max="60" step="0.5" value="6">
               </label>
               <label class="cut-field">
-                <span>Profundidade (mm)</span>
+                <span>Prof. (mm)</span>
                 <input id="cutJointDepth" type="number" min="1.5" max="60" step="0.5" value="6">
               </label>
-              <label class="cut-field" title="Folga adicionada ao furo/ranhura para impressão 3D">
-                <span>Folga 3D (mm)</span>
+              <label class="cut-field" title="Folga">
+                <span>Folga (mm)</span>
                 <input id="cutJointTol" type="number" min="0" max="2" step="0.05" value="0.20">
               </label>
             </div>
           </div>
           <div class="cut-adv-sec">
             <div class="cut-adv-title">
-              <span>Plano inclinado & fatiamento</span>
-              <button id="cutAdvReset" type="button" class="cut-btn" style="padding:2px 8px;font-size:11px">Resetar opções</button>
+              <span>Inclinação</span>
+              <button id="cutAdvReset" type="button" class="cut-btn" style="padding:2px 8px;font-size:11px">Resetar</button>
             </div>
             <div class="cut-adv-grid">
               <label class="cut-field">
@@ -1151,25 +1151,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <input id="cutTiltB" type="number" min="-45" max="45" step="1" value="0">
               </label>
               <label class="cut-field">
-                <span>Dividir em partes</span>
+                <span>Partes</span>
                 <input id="cutSlices" type="number" min="2" max="10" step="1" value="2">
               </label>
               <label class="cut-field" style="justify-content:flex-end">
                 <span style="display:flex;align-items:center;gap:5px;cursor:pointer;padding-bottom:4px;color:var(--ios-label);font-weight:500">
-                  <input id="cutDropZ" type="checkbox"> Apoiar na mesa (Z=0)
+                  <input id="cutDropZ" type="checkbox"> Z=0
                 </span>
               </label>
             </div>
           </div>
         </div>
-        <div style="margin-top:7px;color:#64748b;font-size:11px">Clique ou arraste sobre o modelo para escolher onde cortar · ↑/↓ ajustam · Enter aplica · Esc cancela.</div>
       </div>
 
       <div id="optPanel" class="cut-panel">
         <div class="cut-row" style="margin-top:0">
           <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:#0f172a;white-space:nowrap">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/><polyline points="3 7 12 12 21 7"/><line x1="12" y1="12" x2="12" y2="22"/></svg>
-            Otimizar Malha (100%)
+            Otimizar
           </div>
           <span id="optStats" style="margin-left:auto;color:#64748b;font-size:11px;font-weight:600"></span>
           <button id="optClose" class="cut-x" title="Fechar (Esc)">✕</button>
@@ -1177,8 +1176,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="cut-row">
           <span class="cut-lbl">Modo</span>
           <select id="optMode" style="flex:1">
-            <option value="lossless">100% Exata (Sem Perda — unifica faces planas e remove vértices redundantes)</option>
-            <option value="smart">Redução Inteligente (QEM — reduz polígonos preservando bordas)</option>
+            <option value="lossless">Exata</option>
+            <option value="smart">QEM</option>
           </select>
         </div>
         <div id="optRatioRow" class="cut-row" style="display:none">
@@ -1187,33 +1186,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <span id="optRatioVal" style="width:44px;text-align:right;font-weight:600;color:#0f172a">50%</span>
         </div>
         <div class="cut-row" style="justify-content:flex-end">
-          <button id="optApply" class="cut-btn primary">Otimizar seleção</button>
+          <button id="optApply" class="cut-btn primary">Aplicar</button>
           <button id="optCancel" class="cut-btn">Cancelar</button>
         </div>
-        <div style="margin-top:7px;color:#64748b;font-size:11px">Remove triângulos extras gerados por cortes e esticamentos repetidos mantendo a forma sólida fechada.</div>
       </div>
 
       <!-- Left Navigation Controls & ViewCube -->
       <div class="absolute left-3 top-3 flex flex-col items-center gap-2 z-10 pointer-events-auto">
-        <div id="viewCube" class="vc-widget" title="Clique numa face, aresta ou canto para alinhar a vista · arraste para orbitar"></div>
-        <button id="btnCamHome" class="left-nav-btn" title="Vista inicial (Home)">
+        <div id="viewCube" class="vc-widget" title="Vista"></div>
+        <button id="btnCamHome" class="left-nav-btn" title="Início (Home)">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </button>
-        <button id="btnCamFit" class="left-nav-btn" title="Enquadrar tudo na visualização (F)">
+        <button id="btnCamFit" class="left-nav-btn" title="Enquadrar (F)">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
         </button>
-        <button id="btnZoomIn" class="left-nav-btn font-bold text-base" title="Aumentar zoom (+)">+</button>
-        <button id="btnZoomOut" class="left-nav-btn font-bold text-base" title="Diminuir zoom (-)">−</button>
-        <button id="btnOrtho" class="left-nav-btn" title="Alternar Perspectiva / Ortográfica">
+        <button id="btnZoomIn" class="left-nav-btn font-bold text-base" title="Zoom +">+</button>
+        <button id="btnZoomOut" class="left-nav-btn font-bold text-base" title="Zoom -">−</button>
+        <button id="btnOrtho" class="left-nav-btn" title="Orto">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12M21 7l-9 5M3 7l9 5"/></svg>
         </button>
-        <button id="btnXray" class="left-nav-btn" title="Modo Raio-X / Transparência (X): ver furos internos">
+        <button id="btnXray" class="left-nav-btn" title="Raio-X (X)">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="4"/></svg>
         </button>
-        <button id="btnWireframe" class="left-nav-btn" title="Modo Aramado / Wireframe (V)">
+        <button id="btnWireframe" class="left-nav-btn" title="Aramado (V)">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><line x1="3" y1="7" x2="21" y2="17"/><line x1="21" y1="7" x2="3" y2="17"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
         </button>
-        <button id="btnOutliner" class="left-nav-btn" title="Lista de objetos na cena">
+        <button id="btnOutliner" class="left-nav-btn" title="Objetos">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
         </button>
       </div>
@@ -1229,28 +1227,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       <!-- Bottom-left quick help hint + live camera orientation badge -->
       <div class="absolute left-3 bottom-3 flex items-center gap-2 z-20">
-        <button id="btnHelpToggle" class="hud-pill hud-icon-btn text-[#007AFF] font-bold text-base" title="Guia visual de eixos, câmera e atalhos (?)">?</button>
-        <button id="camViewBadge" type="button" class="cam-view-badge" title="Vista ativa da câmera — alças, edição de tamanho e setas seguem esta vista (clique para ver o guia)">
+        <button id="btnHelpToggle" class="hud-pill hud-icon-btn text-[#007AFF] font-bold text-base" title="Atalhos (?)">?</button>
+        <button id="camViewBadge" type="button" class="cam-view-badge" title="Vista">
           <span class="cam-view-dot" id="camViewDot"></span>
           <svg class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span id="camViewText">Perspectiva</span>
+          <span id="camViewText">3D</span>
         </button>
-        <div class="hud-pill font-normal text-[11.5px] text-[#3C3C43] pointer-events-none hidden xl:inline-flex">
-          <span><b class="font-semibold text-slate-800">Dir</b> Girar</span>
-          <span class="hud-hint-sep">·</span>
-          <span><b class="font-semibold text-slate-800">Scroll</b> Zoom</span>
-          <span class="hud-hint-sep">·</span>
-          <span><b class="font-semibold text-slate-800">Shift+Dir</b> Pan</span>
-        </div>
       </div>
       <div id="helpPopover" class="help-popover">
         <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-slate-200">
-          <span class="font-bold text-slate-800 text-xs">Orientação Visual &amp; Atalhos</span>
+          <span class="font-bold text-slate-800 text-xs">Atalhos</span>
           <button id="btnHelpClose" class="text-slate-400 hover:text-slate-700 font-bold text-sm leading-none">&times;</button>
         </div>
         <div class="space-y-2">
           <div>
-            <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Eixos 3D no Plano</div>
+            <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Eixos</div>
             <div class="flex items-center gap-3 text-[11px]">
               <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span><b>X</b> Largura</span>
               <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-500 inline-block"></span><b>Y</b> Profund.</span>
@@ -1258,21 +1249,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
           </div>
           <div>
-            <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Câmera &amp; Seleção</div>
-            <div class="text-[11px] leading-relaxed text-slate-600">
-              • <b>Cubo de Vista</b> (canto sup. esq.): clique em faces/cantos para alinhar.<br>
-              • <b>Setas</b>: movem sempre na direção da tela (Shift = 10×).<br>
-              • <b>Tamanho</b>: cresce em direção a quem olha.<br>
-              • <b>Arrastar fundo</b>: seleção em caixa · <b>Shift+Clique</b>: múltipla seleção.
-            </div>
-          </div>
-          <div>
-            <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Atalhos Rápidos</div>
+            <div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mb-1">Teclas</div>
             <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
-              <span><b>F</b> Enquadrar</span><span><b>D</b> Apoiar no plano</span>
+              <span><b>F</b> Enquadrar</span><span><b>D</b> Apoiar</span>
               <span><b>L</b> Alinhar</span><span><b>M</b> Espelhar</span>
               <span><b>K</b> Cortar</span><span><b>R</b> Régua</span>
-              <span><b>I</b> Ímã (face)</span><span><b>Ctrl+D</b> Duplicar</span>
+              <span><b>I</b> Ímã</span><span><b>Ctrl+D</b> Duplicar</span>
             </div>
           </div>
           <div class="pt-2 border-t border-slate-200 text-[10.5px] text-slate-500 flex items-center justify-between gap-2">
@@ -1290,9 +1272,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       <!-- Bottom-right Grid & Settings -->
       <div class="absolute right-3 bottom-3 flex items-center gap-2 z-10">
-        <button id="btnSettings" class="hud-pill hud-btn" title="Configurações da cena e exportação">
+        <button id="btnSettings" class="hud-pill hud-btn" title="Configurações">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>Configurações</span>
+          <span>Ajustes</span>
         </button>
         <div class="hud-pill">
           <span class="text-xs text-slate-500 font-medium">Grade</span>
@@ -1304,7 +1286,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <option value="1" selected>1,0 mm</option>
             <option value="2">2,0 mm</option>
             <option value="5">5,0 mm</option>
-            <option value="0">Desligado</option>
+            <option value="0">Off</option>
           </select>
         </div>
       </div>
@@ -1317,10 +1299,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <span id="inspTitle">Forma</span>
           </button>
           <div class="flex items-center gap-1.5">
-            <button id="btnLockObj" class="insp-icon-btn hover:bg-black/5 text-slate-600 transition" title="Bloquear/Desbloquear edição" aria-label="Bloquear">
+            <button id="btnLockObj" class="insp-icon-btn hover:bg-black/5 text-slate-600 transition" title="Bloquear" aria-label="Bloquear">
               <svg id="lockIcon" class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </button>
-            <button id="btnHideObj" class="insp-icon-btn hover:bg-black/5 text-slate-600 transition" title="Ocultar forma (Ctrl+H)" aria-label="Ocultar">
+            <button id="btnHideObj" class="insp-icon-btn hover:bg-black/5 text-slate-600 transition" title="Ocultar (Ctrl+H)" aria-label="Ocultar">
               <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
             </button>
           </div>
@@ -1329,13 +1311,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <!-- Sólido / Orifício circles -->
           <div class="flex items-center justify-around py-1 relative">
             <div class="flex flex-col items-center gap-1">
-              <button id="btnModeSolid" class="tk-circle-btn active" title="Sólido (clique para escolher cor)">
+              <button id="btnModeSolid" class="tk-circle-btn active" title="Sólido">
                 <span id="solidDot" class="w-9 h-9 rounded-full bg-red-500 border border-black/15"></span>
               </button>
               <span class="text-[11px] font-semibold text-sky-600" id="lblSolid">Sólido</span>
             </div>
             <div class="flex flex-col items-center gap-1">
-              <button id="btnModeHole" class="tk-circle-btn" title="Orifício (corte/furo)">
+              <button id="btnModeHole" class="tk-circle-btn" title="Orifício">
                 <span class="w-9 h-9 rounded-full border border-slate-400" style="background:repeating-linear-gradient(45deg,#94a3b8,#94a3b8 3px,#e2e8f0 3px,#e2e8f0 6px)"></span>
               </button>
               <span class="text-[11px] font-medium text-slate-600" id="lblHole">Orifício</span>
@@ -1350,13 +1332,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <!-- Propriedades -->
           <div class="space-y-2">
             <div class="flex items-center justify-between text-[11.5px] font-semibold text-slate-700">
-              <span>Propriedades</span>
+              <span>Dimensões</span>
               <div class="flex items-center gap-1.5">
-                <button id="btnLockProp" class="prop-lock-btn" title="Travar proporção ao redimensionar">Proporção</button>
+                <button id="btnLockProp" class="prop-lock-btn" title="Proporção">Prop.</button>
                 <span id="inspElevBadge" class="text-[10.5px] text-sky-600 font-semibold">Z: 0 mm</span>
               </div>
             </div>
-            <div id="inspCamHint" class="cam-view-hint">Vista ativa: Perspectiva — puxa em direção à câmera</div>
+            <div id="inspCamHint" class="cam-view-hint">3D</div>
 
             <!-- Dynamic Shape Params (Raio, Etapas, Lados, Texto...) -->
             <div id="dynamicParams" class="space-y-2"></div>
@@ -1378,7 +1360,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
             <div class="tk-slider-row">
               <div class="tk-slider-top">
-                <label class="text-[11px] font-medium text-slate-600 flex items-center">Altura<span id="dirDimZ" class="dim-dir-tag">↑ cima</span></label>
+                <label class="text-[11px] font-medium text-slate-600 flex items-center">Altura<span id="dirDimZ" class="dim-dir-tag">↑</span></label>
                 <input id="inpDimZ" type="number" step="0.1" min="0.01" class="tk-num-pill">
               </div>
               <input id="rngDimZ" type="range" min="0.01" max="150" step="0.1" class="tk-range">
@@ -1387,8 +1369,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <!-- Posição (mm) X / Y / Z -->
             <div class="pt-1.5 border-t border-slate-200">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-[11px] font-semibold text-slate-600">Posição (mm)</span>
-                <button id="btnCenterXY" class="text-[10px] font-semibold text-sky-600 hover:text-sky-800" title="Centralizar no ponto (0, 0)">Centralizar</button>
+                <span class="text-[11px] font-semibold text-slate-600">Posição</span>
+                <button id="btnCenterXY" class="text-[10px] font-semibold text-sky-600 hover:text-sky-800" title="Centro (0,0)">0,0</button>
               </div>
               <div class="grid grid-cols-3 gap-1.5">
                 <div>
@@ -1400,7 +1382,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   <input id="inpPosY" type="number" step="0.5" class="w-full h-8 px-2 text-xs font-semibold tabular-nums border border-slate-300 rounded-lg bg-white outline-none focus:border-sky-500">
                 </div>
                 <div>
-                  <label class="block text-[10.5px] text-sky-600 font-semibold mb-0.5">Z (Elev.)</label>
+                  <label class="block text-[10.5px] text-sky-600 font-semibold mb-0.5">Z</label>
                   <input id="inpPosZ" type="number" step="0.5" class="w-full h-8 px-2 text-xs font-semibold tabular-nums border border-slate-300 rounded-lg bg-white outline-none focus:border-sky-500">
                 </div>
               </div>
@@ -1415,7 +1397,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   <input id="inpRotX" type="number" step="5" class="w-full h-8 px-2 text-xs font-semibold tabular-nums border border-slate-300 rounded-lg bg-white outline-none focus:border-sky-500">
                 </div>
                 <div>
-                  <label class="block text-[10.5px] text-sky-600 font-semibold mb-0.5">Z (Vert.)</label>
+                  <label class="block text-[10.5px] text-sky-600 font-semibold mb-0.5">Z</label>
                   <input id="inpRotY" type="number" step="5" class="w-full h-8 px-2 text-xs font-semibold tabular-nums border border-slate-300 rounded-lg bg-white outline-none focus:border-sky-500">
                 </div>
                 <div>
@@ -1424,22 +1406,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-1.5 mt-2">
-                <div class="flex gap-1"><button class="rotq" data-rot="x:-90" title="Girar -90° em X">↺</button><button class="rotq" data-rot="x:90" title="Girar +90° em X">↻</button></div>
-                <div class="flex gap-1"><button class="rotq" data-rot="y:-90" title="Girar -90° na vertical (Z)">↺</button><button class="rotq" data-rot="y:90" title="Girar +90° na vertical (Z)">↻</button></div>
-                <div class="flex gap-1"><button class="rotq" data-rot="z:-90" title="Girar -90° em Y">↺</button><button class="rotq" data-rot="z:90" title="Girar +90° em Y">↻</button></div>
+                <div class="flex gap-1"><button class="rotq" data-rot="x:-90" title="-90° X">↺</button><button class="rotq" data-rot="x:90" title="+90° X">↻</button></div>
+                <div class="flex gap-1"><button class="rotq" data-rot="y:-90" title="-90° Z">↺</button><button class="rotq" data-rot="y:90" title="+90° Z">↻</button></div>
+                <div class="flex gap-1"><button class="rotq" data-rot="z:-90" title="-90° Y">↺</button><button class="rotq" data-rot="z:90" title="+90° Y">↻</button></div>
               </div>
-              <button id="btnRotReset" class="rotq w-full mt-2" style="width:100%">Zerar rotação</button>
+              <button id="btnRotReset" class="rotq w-full mt-2" style="width:100%">Zerar</button>
             </div>
 
             <!-- Matriz & Salvar em Minhas formas -->
             <div class="pt-2 border-t border-slate-200 space-y-2">
-              <button id="btnOpenArray" class="w-full h-10 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition" title="Criar cópias em grade linear ou anel circular">
+              <button id="btnOpenArray" class="w-full h-10 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition" title="Matriz">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                 Matriz
               </button>
               <button id="btnSaveCreation" class="w-full h-10 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold flex items-center justify-center gap-2 transition">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                Salvar forma
+                Salvar
               </button>
             </div>
           </div>
@@ -1449,21 +1431,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     <!-- RIGHT SIDEBAR (SHAPES) -->
     <aside id="rightSidebar" class="tk-sidebar">
-      <button id="sidebarToggle" class="tk-sidebar-toggle" title="Recolher/Expandir painel de formas">
+      <button id="sidebarToggle" class="tk-sidebar-toggle" title="Formas">
         <svg id="sidebarArrow" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
 
       <!-- Top Helper Tools: Plano de Trabalho, Régua, Notas -->
       <div class="grid grid-cols-3 gap-2 p-2.5 border-b border-slate-200 bg-slate-50/75">
-        <button id="toolWorkplane" class="sidebar-tool-btn border border-black/5 bg-white/85 hover:bg-sky-50 hover:border-sky-300 text-sky-600 shadow-sm transition" title="Redefinir Plano de Trabalho (W)">
+        <button id="toolWorkplane" class="sidebar-tool-btn border border-black/5 bg-white/85 hover:bg-sky-50 hover:border-sky-300 text-sky-600 shadow-sm transition" title="Plano (W)">
           <svg class="w-[21px] h-[21px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 14 12 9 21 14 12 19 3 14"/><line x1="7" y1="12" x2="16" y2="17"/><line x1="8" y1="17" x2="17" y2="12"/></svg>
           <span class="text-[11px] font-semibold text-slate-700">Plano</span>
         </button>
-        <button id="toolRuler" class="sidebar-tool-btn border border-black/5 bg-white/85 hover:bg-sky-50 hover:border-sky-300 text-sky-600 shadow-sm transition" title="Régua (R): clique no plano para medir distâncias">
+        <button id="toolRuler" class="sidebar-tool-btn border border-black/5 bg-white/85 hover:bg-sky-50 hover:border-sky-300 text-sky-600 shadow-sm transition" title="Régua (R)">
           <svg class="w-[21px] h-[21px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14h18v-5H8V5H3z"/><line x1="3" y1="9" x2="5" y2="9"/><line x1="3" y1="13" x2="5" y2="13"/><line x1="12" y1="19" x2="12" y2="17"/><line x1="16" y1="19" x2="16" y2="17"/></svg>
           <span class="text-[11px] font-semibold text-slate-700">Régua</span>
         </button>
-        <button id="toolNote" class="sidebar-tool-btn border border-black/5 bg-white/85 hover:bg-sky-50 hover:border-sky-300 text-sky-600 shadow-sm transition" title="Notas (N): clique para adicionar anotação 3D">
+        <button id="toolNote" class="sidebar-tool-btn border border-black/5 bg-white/85 hover:bg-sky-50 hover:border-sky-300 text-sky-600 shadow-sm transition" title="Notas (N)">
           <svg class="w-[21px] h-[21px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
           <span class="text-[11px] font-semibold text-slate-700">Notas</span>
         </button>
@@ -1473,12 +1455,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div class="p-2.5 space-y-2 border-b border-slate-200">
         <div class="flex items-center gap-1.5">
           <select id="shapeCategory" class="sidebar-control flex-1 text-xs font-semibold text-[#1C1C1E] bg-[#767680]/10 border border-transparent px-2.5 outline-none focus:border-[#007AFF] focus:bg-white transition">
-            <option value="all">Todas as formas</option>
-            <option value="creations">Minhas formas</option>
+            <option value="all">Todas</option>
+            <option value="creations">Salvas</option>
           </select>
         </div>
         <div class="relative">
-          <input id="shapeSearch" type="text" placeholder="Buscar formas..."
+          <input id="shapeSearch" type="text" placeholder="Buscar"
             class="sidebar-control w-full text-xs pl-8 pr-2.5 bg-[#767680]/10 border border-transparent outline-none focus:border-[#007AFF] focus:bg-white transition">
           <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </div>
@@ -1493,7 +1475,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <div id="exportModal" class="modal-bg">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
       <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-800 text-sm">Exportar Design 3D</h3>
+        <h3 class="font-bold text-slate-800 text-sm">Exportar</h3>
         <button class="modal-close text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-3">
@@ -1501,30 +1483,29 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div><div class="text-[10px] text-slate-400 font-semibold uppercase">Sólidos</div><div id="expStatCount" class="font-bold text-slate-800">0</div></div>
           <div><div class="text-[10px] text-slate-400 font-semibold uppercase">Dimensões</div><div id="expStatDim" class="font-bold text-slate-800">—</div></div>
           <div><div class="text-[10px] text-slate-400 font-semibold uppercase">Volume</div><div id="expStatVol" class="font-bold text-sky-700">—</div></div>
-          <div><div class="text-[10px] text-slate-400 font-semibold uppercase">PLA est.</div><div id="expStatWeight" class="font-bold text-emerald-700">—</div></div>
+          <div><div class="text-[10px] text-slate-400 font-semibold uppercase">PLA</div><div id="expStatWeight" class="font-bold text-emerald-700">—</div></div>
         </div>
         <div id="exportBedWarn" class="hidden flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-[11px] text-amber-800">
-          <span id="exportBedWarnText">Há objetos flutuando acima da mesa.</span>
-          <button id="btnExpDropAll" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[10.5px] shrink-0">Apoiar no plano</button>
+          <span id="exportBedWarnText">Fora da mesa.</span>
+          <button id="btnExpDropAll" class="px-2 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[10.5px] shrink-0">Apoiar</button>
         </div>
         <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
           <input id="expOnlySel" type="checkbox" class="w-3.5 h-3.5 accent-sky-600 rounded">
-          Exportar apenas formas selecionadas
+          Só seleção
         </label>
-        <p class="text-xs text-slate-600">Escolha o formato para baixar seu modelo 3D (para impressão 3D ou outros softwares):</p>
         <div class="grid grid-cols-2 gap-2.5">
           <button id="expSTL" class="p-3 rounded-lg border border-slate-200 hover:border-sky-500 hover:bg-sky-50 text-left transition">
-            <div class="font-bold text-sm text-slate-800">.STL (Binário)</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Ideal para Impressão 3D (Cura, PrusaSlicer)</div>
+            <div class="font-bold text-sm text-slate-800">.STL</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Impressão 3D</div>
           </button>
           <button id="expOBJ" class="p-3 rounded-lg border border-slate-200 hover:border-sky-500 hover:bg-sky-50 text-left transition">
-            <div class="font-bold text-sm text-slate-800">.OBJ (Malha 3D)</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">Compatível com Blender e editores 3D</div>
+            <div class="font-bold text-sm text-slate-800">.OBJ</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Malha 3D</div>
           </button>
         </div>
         <div class="pt-2 border-t border-slate-200">
           <button id="expJSON" class="w-full py-2 px-3 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">
-            Salvar Projeto Editável (.JSON)
+            Projeto (.JSON)
           </button>
         </div>
       </div>
@@ -1535,17 +1516,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <div id="importModal" class="modal-bg">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
       <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-800 text-sm">Importar Arquivo 3D</h3>
+        <h3 class="font-bold text-slate-800 text-sm">Importar</h3>
         <button class="modal-close text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-3">
-        <p class="text-xs text-slate-600">Selecione um arquivo <b>.STL</b>, <b>.OBJ</b> (malha 3D), <b>.SVG</b> (vetor extrudado em 3D) ou um projeto <b>.JSON</b> salvo anteriormente.</p>
         <label class="flex flex-col items-center justify-center border-2 border-dashed border-sky-300 bg-sky-50/50 rounded-xl p-6 cursor-pointer hover:bg-sky-50 transition">
           <svg class="w-8 h-8 text-sky-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span class="text-xs font-semibold text-sky-700">Clique para escolher .STL, .OBJ, .SVG ou .JSON</span>
+          <span class="text-xs font-semibold text-sky-700">.STL · .OBJ · .SVG · .JSON</span>
           <input id="importFileInput" type="file" accept=".stl,.obj,.json,.svg" class="hidden" />
         </label>
-        <p class="text-[11px] text-slate-500 leading-snug">Validação e reparo automático de malha, processamento em etapas e importação atômica (seu modelo atual permanece protegido em caso de erro).</p>
       </div>
     </div>
   </div>
@@ -1554,7 +1533,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <div id="settingsModal" class="modal-bg">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
       <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-800 text-sm">Configurações do Plano de Trabalho</h3>
+        <h3 class="font-bold text-slate-800 text-sm">Configurações</h3>
         <button class="modal-close text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-3 text-xs">
@@ -1569,11 +1548,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
         </div>
         <div class="pt-2 border-t border-slate-200 space-y-2">
-          <div class="font-semibold text-slate-600">Renderização e Desempenho</div>
+          <div class="font-semibold text-slate-600">Render</div>
           <label class="flex items-start justify-between gap-2 cursor-pointer select-none">
             <div>
-              <div class="text-slate-700 font-medium">Habilitar shaders (iluminação PBR)</div>
-              <div class="text-[10px] text-slate-400 leading-tight">Desative para renderização plana sem luzes (mais leve)</div>
+              <div class="text-slate-700 font-medium">Shaders (PBR)</div>
             </div>
             <input id="cfgShaders" type="checkbox" checked class="w-4 h-4 mt-0.5 accent-sky-600 rounded cursor-pointer shrink-0">
           </label>
@@ -1590,16 +1568,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <div id="scribbleModal" class="modal-bg">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
       <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-800 text-sm">Rabisco 3D — Desenhe sua forma</h3>
+        <h3 class="font-bold text-slate-800 text-sm">Rabisco</h3>
         <button class="modal-close text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
       <div class="p-4 space-y-3">
-        <p class="text-xs text-slate-600">Desenhe livremente abaixo. Ao clicar em <b>Concluir</b>, seu traço vira um objeto 3D sólido!</p>
         <canvas id="scribbleCanvas" width="460" height="280" class="w-full border border-slate-300 rounded-lg bg-slate-50 cursor-crosshair"></canvas>
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <button id="scribbleClear" class="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded hover:bg-slate-100">Limpar</button>
-            <label class="text-xs text-slate-600 flex items-center gap-1.5">Espessura:
+            <label class="text-xs text-slate-600 flex items-center gap-1.5">Traço:
               <input id="scribbleWidth" type="range" min="4" max="24" value="12" class="w-20">
             </label>
           </div>
@@ -1613,13 +1590,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <div id="arrayModal" class="modal-bg">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
       <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-800 text-sm">Matriz Linear / Circular</h3>
+        <h3 class="font-bold text-slate-800 text-sm">Matriz</h3>
         <button class="modal-close text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-3 text-xs">
         <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-lg">
-          <button id="arrTabLin" class="py-1.5 rounded-md font-semibold bg-white text-sky-700 shadow-sm">Linear (Grade)</button>
-          <button id="arrTabCirc" class="py-1.5 rounded-md font-semibold text-slate-600 hover:text-slate-800">Circular (Anel)</button>
+          <button id="arrTabLin" class="py-1.5 rounded-md font-semibold bg-white text-sky-700 shadow-sm">Linear</button>
+          <button id="arrTabCirc" class="py-1.5 rounded-md font-semibold text-slate-600 hover:text-slate-800">Circular</button>
         </div>
         <div id="arrLinFields" class="space-y-2.5">
           <div class="grid grid-cols-3 gap-2">
@@ -1628,9 +1605,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div><label class="block font-semibold text-slate-600 mb-1">Qtd Z</label><input id="arrNZ" type="number" min="1" max="20" value="1" class="w-full px-2 py-1 border border-slate-300 rounded"></div>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            <div><label class="block font-semibold text-slate-600 mb-1">Passo X (mm)</label><input id="arrDX" type="number" step="1" value="25" class="w-full px-2 py-1 border border-slate-300 rounded"></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Passo Y (mm)</label><input id="arrDY" type="number" step="1" value="25" class="w-full px-2 py-1 border border-slate-300 rounded"></div>
-            <div><label class="block font-semibold text-slate-600 mb-1">Passo Z (mm)</label><input id="arrDZ" type="number" step="1" value="25" class="w-full px-2 py-1 border border-slate-300 rounded"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Passo X</label><input id="arrDX" type="number" step="1" value="25" class="w-full px-2 py-1 border border-slate-300 rounded"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Passo Y</label><input id="arrDY" type="number" step="1" value="25" class="w-full px-2 py-1 border border-slate-300 rounded"></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Passo Z</label><input id="arrDZ" type="number" step="1" value="25" class="w-full px-2 py-1 border border-slate-300 rounded"></div>
           </div>
         </div>
         <div id="arrCircFields" class="space-y-2.5 hidden">
@@ -1640,12 +1617,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
           <label class="flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
             <input id="arrCRotate" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-600 rounded">
-            Girar cópias acompanhando o círculo
+            Girar no anel
           </label>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button class="modal-close modal-cancel-btn border border-slate-300 font-medium text-slate-600 bg-white">Cancelar</button>
-          <button id="btnApplyArray" class="h-8 px-4 inline-flex items-center justify-center rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700 whitespace-nowrap shrink-0">Gerar cópias</button>
+          <button id="btnApplyArray" class="h-8 px-4 inline-flex items-center justify-center rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700 whitespace-nowrap shrink-0">Gerar</button>
         </div>
       </div>
     </div>
@@ -1655,18 +1632,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <div id="creationModal" class="modal-bg">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
       <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-800 text-sm">Salvar em Minhas formas</h3>
+        <h3 class="font-bold text-slate-800 text-sm">Salvar forma</h3>
         <button class="modal-close text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-3 text-xs">
-        <p class="text-slate-600">Este modelo ficará salvo permanentemente no painel direito para usar em qualquer projeto.</p>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Nome do modelo</label>
-          <input id="creationNameInput" type="text" placeholder="Ex: Suporte, Engrenagem..." class="w-full px-2.5 py-1.5 border border-slate-300 rounded outline-none focus:border-sky-500">
+          <label class="block font-semibold text-slate-700 mb-1">Nome</label>
+          <input id="creationNameInput" type="text" placeholder="Nome" class="w-full px-2.5 py-1.5 border border-slate-300 rounded outline-none focus:border-sky-500">
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button class="modal-close modal-cancel-btn border border-slate-300 font-medium text-slate-600 bg-white">Cancelar</button>
-          <button id="btnConfirmSaveCreation" class="h-8 px-4 inline-flex items-center justify-center rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700 whitespace-nowrap shrink-0">Salvar na lista</button>
+          <button id="btnConfirmSaveCreation" class="h-8 px-4 inline-flex items-center justify-center rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700 whitespace-nowrap shrink-0">Salvar</button>
         </div>
       </div>
     </div>
@@ -1681,15 +1657,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
           </span>
           <div>
-            <div class="font-bold text-slate-800 text-sm leading-tight">Apoie o ArestaCAD</div>
-            <div class="text-[10.5px] text-rose-500 font-medium">Pague um cafézinho para o dev</div>
+            <div class="font-bold text-slate-800 text-sm leading-tight">Apoiar</div>
           </div>
         </div>
         <button class="modal-close w-7 h-7 rounded-full hover:bg-white/80 text-slate-400 hover:text-slate-700 font-bold text-lg leading-none flex items-center justify-center">&times;</button>
       </div>
       <div class="p-5 text-xs space-y-3.5">
         <div class="flex items-center gap-3.5 bg-gradient-to-br from-slate-50 to-sky-50/50 border border-slate-200/80 rounded-xl p-3">
-          <img src="https://ukazxda.github.io/ukazxda/pixel/perfil.png" alt="Foto de perfil @UKAzXDA"
+          <img src="https://ukazxda.github.io/ukazxda/pixel/perfil.png" alt="@UKAzXDA"
             class="w-16 h-16 rounded-full object-cover border-[3px] border-rose-200 shadow-md shrink-0 bg-white"
             onerror="this.style.display='none'" />
           <div class="min-w-0">
@@ -1698,9 +1673,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-semibold">Criador</span>
             </div>
             <div class="text-[11px] text-slate-500 truncate mt-0.5">ukazxda@gmail.com</div>
-            <p class="text-[11px] text-slate-600 leading-snug mt-1">
-              Obrigado por usar o ArestaCAD! Qualquer valor ajuda muito a manter o projeto vivo.
-            </p>
           </div>
         </div>
 
@@ -1711,22 +1683,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <span>ukazxda@gmail.com</span>
           </div>
           <div id="pixQrBox" class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-inner flex items-center justify-center"></div>
-          <p class="text-[10.5px] text-slate-500 mt-2">Aponte a câmera do app do seu banco para doar via Pix</p>
         </div>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
             <div class="truncate">
-              <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Chave Pix (E-mail)</div>
+              <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Pix</div>
               <div class="font-semibold text-slate-800 select-all">ukazxda@gmail.com</div>
             </div>
             <button id="btnCopyDevEmail" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold text-[11px] shrink-0 transition shadow-sm">
-              Copiar Chave
+              Copiar
             </button>
           </div>
           <div class="flex gap-2">
             <button id="btnCopyPixCode" class="flex-1 py-2 px-3 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-semibold text-[11px] transition shadow-sm">
-              Copiar Pix Copia e Cola
+              Copiar Pix
             </button>
             <a href="mailto:ukazxda@gmail.com?subject=Apoio%20ao%20ArestaCAD" class="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[11px] transition">
               E-mail
@@ -1741,7 +1712,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   <div id="homeDashboard" class="fixed inset-0 bg-[#F2F2F7] z-40 hidden flex-col overflow-hidden">
     <header class="h-14 bg-white/80 backdrop-blur-xl border-b border-black/10 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 overflow-x-auto scrollbar-none">
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div class="flex items-center gap-2 cursor-pointer select-none" id="homeLogoBack" title="Voltar ao editor">
+        <div class="flex items-center gap-2 cursor-pointer select-none" id="homeLogoBack" title="Editor">
           <svg class="w-7 h-7 shrink-0" viewBox="0 0 32 32" fill="none">
             <polygon points="16,2.5 27.7,9.25 16,16 4.3,9.25" fill="#facc15"></polygon>
             <polygon points="4.3,9.25 16,16 16,29.5 4.3,22.75" fill="#ef4444"></polygon>
@@ -1750,19 +1721,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </svg>
           <span class="text-sm font-bold tracking-tight text-slate-900">Aresta<span class="text-sky-600">CAD</span></span>
         </div>
-        <h1 class="hidden md:block text-base font-bold text-slate-800 whitespace-nowrap">Seus Designs 3D</h1>
+        <h1 class="hidden md:block text-base font-bold text-slate-800 whitespace-nowrap">Projetos</h1>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <input id="homeSearch" type="text" placeholder="Buscar projetos..." class="home-hdr-ctrl text-xs px-3 border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 outline-none w-36 sm:w-52">
+        <input id="homeSearch" type="text" placeholder="Buscar" class="home-hdr-ctrl text-xs px-3 border border-slate-300 bg-slate-50 focus:bg-white focus:border-sky-500 outline-none w-36 sm:w-52">
         <button id="btnCreateNewDesign" class="home-hdr-ctrl px-3 sm:px-4 bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs font-semibold shadow-sm transition shrink-0">
-          + Criar novo design
+          + Novo
         </button>
         <button id="btnSupportHome" class="home-hdr-ctrl px-3 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 gap-1.5 transition shrink-0">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
           <span class="hidden sm:inline">Apoiar</span>
         </button>
         <button id="btnBackToEditor" class="home-hdr-ctrl px-3 sm:px-4 border border-black/10 bg-white hover:bg-slate-50 text-xs font-semibold text-[#1C1C1E] transition shrink-0">
-          Voltar ao editor
+          Editor
         </button>
       </div>
     </header>
@@ -1772,7 +1743,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
     </div>
     <footer class="py-2.5 px-5 border-t border-slate-200 bg-white text-center text-[11px] text-slate-500 shrink-0">
-      ArestaCAD v2.0.0 · Desenvolvido por <strong class="text-slate-700">@UKAzXDA</strong> (<a href="mailto:ukazxda@gmail.com" class="text-sky-600 hover:underline">ukazxda@gmail.com</a>)
+      ArestaCAD · <strong class="text-slate-700">@UKAzXDA</strong> (<a href="mailto:ukazxda@gmail.com" class="text-sky-600 hover:underline">ukazxda@gmail.com</a>)
     </footer>
   </div>
   <div id="toast"></div>
@@ -1784,10 +1755,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div class="csg-spinner"></div>
       <div class="min-w-0 flex-1">
         <div id="csgBusyTitle" class="text-sm font-semibold text-slate-900 leading-tight">Processando…</div>
-        <div id="csgBusySub" class="text-xs text-slate-500 mt-0.5 leading-snug">Otimizando geometria sem travar a interface</div>
+        <div id="csgBusySub" class="text-xs text-slate-500 mt-0.5 leading-snug"></div>
         <div id="csgBusyBarWrap" class="csg-busy-bar-wrap"><div id="csgBusyBar" class="csg-busy-bar"></div></div>
       </div>
-      <button type="button" id="csgBusyCancel" class="csg-busy-cancel" title="Cancelar operação (Esc)">Cancelar</button>
+      <button type="button" id="csgBusyCancel" class="csg-busy-cancel" title="Cancelar (Esc)">Cancelar</button>
     </div>
   </div>
 
@@ -1900,10 +1871,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
   }
 
   // ---------- impressão 3D (FDM): folga, roscas imprimíveis ----------
-  const TOL = { key: 'tol', label: 'Folga de impressão (mm)', def: 0.2, min: 0, max: 0.6, step: 0.05, nullish: true };
+  const TOL = { key: 'tol', label: 'Folga (mm)', def: 0.2, min: 0, max: 0.6, step: 0.05, nullish: true };
   const tolOf = (p) => clampN(p.tol ?? 0.2, 0, 0.6);
-  const TOL_ROSCA = { key: 'tol', label: 'Folga da rosca (mm)', def: 0.3, min: 0, max: 0.6, step: 0.05, nullish: true };
-  const PITCH = { key: 'pitch', label: 'Passo da rosca (0 = auto p/ impressão)', def: 0, min: 0, max: 3, step: 0.05, nullish: true };
+  const TOL_ROSCA = { key: 'tol', label: 'Folga (mm)', def: 0.3, min: 0, max: 0.6, step: 0.05, nullish: true };
+  const PITCH = { key: 'pitch', label: 'Passo', def: 0, min: 0, max: 3, step: 0.05, nullish: true };
   const ISO_PITCH = (d) => d <= 3 ? 0.5 : d <= 4 ? 0.7 : d <= 5 ? 0.8 : d <= 6 ? 1 : d <= 8 ? 1.25 : d <= 10 ? 1.5 : 1.75;
   const AF_NUT = (d) => d <= 3 ? 5.5 : d <= 4 ? 7 : d <= 5 ? 8 : d <= 6 ? 10 : d <= 7 ? 11 : d <= 8 ? 13 : d <= 9 ? 14 : d <= 10 ? 17 : d <= 11 ? 18 : 19;
   const pitchOf = (d, p) => (p.pitch ?? 0) > 0 ? clampN(p.pitch, 0.5, 3) : Math.max(ISO_PITCH(d), 1.0);
@@ -2217,15 +2188,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
   // ------------------------------------------------------------------ geradores
   gerador('screw', 'Parafuso', '#78909c',
     [
-      { key: 'turns', label: 'Voltas da Rosca', def: 6, min: 2, max: 12, step: 1 },
-      { key: 'headScale', label: 'Tamanho da Cabeça', def: 1.5, min: 1.2, max: 2.2, step: 0.1 }
+      { key: 'turns', label: 'Voltas', def: 6, min: 2, max: 12, step: 1 },
+      { key: 'headScale', label: 'Cabeça', def: 1.5, min: 1.2, max: 2.2, step: 0.1 }
     ],
     (p) => buildScrewGeometry(p.turns ?? 6, p.headScale ?? 1.5)
   );
 
   gerador('nut', 'Porca', '#90a4ae',
     [
-      { key: 'size', label: 'Tamanho (M)', def: 5, min: 3, max: 12, step: 1 },
+      { key: 'size', label: 'M', def: 5, min: 3, max: 12, step: 1 },
       PITCH,
       TOL_ROSCA
     ],
@@ -2239,7 +2210,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   gerador('gear', 'Engrenagem', '#fb8c00',
     [
       { key: 'teeth', label: 'Dentes', def: 12, min: 6, max: 28, step: 1 },
-      { key: 'bore', label: 'Furo Central', def: 3.2, min: 0, max: 6, step: 0.2, nullish: true }
+      { key: 'bore', label: 'Furo', def: 3.2, min: 0, max: 6, step: 0.2, nullish: true }
     ],
     (p) => {
       const teeth = clampN(Math.round(p.teeth ?? 12), 6, 28);
@@ -2281,7 +2252,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     [
       { key: 'teeth', label: 'Dentes', def: 18, min: 8, max: 32, step: 1 },
       { key: 'depth', label: 'Profundidade', def: 1.25, min: 0.5, max: 2.4, step: 0.05 },
-      { key: 'bore', label: 'Furo Central', def: 2.8, min: 0, max: 6, step: 0.2, nullish: true }
+      { key: 'bore', label: 'Furo', def: 2.8, min: 0, max: 6, step: 0.2, nullish: true }
     ],
     (p) => {
       const teeth = clampN(Math.round(p.teeth ?? 18), 8, 32);
@@ -2354,9 +2325,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   gerador('bolt', 'Parafuso Métrico', '#90a4ae',
     [
-      { key: 'size', label: 'Tamanho (M)', def: 5, min: 3, max: 12, step: 1 },
+      { key: 'size', label: 'M', def: 5, min: 3, max: 12, step: 1 },
       { key: 'length', label: 'Comprimento', def: 20, min: 6, max: 80, step: 1 },
-      { key: 'head', label: 'Cabeça (0 Allen · 1 Sextavada)', def: 0, min: 0, max: 1, step: 1, nullish: true },
+      { key: 'head', label: 'Cabeça', def: 0, min: 0, max: 1, step: 1, nullish: true },
       PITCH,
       TOL
     ],
@@ -2404,7 +2375,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   gerador('vpulley', 'Roldana V', '#455a64',
     [
       { key: 'dia', label: 'Diâmetro', def: 30, min: 20, max: 60, step: 1 },
-      { key: 'bore', label: 'Furo (Ø mm)', def: 8, min: 3, max: 12, step: 1 },
+      { key: 'bore', label: 'Furo Ø', def: 8, min: 3, max: 12, step: 1 },
       TOL
     ],
     (p) => {
@@ -2417,9 +2388,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     [
       { key: 'teeth', label: 'Dentes', def: 20, min: 12, max: 48, step: 1 },
       { key: 'height', label: 'Altura', def: 14, min: 6, max: 30, step: 1 },
-      { key: 'angle', label: 'Ângulo da Hélice (°)', def: 25, min: 5, max: 40, step: 1 },
-      { key: 'bore', label: 'Furo (Ø mm)', def: 5, min: 0, max: 10, step: 0.5, nullish: true },
-      { key: 'herring', label: 'Espinha de peixe (0 não · 1 sim)', def: 0, min: 0, max: 1, step: 1, nullish: true },
+      { key: 'angle', label: 'Hélice (°)', def: 25, min: 5, max: 40, step: 1 },
+      { key: 'bore', label: 'Furo Ø', def: 5, min: 0, max: 10, step: 0.5, nullish: true },
+      { key: 'herring', label: 'Espinha', def: 0, min: 0, max: 1, step: 1, nullish: true },
       TOL
     ],
     (p) => {
@@ -2439,8 +2410,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     [
       { key: 'teeth', label: 'Dentes', def: 20, min: 10, max: 40, step: 1 },
       { key: 'height', label: 'Altura', def: 12, min: 6, max: 24, step: 1 },
-      { key: 'cone', label: 'Cone (escala do topo)', def: 0.6, min: 0.35, max: 0.9, step: 0.05 },
-      { key: 'bore', label: 'Furo (Ø mm)', def: 5, min: 0, max: 10, step: 0.5, nullish: true },
+      { key: 'cone', label: 'Cone', def: 0.6, min: 0.35, max: 0.9, step: 0.05 },
+      { key: 'bore', label: 'Furo Ø', def: 5, min: 0, max: 10, step: 0.5, nullish: true },
       TOL
     ],
     (p) => {
@@ -2457,8 +2428,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     [
       { key: 'starts', label: 'Entradas', def: 1, min: 1, max: 3, step: 1 },
       { key: 'length', label: 'Comprimento', def: 40, min: 20, max: 80, step: 5 },
-      { key: 'lead', label: 'Passo da Hélice', def: 10, min: 4, max: 20, step: 1 },
-      { key: 'bore', label: 'Furo (Ø mm)', def: 5, min: 0, max: 6, step: 0.5, nullish: true },
+      { key: 'lead', label: 'Passo', def: 10, min: 4, max: 20, step: 1 },
+      { key: 'bore', label: 'Furo Ø', def: 5, min: 0, max: 6, step: 0.5, nullish: true },
       TOL
     ],
     (p) => {
@@ -2479,7 +2450,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   gerador('spiral', 'Mola Espiral', '#90a4ae',
     [
       { key: 'turns', label: 'Voltas', def: 4, min: 2, max: 8, step: 1 },
-      { key: 'thk', label: 'Espessura da Lâmina', def: 1.2, min: 0.8, max: 3, step: 0.2 },
+      { key: 'thk', label: 'Espessura', def: 1.2, min: 0.8, max: 3, step: 0.2 },
       { key: 'height', label: 'Altura', def: 8, min: 4, max: 20, step: 1 }
     ],
     (p) => {
@@ -2497,7 +2468,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
   gerador('conespring', 'Mola Cônica', '#607d8b',
     [
       { key: 'turns', label: 'Voltas', def: 6, min: 3, max: 12, step: 1 },
-      { key: 'dia', label: 'Diâmetro da Base', def: 24, min: 12, max: 40, step: 1 }
+      { key: 'dia', label: 'Ø Base', def: 24, min: 12, max: 40, step: 1 }
     ],
     (p) => {
       const turns = clampN(Math.round(p.turns ?? 6), 3, 12), R0 = clampN(p.dia ?? 24, 12, 40) / 2, steps = turns * 24, pts = [];
@@ -2511,12 +2482,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   gerador('involute', 'Engrenagem Involuta', '#f57c00',
     [
-      { key: 'module', label: 'Módulo (mm)', def: 1.5, min: 1, max: 3, step: 0.25 },
+      { key: 'module', label: 'Módulo', def: 1.5, min: 1, max: 3, step: 0.25 },
       { key: 'teeth', label: 'Dentes', def: 20, min: 10, max: 60, step: 1 },
       { key: 'width', label: 'Largura', def: 8, min: 3, max: 30, step: 1 },
-      { key: 'angle', label: 'Ângulo de pressão (°)', def: 20, min: 14.5, max: 25, step: 0.5 },
-      { key: 'bore', label: 'Furo (Ø mm)', def: 5, min: 0, max: 20, step: 0.5, nullish: true },
-      { key: 'hub', label: 'Altura do cubo extra', def: 0, min: 0, max: 20, step: 1, nullish: true },
+      { key: 'angle', label: 'Pressão (°)', def: 20, min: 14.5, max: 25, step: 0.5 },
+      { key: 'bore', label: 'Furo Ø', def: 5, min: 0, max: 20, step: 0.5, nullish: true },
+      { key: 'hub', label: 'Cubo', def: 0, min: 0, max: 20, step: 1, nullish: true },
       TOL
     ],
     (p) => {
@@ -2535,11 +2506,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   gerador('involute_rack', 'Cremalheira Involuta', '#ff7043',
     [
-      { key: 'module', label: 'Módulo (mm)', def: 1.5, min: 1, max: 3, step: 0.25 },
+      { key: 'module', label: 'Módulo', def: 1.5, min: 1, max: 3, step: 0.25 },
       { key: 'teeth', label: 'Dentes', def: 10, min: 4, max: 30, step: 1 },
       { key: 'width', label: 'Largura', def: 10, min: 3, max: 30, step: 1 },
-      { key: 'body', label: 'Altura do corpo', def: 8, min: 4, max: 20, step: 1 },
-      { key: 'angle', label: 'Ângulo de pressão (°)', def: 20, min: 14.5, max: 25, step: 0.5 },
+      { key: 'body', label: 'Corpo', def: 8, min: 4, max: 20, step: 1 },
+      { key: 'angle', label: 'Pressão (°)', def: 20, min: 14.5, max: 25, step: 0.5 },
       TOL
     ],
     (p) => {
@@ -2558,12 +2529,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   gerador('cycloidal', 'Redutor Cicloidal', '#8e24aa',
     [
-      { key: 'pins', label: 'Pinos da carcaça', def: 10, min: 6, max: 24, step: 1 },
-      { key: 'radius', label: 'Raio do círculo dos pinos', def: 24, min: 16, max: 50, step: 1 },
-      { key: 'pinr', label: 'Raio do pino', def: 2, min: 1.5, max: 4, step: 0.25 },
+      { key: 'pins', label: 'Pinos', def: 10, min: 6, max: 24, step: 1 },
+      { key: 'radius', label: 'Raio', def: 24, min: 16, max: 50, step: 1 },
+      { key: 'pinr', label: 'Ø Pino', def: 2, min: 1.5, max: 4, step: 0.25 },
       { key: 'ecc', label: 'Excentricidade', def: 1.2, min: 0.5, max: 2.5, step: 0.1 },
-      { key: 'thick', label: 'Espessura do disco', def: 6, min: 3, max: 14, step: 1 },
-      { key: 'bore', label: 'Furo excêntrico (Ø mm)', def: 8, min: 4, max: 16, step: 0.5 },
+      { key: 'thick', label: 'Espessura', def: 6, min: 3, max: 14, step: 1 },
+      { key: 'bore', label: 'Furo Ø', def: 8, min: 4, max: 16, step: 0.5 },
       TOL
     ],
     (p) => {
@@ -2609,7 +2580,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       { key: 'teeth', label: 'Dentes', def: 18, min: 8, max: 40, step: 1 },
       { key: 'dia', label: 'Diâmetro', def: 40, min: 24, max: 80, step: 1 },
       { key: 'thick', label: 'Espessura', def: 6, min: 3, max: 14, step: 1 },
-      { key: 'bore', label: 'Furo (Ø mm)', def: 5, min: 0, max: 14, step: 0.5, nullish: true },
+      { key: 'bore', label: 'Furo Ø', def: 5, min: 0, max: 14, step: 0.5, nullish: true },
       TOL
     ],
     (p) => {
@@ -2635,9 +2606,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     [
       { key: 'blades', label: 'Pás', def: 3, min: 2, max: 6, step: 1 },
       { key: 'dia', label: 'Diâmetro', def: 80, min: 40, max: 140, step: 5 },
-      { key: 'pitch', label: 'Passo (mm por volta)', def: 55, min: 20, max: 150, step: 5 },
-      { key: 'bore', label: 'Furo do eixo (Ø mm)', def: 5, min: 3, max: 10, step: 0.5 },
-      { key: 'dir', label: 'Sentido (0 horário · 1 anti-horário)', def: 0, min: 0, max: 1, step: 1, nullish: true },
+      { key: 'pitch', label: 'Passo', def: 55, min: 20, max: 150, step: 5 },
+      { key: 'bore', label: 'Eixo Ø', def: 5, min: 3, max: 10, step: 0.5 },
+      { key: 'dir', label: 'Sentido', def: 0, min: 0, max: 1, step: 1, nullish: true },
       TOL
     ],
     (p) => {
@@ -2675,9 +2646,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     [
       { key: 'blades', label: 'Pás', def: 6, min: 3, max: 12, step: 1 },
       { key: 'dia', label: 'Diâmetro', def: 50, min: 30, max: 100, step: 1 },
-      { key: 'height', label: 'Altura das pás', def: 10, min: 4, max: 25, step: 1 },
-      { key: 'sweep', label: 'Curvatura das pás (°)', def: 70, min: 20, max: 120, step: 5 },
-      { key: 'bore', label: 'Furo do eixo (Ø mm)', def: 5, min: 3, max: 12, step: 0.5 },
+      { key: 'height', label: 'Altura', def: 10, min: 4, max: 25, step: 1 },
+      { key: 'sweep', label: 'Curva (°)', def: 70, min: 20, max: 120, step: 5 },
+      { key: 'bore', label: 'Eixo Ø', def: 5, min: 3, max: 12, step: 0.5 },
       TOL
     ],
     (p) => {
@@ -2699,12 +2670,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   gerador('auger', 'Rosca de Arquimedes', '#8d6e63',
     [
-      { key: 'dia', label: 'Diâmetro externo', def: 30, min: 14, max: 60, step: 1 },
-      { key: 'shaft', label: 'Eixo central (Ø mm)', def: 10, min: 4, max: 30, step: 1 },
-      { key: 'lead', label: 'Passo (mín. 2,5× a altura da aleta)', def: 30, min: 10, max: 80, step: 1 },
+      { key: 'dia', label: 'Ø Ext.', def: 30, min: 14, max: 60, step: 1 },
+      { key: 'shaft', label: 'Eixo Ø', def: 10, min: 4, max: 30, step: 1 },
+      { key: 'lead', label: 'Passo', def: 30, min: 10, max: 80, step: 1 },
       { key: 'starts', label: 'Entradas', def: 1, min: 1, max: 3, step: 1 },
       { key: 'length', label: 'Comprimento', def: 60, min: 20, max: 150, step: 5 },
-      { key: 'bore', label: 'Furo p/ vareta (Ø mm, 0 = sem)', def: 0, min: 0, max: 12, step: 0.5, nullish: true },
+      { key: 'bore', label: 'Furo Ø', def: 0, min: 0, max: 12, step: 0.5, nullish: true },
       TOL
     ],
     (p) => {
@@ -2723,8 +2694,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     [
       { key: 'folds', label: 'Dobras', def: 5, min: 2, max: 12, step: 1 },
       { key: 'width', label: 'Largura', def: 30, min: 14, max: 60, step: 1 },
-      { key: 'pitch', label: 'Espaçamento entre tiras', def: 7, min: 4, max: 14, step: 0.5 },
-      { key: 'thk', label: 'Espessura da lâmina', def: 1.6, min: 1, max: 3, step: 0.2 },
+      { key: 'pitch', label: 'Espaço', def: 7, min: 4, max: 14, step: 0.5 },
+      { key: 'thk', label: 'Espessura', def: 1.6, min: 1, max: 3, step: 0.2 },
       { key: 'height', label: 'Altura', def: 6, min: 3, max: 20, step: 1 },
       TOL
     ],
@@ -2820,7 +2791,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
 
   const SHAPE_CATALOG = window.SHAPE_CATALOG || [];
   const TKG = window.TKGeradores || { list: () => [], get: () => null, has: () => false };
-  if (!window.TKGeradores) setTimeout(() => showToast('Geradores.js não encontrado — deixe-o na mesma pasta do HTML'), 800);
+  if (!window.TKGeradores) setTimeout(() => showToast('Geradores.js ausente'), 800);
 
   // =========================================================================
   // 2a. MOTOR LEGADO (mantido apenas como reserva automática se o Manifold falhar)
@@ -7448,29 +7419,29 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     }
 
     let faceView = 'iso';
-    let viewLabel = 'Perspectiva';
-    let shortHint = 'cresce em direção à câmera';
+    let viewLabel = '3D';
+    let shortHint = '';
     let dotColor = '#007AFF';
     if (ay > 0.72) {
       faceView = camToEye.y > 0 ? 'top' : 'bottom';
-      viewLabel = camToEye.y > 0 ? 'Superior' : 'Inferior';
-      shortHint = camToEye.y > 0 ? 'vista de cima · setas no plano' : 'vista de baixo · altura para baixo';
+      viewLabel = camToEye.y > 0 ? 'Sup.' : 'Inf.';
+      shortHint = '';
       dotColor = '#007AFF';
     } else if (az > 0.72) {
       faceView = camToEye.z > 0 ? 'front' : 'back';
-      viewLabel = camToEye.z > 0 ? 'Frontal' : 'Traseira';
-      shortHint = camToEye.z > 0 ? 'puxa para frente (até você)' : 'puxa para trás (até você)';
+      viewLabel = camToEye.z > 0 ? 'Frente' : 'Trás';
+      shortHint = '';
       dotColor = '#34C759';
     } else if (ax > 0.72) {
       faceView = camToEye.x > 0 ? 'right' : 'left';
-      viewLabel = camToEye.x > 0 ? 'Direita' : 'Esquerda';
-      shortHint = camToEye.x > 0 ? 'puxa para a direita (até você)' : 'puxa para a esquerda (até você)';
+      viewLabel = camToEye.x > 0 ? 'Dir.' : 'Esq.';
+      shortHint = '';
       dotColor = '#FF3B30';
     } else {
-      const fPart = az >= ax ? (camToEye.z >= 0 ? 'Frente' : 'Trás') : (camToEye.x >= 0 ? 'Direita' : 'Esquerda');
-      const vPart = camToEye.y < -0.15 ? ' / Baixo' : (camToEye.y > 0.45 ? ' / Cima' : '');
-      viewLabel = `3D (${fPart}${vPart})`;
-      shortHint = 'alças e setas seguem a vista';
+      const fPart = az >= ax ? (camToEye.z >= 0 ? 'F' : 'T') : (camToEye.x >= 0 ? 'D' : 'E');
+      const vPart = camToEye.y < -0.15 ? '·B' : (camToEye.y > 0.45 ? '·C' : '');
+      viewLabel = `3D ${fPart}${vPart}`;
+      shortHint = '';
       dotColor = '#007AFF';
     }
 
@@ -7531,29 +7502,29 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       dot.style.background = b.dotColor;
       dot.style.boxShadow = `0 0 0 3px ${b.dotColor}28`;
     }
-    if (hint) hint.textContent = `Vista ${b.viewLabel} — ${b.shortHint}`;
+    if (hint) hint.textContent = b.viewLabel;
     const dxEl = document.getElementById('dirDimX');
     const dyEl = document.getElementById('dirDimY');
     const dzEl = document.getElementById('dirDimZ');
     if (dxEl) {
       const fx = Math.abs(b.camToEye.x) > 0.35;
       dxEl.textContent = fx
-        ? (b.camToEye.x > 0 ? '→ você (+X)' : '→ você (−X)')
-        : '↔ centro';
+        ? (b.camToEye.x > 0 ? '+X' : '−X')
+        : '↔';
       dxEl.classList.toggle('facing', fx);
     }
     if (dyEl) {
       const fy = Math.abs(b.camToEye.z) > 0.35;
       dyEl.textContent = fy
-        ? (b.camToEye.z > 0 ? '→ você (frente)' : '→ você (trás)')
-        : '↔ centro';
+        ? (b.camToEye.z > 0 ? '+Y' : '−Y')
+        : '↔';
       dyEl.classList.toggle('facing', fy);
     }
     if (dzEl) {
       const fz = b.lookingFromBelow || b.faceView === 'top';
       dzEl.textContent = b.lookingFromBelow
-        ? '↓ até você (baixo)'
-        : (b.faceView === 'top' ? '↑ até você (cima)' : '↑ cima');
+        ? '↓'
+        : '↑';
       dzEl.classList.toggle('facing', fz);
     }
   }
@@ -8080,7 +8051,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     el.style.left = sx + 'px';
     el.style.top = sy + 'px';
     if (editOpts) {
-      el.title = 'Clique para editar a medida (mm)';
+      el.title = 'Editar (mm)';
       el.addEventListener('pointerdown', e => e.stopPropagation());
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -8274,7 +8245,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     });
   }
 
-  function addNoteAt(pos, text = 'Nova anotação (2x clique p/ editar)') {
+  function addNoteAt(pos, text = 'Nota') {
     const id = 'note_' + Date.now();
     const el = document.createElement('div');
     el.className = 'note-pin pointer-events-auto';
@@ -8338,10 +8309,10 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
   (() => {
     const pill = document.createElement('div');
     pill.className = 'hud-pill';
-    pill.innerHTML = '<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium cursor-pointer leading-none" title="Guias: alinha com bordas, centros e topos de outros modelos (segure Ctrl para desligar)"><input type="checkbox" id="magnetChk" class="w-3.5 h-3.5 accent-sky-600 rounded cursor-pointer m-0"> Guias</label>' +
+    pill.innerHTML = '<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium cursor-pointer leading-none" title="Guias (Ctrl desliga)"><input type="checkbox" id="magnetChk" class="w-3.5 h-3.5 accent-sky-600 rounded cursor-pointer m-0"> Guias</label>' +
       '<span class="hud-divider"></span>' +
       '<span class="text-xs text-slate-500 font-medium">Giro</span>' +
-      '<select id="rotSnapSel" class="text-xs font-semibold text-slate-800 bg-transparent outline-none cursor-pointer" title="Passo da rotação (Shift = 45°)"><option value="1">1°</option><option value="5">5°</option><option value="15">15°</option><option value="22.5" selected>22,5°</option><option value="45">45°</option><option value="90">90°</option></select>';
+      '<select id="rotSnapSel" class="text-xs font-semibold text-slate-800 bg-transparent outline-none cursor-pointer" title="Giro (Shift 45°)"><option value="1">1°</option><option value="5">5°</option><option value="15">15°</option><option value="22.5" selected>22,5°</option><option value="45">45°</option><option value="90">90°</option></select>';
     const sw = document.getElementById('snapSelect').parentElement;
     sw.parentElement.insertBefore(pill, sw);
     document.getElementById('magnetChk').addEventListener('change', e => { magnetOn = e.target.checked; if (!magnetOn) clearMagnetGuides(); e.target.blur(); });
@@ -8483,7 +8454,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
   magnetPanel.className = 'absolute bottom-[58px] left-1/2 -translate-x-1/2 bg-white/92 backdrop-blur-xl border border-black/10 rounded-2xl shadow-lg px-3.5 py-2.5 z-20 text-xs whitespace-nowrap';
   magnetPanel.style.display = 'none';
   magnetPanel.innerHTML = '<div class="text-slate-500 mb-1">Modo</div><div class="flex gap-1">' +
-    [['shape', 'Forma'], ['plane', 'Plano de trabalho'], ['face', 'Face']].map(m => '<button data-m="' + m[0] + '">' + m[1] + '</button>').join('') + '</div>';
+    [['shape', 'Forma'], ['plane', 'Plano'], ['face', 'Face']].map(m => '<button data-m="' + m[0] + '">' + m[1] + '</button>').join('') + '</div>';
   vwrap.appendChild(magnetPanel);
   function paintMagnetModes() {
     magnetPanel.querySelectorAll('button').forEach(b => {
@@ -8493,13 +8464,13 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
   magnetPanel.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { magnetMode = b.dataset.m; paintMagnetModes(); } });
   paintMagnetModes();
   const magBtn = document.createElement('button');
-  magBtn.id = 'btnMagnet'; magBtn.className = 'tk-btn'; magBtn.title = 'Ímã (I): arraste o modelo por uma face e grude face com face'; magBtn.setAttribute('aria-label', 'Ímã'); magBtn.setAttribute('aria-pressed', 'false');
+  magBtn.id = 'btnMagnet'; magBtn.className = 'tk-btn'; magBtn.title = 'Ímã (I)'; magBtn.setAttribute('aria-label', 'Ímã'); magBtn.setAttribute('aria-pressed', 'false');
   magBtn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3v8a6 6 0 0 0 12 0V3"/><line x1="6" y1="7" x2="10" y2="7"/><line x1="14" y1="7" x2="18" y2="7"/></svg>';
   const mGrp = document.getElementById('btnShowAll').parentElement; mGrp.insertBefore(magBtn, mGrp.firstChild);
   function setMagnetTool(on) {
     magnetTool = on; magBtn.classList.toggle('active', on); magBtn.setAttribute('aria-pressed', String(on));
     magnetPanel.style.display = on ? 'block' : 'none';
-    if (on) showHint('Arraste o modelo pela face que quer grudar e solte sobre a face de outro modelo', 4500); else hideHint();
+    if (on) showHint('Arraste uma face', 3000); else hideHint();
   }
   magBtn.addEventListener('click', () => setMagnetTool(!magnetTool));
 
@@ -8583,7 +8554,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     const ctr = box.getCenter(new THREE.Vector3());
     const dx = snapVal(sh.x) - ctr.x, dz = snapVal(sh.z) - ctr.z, dy = sh.y - box.min.y;
     made.forEach(c => { c.pos.x += dx; c.pos.y += dy; c.pos.z += dz; c.mesh.position.set(c.pos.x, c.pos.y, c.pos.z); });
-    showToast('Colado sobre o ponto do cursor (Ctrl+Shift+V cola no mesmo lugar)');
+    showToast('Colado');
   }
 
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -8648,7 +8619,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       if (raycaster.ray.intersectPlane(groundPlane, pt)) {
         setRuler(new THREE.Vector3(snapVal(pt.x), 0, snapVal(pt.z)));
         setTool('select');
-        showToast('Régua posicionada no plano');
+        showToast('Régua');
       }
       return;
     }
@@ -8745,7 +8716,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
             interaction.protR = hInfo.protR;
             interaction.protC = hInfo.cc.clone();
             interaction.rotAccum = 0;
-            showHint('Mantenha pressionada a tecla <b>Shift</b> para efetuar o snap de ângulos de 45° · afaste o cursor do anel para girar livremente');
+            showHint('<b>Shift</b>: 45°');
             interaction.rotMode = Math.abs(raycaster.ray.direction.dot(interaction.rotAxisVec)) > 0.3 ? 'plane' : 'tangent';
             const a0 = pointerAngleOnAxis(e, interaction);
             if (!a0) interaction.rotMode = 'tangent';
@@ -10489,15 +10460,15 @@ self.onmessage = async (ev) => {
   }
 
   async function performGroup() {
-    if (csgBusy) { showToast('Aguarde a operação atual terminar…'); return; }
+    if (csgBusy) { showToast('Aguarde…'); return; }
     const sel = getSelectedItems();
     if (sel.length < 2) return;
-    if (sel.some(s => s.locked)) { showToast('Desbloqueie os objetos antes de agrupar'); return; }
+    if (sel.some(s => s.locked)) { showToast('Bloqueado'); return; }
     const solids = sel.filter(s => !s.isHole);
     const holes = sel.filter(s => s.isHole);
 
     if (!solids.length) {
-      showToast('Selecione pelo menos um objeto Sólido para agrupar');
+      showToast('Selecione um sólido');
       return;
     }
 
@@ -10517,7 +10488,7 @@ self.onmessage = async (ev) => {
 
     try {
       if (showProgress) {
-        setCsgBusy(true, 'Agrupando formas…', `Preparando ${sel.length} objetos (${totalTris.toLocaleString('pt-BR')} triângulos)`, null);
+        setCsgBusy(true, 'Agrupando…', `${sel.length} obj`, null);
         overlayShown = true;
         await nextUiTick();
       }
@@ -10535,7 +10506,7 @@ self.onmessage = async (ev) => {
         for (let i = 0; i < solids.length; i++) {
           const triEst = countMeshTris(solids[i].mesh);
           if (showProgress && i > 0 && (trisSinceYield >= 20000 || i % 4 === 0 || triEst > 12000)) {
-            setCsgBusy(true, 'Agrupando formas…', `Enviando sólido ${i + 1} de ${solids.length}`);
+            setCsgBusy(true, 'Agrupando…', `${i + 1}/${solids.length}`);
             await nextUiTick();
             trisSinceYield = 0;
           }
@@ -10564,7 +10535,7 @@ self.onmessage = async (ev) => {
             if (!CSG.boxesOverlap(cBox3, tmpHBox, -1e-4)) continue;
             const triEst = countMeshTris(holes[i].mesh);
             if (showProgress && i > 0 && (trisSinceYield >= 20000 || triEst > 12000)) {
-              setCsgBusy(true, 'Aplicando furos…', `Enviando furo ${i + 1} de ${holes.length}`);
+              setCsgBusy(true, 'Furos…', `${i + 1}/${holes.length}`);
               await nextUiTick();
               trisSinceYield = 0;
             }
@@ -10575,10 +10546,10 @@ self.onmessage = async (ev) => {
         }
 
         if (!overlayShown) {
-          setCsgBusy(true, 'Agrupando formas…', `Combinando ${solids.length} sólido(s) em segundo plano…`, () => CSGWorker.cancel());
+          setCsgBusy(true, 'Agrupando…', `${solids.length}`, () => CSGWorker.cancel());
           overlayShown = true;
         } else {
-          setCsgBusy(true, 'Calculando união CSG…', `Combinando ${solids.length} sólido(s) em segundo plano…`, () => CSGWorker.cancel());
+          setCsgBusy(true, 'Unindo…', `${solids.length}`, () => CSGWorker.cancel());
         }
 
         const wRes = await CSGWorker.run('group', { solids: wSolids, holes: wHoles, creaseDeg: 42 }, (title, sub, pct) => {
@@ -10587,22 +10558,22 @@ self.onmessage = async (ev) => {
 
         if (!wRes.fallback) {
           if (wRes.empty || !wRes.positions || wRes.positions.length === 0) {
-            showToast('O corte removeu todo o sólido!');
+            showToast('Sólido vazio');
             return;
           }
           outGeom = buildGeometryFromWorkerResult(wRes);
-          setCsgBusy(true, 'Finalizando modelo…', 'Atualizando cena e arestas', null);
+          setCsgBusy(true, 'Finalizando…', '', null);
           await nextUiTick();
           commitGroupedResult(outGeom, sel, 'Grupo', solids[0].color);
           outGeom = null;
           const elapsed = performance.now() - t0;
           showToast(elapsed > 800
-            ? `Formas agrupadas com sucesso! (${(elapsed / 1000).toFixed(1).replace('.', ',')}s)`
+            ? `Agrupado (${(elapsed / 1000).toFixed(1).replace('.', ',')}s)`
             : 'Formas agrupadas com sucesso!');
           return;
         }
         // Se alguma malha for não-manifold ou worker falhar, cai suavemente no motor principal
-        setCsgBusy(true, 'Reparando geometria…', 'Concluindo agrupamento no modo compatível', null);
+        setCsgBusy(true, 'Reparando…', '', null);
         await nextUiTick();
       }
 
@@ -10619,7 +10590,7 @@ self.onmessage = async (ev) => {
         const s = solids[i];
         s.mesh.updateMatrixWorld(true);
         if (overlayShown && i > 0 && (i % 2 === 0 || countMeshTris(s.mesh) > 8000)) {
-          setCsgBusy(true, 'Agrupando formas…', `Validando sólido ${i + 1} de ${solids.length}`, cancelGroup, Math.round(10 + (i / Math.max(1, solids.length)) * 35));
+          setCsgBusy(true, 'Agrupando…', `${i + 1}/${solids.length}`, cancelGroup, Math.round(10 + (i / Math.max(1, solids.length)) * 35));
           await nextUiTick();
         }
         partSolids.push(csgFromMesh(s.mesh));
@@ -10627,7 +10598,7 @@ self.onmessage = async (ev) => {
       if (groupCancelled) { const ce = new Error('Operação cancelada pelo usuário'); ce.code = 'CANCELLED'; throw ce; }
 
       if (overlayShown) {
-        setCsgBusy(true, 'Calculando união CSG…', `Combinando ${solids.length} sólido(s) com o motor Manifold`);
+        setCsgBusy(true, 'Unindo…', `${solids.length}`);
         await nextUiTick();
       }
 
@@ -10642,7 +10613,7 @@ self.onmessage = async (ev) => {
           const hBox = new THREE.Box3().setFromObject(h.mesh);
           if (CSG.boxesOverlap(sBox, hBox, -1e-4)) {
             if (overlayShown && i > 0 && (i % 3 === 0 || countMeshTris(h.mesh) > 10000)) {
-              setCsgBusy(true, 'Aplicando furos…', `Preparando furo ${i + 1} de ${holes.length}`);
+              setCsgBusy(true, 'Furos…', `${i + 1}/${holes.length}`);
               await nextUiTick();
             }
             holeSolids.push(csgFromMesh(h.mesh));
@@ -10650,7 +10621,7 @@ self.onmessage = async (ev) => {
         }
         if (holeSolids.length) {
           if (overlayShown) {
-            setCsgBusy(true, 'Aplicando furos…', `Subtraindo ${holeSolids.length} furo(s) do modelo`);
+            setCsgBusy(true, 'Furos…', `${holeSolids.length}`);
             await nextUiTick();
           }
           csgResult = CSG.subtractAll(unionResult, holeSolids);
@@ -10662,12 +10633,12 @@ self.onmessage = async (ev) => {
       }
 
       if (!csgResult.polygons.length) {
-        showToast('O corte removeu todo o sólido!');
+        showToast('Sólido vazio');
         return;
       }
 
       if (overlayShown) {
-        setCsgBusy(true, 'Otimizando malha final…', 'Calculando normais suaves e arestas limpas');
+        setCsgBusy(true, 'Otimizando…', '');
         await nextUiTick();
       }
 
@@ -10675,7 +10646,7 @@ self.onmessage = async (ev) => {
       if (!outGeom.attributes.position || outGeom.attributes.position.count === 0) {
         outGeom.dispose();
         outGeom = null;
-        showToast('O corte removeu todo o sólido!');
+        showToast('Sólido vazio');
         return;
       }
 
@@ -10684,21 +10655,21 @@ self.onmessage = async (ev) => {
 
       const elapsed = performance.now() - t0;
       if (elapsed > 800) {
-        showToast(`Formas agrupadas com sucesso! (${(elapsed / 1000).toFixed(1).replace('.', ',')}s)`);
+        showToast(`Agrupado (${(elapsed / 1000).toFixed(1).replace('.', ',')}s)`);
       } else {
-        showToast('Formas agrupadas com sucesso!');
+        showToast('Agrupado');
       }
     } catch (err) {
       if (outGeom) { try { outGeom.dispose(); } catch (_) {} outGeom = null; }
       if (err && err.code === 'CANCELLED') {
-        showToast('Agrupamento cancelado');
+        showToast('Cancelado');
         return;
       }
       console.error(err);
       if (err && err.code === 'NON_MANIFOLD_TOO_HEAVY') {
         showToast(err.message);
       } else {
-        showToast('Erro ao agrupar formas');
+        showToast('Erro');
       }
     } finally {
       if (csgResult && csgResult.dispose) csgResult.dispose();
@@ -10710,12 +10681,12 @@ self.onmessage = async (ev) => {
   }
 
   async function performIntersect() {
-    if (csgBusy) { showToast('Aguarde a operação atual terminar…'); return; }
+    if (csgBusy) { showToast('Aguarde…'); return; }
     const sel = getSelectedItems();
-    if (sel.some(s => s.locked)) { showToast('Desbloqueie os objetos antes de calcular interseção'); return; }
+    if (sel.some(s => s.locked)) { showToast('Bloqueado'); return; }
     const solids = sel.filter(s => !s.isHole);
     if (solids.length < 2) {
-      showToast('Selecione pelo menos 2 formas sólidas para interseção');
+      showToast('Selecione 2 sólidos');
       return;
     }
 
@@ -10727,7 +10698,7 @@ self.onmessage = async (ev) => {
 
     try {
       if (showProgress) {
-        setCsgBusy(true, 'Calculando interseção…', `Processando ${solids.length} sólidos (${totalTris.toLocaleString('pt-BR')} triângulos)`, null);
+        setCsgBusy(true, 'Interseção…', `${solids.length}`, null);
         overlayShown = true;
         await nextUiTick();
       }
@@ -10739,29 +10710,29 @@ self.onmessage = async (ev) => {
         const wSolids = [];
         for (let i = 0; i < solids.length; i++) {
           if (showProgress && i > 0 && countMeshTris(solids[i].mesh) > 12000) {
-            setCsgBusy(true, 'Calculando interseção…', `Enviando sólido ${i + 1} de ${solids.length}`);
+            setCsgBusy(true, 'Interseção…', `${i + 1}/${solids.length}`);
             await nextUiTick();
           }
           const pl = CSGWorker.extractMeshPayload(solids[i].mesh);
           if (pl) wSolids.push(pl);
         }
         overlayShown = true;
-        setCsgBusy(true, 'Calculando interseção…', `Processando ${solids.length} sólidos em segundo plano…`, () => CSGWorker.cancel());
+        setCsgBusy(true, 'Interseção…', `${solids.length}`, () => CSGWorker.cancel());
         const wRes = await CSGWorker.run('intersect', { solids: wSolids, creaseDeg: 42 }, (title, sub, pct) => {
           setCsgBusy(true, title, sub, undefined, pct);
         });
         if (!wRes.fallback) {
           if (wRes.empty || !wRes.positions || wRes.positions.length === 0) {
-            showToast('Os objetos não possuem volume em comum');
+            showToast('Sem interseção');
             return;
           }
           outGeom = buildGeometryFromWorkerResult(wRes);
           commitGroupedResult(outGeom, solids, 'Interseção', solids[0].color);
           outGeom = null;
-          showToast('Interseção aplicada!');
+          showToast('Interseção');
           return;
         }
-        setCsgBusy(true, 'Reparando geometria…', 'Concluindo interseção no modo compatível', null);
+        setCsgBusy(true, 'Reparando…', '', null);
         await nextUiTick();
       }
 
@@ -10774,7 +10745,7 @@ self.onmessage = async (ev) => {
       csgRes = csgFromMesh(solids[0].mesh);
       for (let i = 1; i < solids.length; i++) {
         if (overlayShown) {
-          setCsgBusy(true, 'Calculando interseção…', `Comparando sólido ${i + 1} de ${solids.length}`);
+          setCsgBusy(true, 'Interseção…', `${i + 1}/${solids.length}`);
           await nextUiTick();
         }
         const nextSolid = csgFromMesh(solids[i].mesh);
@@ -10789,23 +10760,23 @@ self.onmessage = async (ev) => {
       if (!outGeom.attributes.position || outGeom.attributes.position.count === 0) {
         outGeom.dispose();
         outGeom = null;
-        showToast('Os objetos não possuem volume em comum');
+        showToast('Sem interseção');
         return;
       }
       commitGroupedResult(outGeom, solids, 'Interseção', solids[0].color);
       outGeom = null;
-      showToast('Interseção aplicada!');
+      showToast('Interseção');
     } catch (err) {
       if (outGeom) { try { outGeom.dispose(); } catch (_) {} outGeom = null; }
       if (err && err.code === 'CANCELLED') {
-        showToast('Interseção cancelada');
+        showToast('Cancelado');
         return;
       }
       console.error(err);
       if (err && err.code === 'NON_MANIFOLD_TOO_HEAVY') {
         showToast(err.message);
       } else {
-        showToast('Erro ao calcular interseção');
+        showToast('Erro');
       }
     } finally {
       if (csgRes && csgRes.dispose) csgRes.dispose();
@@ -10840,7 +10811,7 @@ self.onmessage = async (ev) => {
     rebuildGizmos();
     syncInspectorValues();
     scheduleAutoSave();
-    showToast('Objetos empilhados!');
+    showToast('Empilhado');
   }
 
   function matrixHasSignificantShear(m) {
@@ -10861,7 +10832,7 @@ self.onmessage = async (ev) => {
     const allGroups = sel.filter(s => s.groupChildren && s.groupChildren.length);
     if (!allGroups.length) return;
     const groups = allGroups.filter(s => !s.locked);
-    if (!groups.length) { showToast('Desbloqueie o grupo antes de desagrupar'); return; }
+    if (!groups.length) { showToast('Bloqueado'); return; }
     pushUndo();
 
     selectedIds.clear();
@@ -10955,7 +10926,7 @@ self.onmessage = async (ev) => {
       }
     }
     updateSelectionUI();
-    showToast('Grupo desfeito');
+    showToast('Desagrupado');
   }
 
   function performAlign(axis, mode) {
@@ -10975,7 +10946,7 @@ self.onmessage = async (ev) => {
     repeatState = null;
     rebuildGizmos();
     scheduleAutoSave();
-    showToast('Objetos alinhados');
+    showToast('Alinhado');
   }
 
   function performMirror(axis) {
@@ -11001,7 +10972,7 @@ self.onmessage = async (ev) => {
     rebuildGizmos();
     syncInspectorValues();
     scheduleAutoSave();
-    showToast('Objeto espelhado');
+    showToast('Espelhado');
   }
 
   function performDrop() {
@@ -11017,7 +10988,7 @@ self.onmessage = async (ev) => {
     rebuildGizmos();
     syncInspectorValues();
     scheduleAutoSave();
-    showToast('Apoiado no plano de trabalho');
+    showToast('Apoiado');
   }
 
   let repeatState = null;
@@ -11079,7 +11050,7 @@ self.onmessage = async (ev) => {
       }
       repeatState = { pairs: nextPairs };
       updateSelectionUI(true);
-      showToast('Repetido com transformação');
+      showToast('Repetido');
       return;
     }
 
@@ -11102,7 +11073,7 @@ self.onmessage = async (ev) => {
     });
     repeatState = { pairs };
     updateSelectionUI(true);
-    showToast('Duplicado no mesmo local (mova/gire e aperte Ctrl+D para repetir)');
+    showToast('Duplicado');
   }
 
   function performDelete() {
@@ -11110,7 +11081,7 @@ self.onmessage = async (ev) => {
     if (!sel.length) return;
     const deletable = sel.filter(it => !it.locked);
     if (!deletable.length) {
-      showToast('Objeto bloqueado — desbloqueie para excluir');
+      showToast('Bloqueado');
       return;
     }
     pushUndo();
@@ -11122,7 +11093,7 @@ self.onmessage = async (ev) => {
     }
     repeatState = null;
     updateSelectionUI();
-    showToast(deletable.length < sel.length ? 'Excluído (objetos bloqueados mantidos)' : 'Excluído');
+    showToast('Excluído');
   }
 
   // =========================================================================
@@ -11326,7 +11297,7 @@ self.onmessage = async (ev) => {
     b.style.background = c;
     b.addEventListener('click', () => {
       const sel = getSelectedItems().filter(it => !it.locked);
-      if (!sel.length) { showToast('Objeto bloqueado'); return; }
+      if (!sel.length) { showToast('Bloqueado'); return; }
       pushUndo();
       for (const it of sel) {
         it.color = c;
@@ -11340,7 +11311,7 @@ self.onmessage = async (ev) => {
 
   document.getElementById('btnModeSolid').addEventListener('click', () => {
     const sel = getSelectedItems().filter(it => !it.locked);
-    if (!sel.length) { showToast('Objeto bloqueado'); return; }
+    if (!sel.length) { showToast('Bloqueado'); return; }
     pushUndo();
     for (const it of sel) {
       it.isHole = false;
@@ -11352,7 +11323,7 @@ self.onmessage = async (ev) => {
 
   document.getElementById('btnModeHole').addEventListener('click', () => {
     const sel = getSelectedItems().filter(it => !it.locked);
-    if (!sel.length) { showToast('Objeto bloqueado'); return; }
+    if (!sel.length) { showToast('Bloqueado'); return; }
     pushUndo();
     for (const it of sel) {
       it.isHole = true;
@@ -11459,7 +11430,7 @@ self.onmessage = async (ev) => {
     rebuildGizmos();
     syncInspectorValues();
     scheduleAutoSave();
-    showToast('Centralizado no plano (0, 0)');
+    showToast('Centralizado');
   });
   document.getElementById('inpDimX').addEventListener('change', e => { applyDimInput('x', e.target); syncInspectorValues(); });
   document.getElementById('inpDimY').addEventListener('change', e => { applyDimInput('z', e.target); syncInspectorValues(); });
@@ -11508,7 +11479,7 @@ self.onmessage = async (ev) => {
     const target = !sel[0].locked;
     sel.forEach(s => s.locked = target);
     updateSelectionUI();
-    showToast(target ? 'Objeto bloqueado' : 'Objeto desbloqueado');
+    showToast(target ? 'Bloqueado' : 'Desbloqueado');
   });
 
   document.getElementById('btnHideObj').addEventListener('click', () => {
@@ -11518,17 +11489,17 @@ self.onmessage = async (ev) => {
     sel.forEach(s => { s.hidden = true; s.mesh.visible = false; });
     selectedIds.clear();
     updateSelectionUI();
-    showToast('Objeto ocultado (clique na lâmpada para mostrar)');
+    showToast('Oculto');
   });
 
   document.getElementById('btnShowAll').addEventListener('click', () => {
     const hidden = sceneItems.filter(s => s.hidden);
-    if (!hidden.length) { showToast('Nenhum objeto oculto'); return; }
+    if (!hidden.length) { showToast('Nenhum oculto'); return; }
     pushUndo();
     hidden.forEach(s => { s.hidden = false; s.mesh.visible = true; });
     if (typeof renderOutliner === 'function') renderOutliner();
     scheduleAutoSave();
-    showToast(`${hidden.length} objeto(s) exibido(s)`);
+    showToast(`${hidden.length} exibido(s)`);
   });
 
   // =========================================================================
@@ -11724,13 +11695,13 @@ self.onmessage = async (ev) => {
       if (cat === 'all' && creations.length) {
         const lbl = document.createElement('div');
         lbl.className = 'col-span-3 text-[10px] font-bold uppercase tracking-wide text-sky-600 pt-0.5';
-        lbl.textContent = 'Minhas formas';
+        lbl.textContent = 'Salvas';
         grid.appendChild(lbl);
       }
       if (cat === 'creations' && !creations.length) {
         const empty = document.createElement('div');
         empty.className = 'col-span-3 text-center py-8 text-[11px] text-slate-400';
-        empty.innerHTML = 'Nenhuma forma salva.<br>Selecione uma peça e clique em <b>Salvar em Minhas formas</b>.';
+        empty.innerHTML = 'Vazio';
         grid.appendChild(empty);
       }
       for (const cr of creations) {
@@ -11738,14 +11709,14 @@ self.onmessage = async (ev) => {
         card.className = 'shape-card relative group';
         card.draggable = true;
         card.innerHTML = `
-          <button class="del-creation hidden group-hover:flex items-center justify-center absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold shadow z-10" title="Excluir da lista">&times;</button>
+          <button class="del-creation hidden group-hover:flex items-center justify-center absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold shadow z-10" title="Excluir">&times;</button>
           ${cr.thumb ? `<img src="${cr.thumb}" class="w-11 h-11 object-contain" alt=""/>` : `<svg viewBox="0 0 48 48" class="w-11 h-11"><polygon points="24,6 40,14 24,22 8,14" fill="${cr.color || '#1e88e5'}"/><polygon points="8,14 24,22 24,40 8,32" fill="${cr.color || '#1e88e5'}" fill-opacity="0.82"/><polygon points="40,14 24,22 24,40 40,32" fill="${cr.color || '#1e88e5'}" fill-opacity="0.68"/></svg>`}
           <span class="truncate w-full px-0.5">${escapeHtml(cr.name)}</span>`;
         card.querySelector('.del-creation').addEventListener('click', (e) => {
           e.stopPropagation();
           saveCreations(loadCreations().filter(x => x.id !== cr.id));
           renderShapesGrid();
-          showToast('Modelo removido da lista');
+          showToast('Removido');
         });
         card.addEventListener('click', () => spawnCreationAt(cr, 0, 0));
         card.addEventListener('dragstart', (e) => {
@@ -11756,7 +11727,7 @@ self.onmessage = async (ev) => {
       if (cat === 'all' && creations.length) {
         const lbl2 = document.createElement('div');
         lbl2.className = 'col-span-3 text-[10px] font-bold uppercase tracking-wide text-slate-400 pt-1.5 border-t border-slate-100';
-        lbl2.textContent = 'Todas as formas';
+        lbl2.textContent = 'Todas';
         grid.appendChild(lbl2);
       }
     }
@@ -11893,7 +11864,7 @@ self.onmessage = async (ev) => {
     saveCreations(list);
     document.getElementById('creationModal').classList.remove('open');
     renderShapesGrid();
-    showToast(`"${name}" salvo em Minhas formas!`);
+    showToast('Salvo');
   });
 
   document.getElementById('shapeCategory').addEventListener('change', renderShapesGrid);
@@ -12013,8 +11984,8 @@ self.onmessage = async (ev) => {
       const outOfBed = box.min.x < -gridW / 2 - 0.1 || box.max.x > gridW / 2 + 0.1 || box.min.z < -gridH / 2 - 0.1 || box.max.z > gridH / 2 + 0.1;
       if (floating || outOfBed) {
         warnTxt.textContent = floating
-          ? `Base fora do plano Z=0 (${box.min.y.toFixed(1)} mm).`
-          : 'Modelo ultrapassa os limites da mesa.';
+          ? `Z = ${box.min.y.toFixed(1)} mm`
+          : 'Fora da mesa';
         warnEl.classList.remove('hidden');
         document.getElementById('btnExpDropAll').classList.toggle('hidden', !floating);
       } else {
@@ -12025,7 +11996,7 @@ self.onmessage = async (ev) => {
 
   function exportSTLBinary() {
     const solids = getExportSolids();
-    if (!solids.length) { showToast('Adicione pelo menos uma forma sólida para exportar'); return; }
+    if (!solids.length) { showToast('Cena vazia'); return; }
 
     let totalTris = 0;
     const baked = [];
@@ -12081,12 +12052,12 @@ self.onmessage = async (ev) => {
     const title = (document.getElementById('projectTitle').value || 'modelo').replace(/[^a-z0-9_-]/gi, '_');
     downloadBlob(new Blob([finalBuf], { type: 'application/octet-stream' }), `${title}.stl`);
     document.getElementById('exportModal').classList.remove('open');
-    showToast('Arquivo .STL exportado!');
+    showToast('STL exportado');
   }
 
   function exportOBJ() {
     const solids = getExportSolids();
-    if (!solids.length) { showToast('Adicione pelo menos uma forma sólida para exportar'); return; }
+    if (!solids.length) { showToast('Cena vazia'); return; }
 
     const lines = ['# ArestaCAD v2.0.0 OBJ Export'];
     let vOffset = 1;
@@ -12129,7 +12100,7 @@ self.onmessage = async (ev) => {
     const title = (document.getElementById('projectTitle').value || 'modelo').replace(/[^a-z0-9_-]/gi, '_');
     downloadBlob(new Blob([lines.join('\n') + '\n'], { type: 'text/plain' }), `${title}.obj`);
     document.getElementById('exportModal').classList.remove('open');
-    showToast('Arquivo .OBJ exportado!');
+    showToast('OBJ exportado');
   }
 
   function exportJSON() {
@@ -12141,7 +12112,7 @@ self.onmessage = async (ev) => {
     const title = (data.title || 'projeto').replace(/[^a-z0-9_-]/gi, '_');
     downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), `${title}.json`);
     document.getElementById('exportModal').classList.remove('open');
-    showToast('Projeto .JSON salvo!');
+    showToast('JSON salvo');
   }
 
   function parseSTLBuffer(buffer) {
@@ -12477,7 +12448,7 @@ self.onmessage = async (ev) => {
   document.getElementById('importFileInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (csgBusy) { showToast('Aguarde a operação atual terminar…'); e.target.value = ''; return; }
+    if (csgBusy) { showToast('Aguarde…'); e.target.value = ''; return; }
     const lowerName = file.name.toLowerCase();
     let importCancelled = false;
     const cancelImport = () => { importCancelled = true; };
@@ -12485,23 +12456,23 @@ self.onmessage = async (ev) => {
     const reader = new FileReader();
     reader.onerror = () => {
       setCsgBusy(false);
-      showToast('Não foi possível ler o arquivo selecionado');
+      showToast('Erro de leitura');
     };
     reader.onabort = () => {
       setCsgBusy(false);
-      showToast('Importação cancelada — modelo atual preservado');
+      showToast('Cancelado');
     };
 
     if (lowerName.endsWith('.json')) {
-      setCsgBusy(true, 'Importando projeto…', 'Lendo arquivo .JSON', cancelImport, 10);
+      setCsgBusy(true, 'Importando…', '.JSON', cancelImport, 10);
       reader.onload = async () => {
         try {
-          if (importCancelled) { showToast('Importação cancelada'); return; }
+          if (importCancelled) { showToast('Cancelado'); return; }
           const data = JSON.parse(reader.result);
           if (!data || typeof data !== 'object' || !Array.isArray(data.items)) {
             throw new Error('Estrutura de projeto JSON inválida');
           }
-          setCsgBusy(true, 'Importando projeto…', `Validando ${data.items.length} objeto(s)…`, cancelImport, 45);
+          setCsgBusy(true, 'Importando…', `${data.items.length}`, cancelImport, 45);
           await nextUiTick();
           if (importCancelled) { showToast('Importação cancelada'); return; }
 
@@ -12515,7 +12486,7 @@ self.onmessage = async (ev) => {
             for (let i = 0; i < staged.length; i++) {
               if (i > 0 && i % 10 === 0) {
                 if (importCancelled) throw Object.assign(new Error('Cancelado'), { code: 'CANCELLED' });
-                setCsgBusy(true, 'Importando projeto…', `Carregando objeto ${i + 1} de ${staged.length}`, cancelImport, 45 + Math.round((i / Math.max(1, staged.length)) * 45));
+                setCsgBusy(true, 'Importando…', `${i + 1}/${staged.length}`, cancelImport, 45 + Math.round((i / Math.max(1, staged.length)) * 45));
                 await nextUiTick();
               }
               staged[i].mesh = createMeshForItem(staged[i]);
@@ -12562,7 +12533,7 @@ self.onmessage = async (ev) => {
             updateSelectionUI();
             if (typeof renderOutliner === 'function') renderOutliner();
             document.getElementById('importModal').classList.remove('open');
-            showToast(`Projeto carregado (${staged.length} objeto(s))!`);
+            showToast(`Carregado (${staged.length})`);
           } catch (commitErr) {
             if (!committed) {
               for (const m of stagedMeshes) { try { disposeMesh(m); } catch (_) {} }
@@ -12576,10 +12547,10 @@ self.onmessage = async (ev) => {
             throw commitErr;
           }
         } catch (err) {
-          if (err && err.code === 'CANCELLED') showToast('Importação cancelada — modelo atual preservado');
+          if (err && err.code === 'CANCELLED') showToast('Cancelado');
           else {
             console.error(err);
-            showToast('Arquivo JSON inválido — modelo atual preservado');
+            showToast('JSON inválido');
           }
         } finally {
           setCsgBusy(false);
@@ -12587,7 +12558,7 @@ self.onmessage = async (ev) => {
       };
       reader.readAsText(file);
     } else if (lowerName.endsWith('.svg')) {
-      setCsgBusy(true, 'Importando SVG…', 'Carregando desenho vetorial', cancelImport, 10);
+      setCsgBusy(true, 'Importando…', '.SVG', cancelImport, 10);
       reader.onload = () => {
         const img = new Image();
         let settled = false;
@@ -12595,13 +12566,13 @@ self.onmessage = async (ev) => {
           if (settled) return;
           settled = true;
           setCsgBusy(false);
-          showToast('Tempo esgotado ao carregar SVG — modelo atual preservado');
+          showToast('Tempo esgotado');
         }, 12000);
         img.onload = async () => {
           if (settled) return;
           settled = true;
           clearTimeout(loadTimer);
-          if (importCancelled) { setCsgBusy(false); showToast('Importação cancelada — modelo atual preservado'); return; }
+          if (importCancelled) { setCsgBusy(false); showToast('Cancelado'); return; }
           let g = null;
           try {
             const S = 140;
@@ -12638,7 +12609,7 @@ self.onmessage = async (ev) => {
             for (let y = 0; y < S; y++) {
               if (y > 0 && y % 20 === 0) {
                 if (importCancelled) throw Object.assign(new Error('Cancelado'), { code: 'CANCELLED' });
-                setCsgBusy(true, 'Convertendo SVG…', `Extrudando camada ${y}/${S}`, cancelImport, 15 + Math.round((y / S) * 70));
+                setCsgBusy(true, 'SVG…', `${y}/${S}`, cancelImport, 15 + Math.round((y / S) * 70));
                 await nextUiTick();
               }
               let run = -1;
@@ -12655,7 +12626,7 @@ self.onmessage = async (ev) => {
             const rawG = new THREE.BufferGeometry();
             rawG.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
             rawG.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-            setCsgBusy(true, 'Convertendo SVG…', 'Validando geometria 3D…', cancelImport, 90);
+            setCsgBusy(true, 'SVG…', '', cancelImport, 90);
             await nextUiTick();
             g = validateAndRepairImportedGeometry(rawG, 'SVG').geom;
             rawG.dispose();
@@ -12670,13 +12641,13 @@ self.onmessage = async (ev) => {
             selectedIds.add(created.id);
             updateSelectionUI();
             document.getElementById('importModal').classList.remove('open');
-            showToast('SVG convertido para 3D!');
+            showToast('SVG importado');
           } catch (err) {
             if (g) { try { g.dispose(); } catch (_) {} }
-            if (err && err.code === 'CANCELLED') showToast('Importação cancelada — modelo atual preservado');
+            if (err && err.code === 'CANCELLED') showToast('Cancelado');
             else {
               console.error(err);
-              showToast('Erro ao processar SVG — modelo atual preservado');
+              showToast('SVG inválido');
             }
           } finally {
             setCsgBusy(false);
@@ -12687,13 +12658,13 @@ self.onmessage = async (ev) => {
           settled = true;
           clearTimeout(loadTimer);
           setCsgBusy(false);
-          showToast('Arquivo SVG inválido — modelo atual preservado');
+          showToast('SVG inválido');
         };
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(reader.result);
       };
       reader.readAsText(file);
     } else if (lowerName.endsWith('.obj')) {
-      setCsgBusy(true, 'Importando OBJ…', 'Lendo arquivo…', cancelImport, 5);
+      setCsgBusy(true, 'Importando…', '.OBJ', cancelImport, 5);
       reader.onload = async () => {
         let geom = null;
         try {
@@ -12715,18 +12686,18 @@ self.onmessage = async (ev) => {
           updateSelectionUI();
           document.getElementById('importModal').classList.remove('open');
           if (!res.stats.manifoldChecked) {
-            showToast(`OBJ importado (${res.stats.nTri.toLocaleString('pt-BR')} tri) • modo seguro ativo`);
+            showToast(`OBJ (${res.stats.nTri.toLocaleString('pt-BR')} tri)`);
           } else if (!res.stats.isClosedManifold && (res.stats.boundaryEdges > 0 || res.stats.nonManifoldEdges > 0)) {
-            showToast(`OBJ importado (${res.stats.nTri.toLocaleString('pt-BR')} tri) • malha aberta/não-manifold`);
+            showToast(`OBJ aberta (${res.stats.nTri.toLocaleString('pt-BR')} tri)`);
           } else {
-            showToast(`Modelo OBJ importado (${res.stats.nTri.toLocaleString('pt-BR')} tri)!`);
+            showToast(`OBJ (${res.stats.nTri.toLocaleString('pt-BR')} tri)`);
           }
         } catch (err) {
           if (geom) { try { geom.dispose(); } catch (_) {} }
-          if (err && err.code === 'CANCELLED') showToast('Importação cancelada — modelo atual preservado');
+          if (err && err.code === 'CANCELLED') showToast('Cancelado');
           else {
             console.error(err);
-            showToast('Erro ao ler arquivo OBJ — modelo atual preservado');
+            showToast('OBJ inválido');
           }
         } finally {
           setCsgBusy(false);
@@ -12734,7 +12705,7 @@ self.onmessage = async (ev) => {
       };
       reader.readAsText(file);
     } else if (lowerName.endsWith('.stl')) {
-      setCsgBusy(true, 'Importando STL…', 'Lendo arquivo…', cancelImport, 5);
+      setCsgBusy(true, 'Importando…', '.STL', cancelImport, 5);
       reader.onload = async () => {
         let geom = null;
         try {
@@ -12756,18 +12727,18 @@ self.onmessage = async (ev) => {
           updateSelectionUI();
           document.getElementById('importModal').classList.remove('open');
           if (!res.stats.manifoldChecked) {
-            showToast(`STL importado (${res.stats.nTri.toLocaleString('pt-BR')} tri) • modo seguro ativo`);
+            showToast(`STL (${res.stats.nTri.toLocaleString('pt-BR')} tri)`);
           } else if (!res.stats.isClosedManifold && (res.stats.boundaryEdges > 0 || res.stats.nonManifoldEdges > 0)) {
-            showToast(`STL importado (${res.stats.nTri.toLocaleString('pt-BR')} tri) • malha aberta/não-manifold`);
+            showToast(`STL aberta (${res.stats.nTri.toLocaleString('pt-BR')} tri)`);
           } else {
-            showToast(`Modelo STL importado (${res.stats.nTri.toLocaleString('pt-BR')} tri)!`);
+            showToast(`STL (${res.stats.nTri.toLocaleString('pt-BR')} tri)`);
           }
         } catch (err) {
           if (geom) { try { geom.dispose(); } catch (_) {} }
-          if (err && err.code === 'CANCELLED') showToast('Importação cancelada — modelo atual preservado');
+          if (err && err.code === 'CANCELLED') showToast('Cancelado');
           else {
             console.error(err);
-            showToast('Erro ao ler arquivo STL — modelo atual preservado');
+            showToast('STL inválido');
           }
         } finally {
           setCsgBusy(false);
@@ -12775,7 +12746,7 @@ self.onmessage = async (ev) => {
       };
       reader.readAsArrayBuffer(file);
     } else {
-      showToast('Formato não suportado. Use arquivos .STL, .OBJ, .SVG ou .JSON.');
+      showToast('Formato inválido');
     }
     e.target.value = '';
   });
@@ -12801,16 +12772,16 @@ self.onmessage = async (ev) => {
 
   document.getElementById('toolRuler').addEventListener('click', () => {
     if (rulerPos) { setRuler(null); setTool('select'); showToast('Régua removida'); }
-    else { setTool('ruler'); showToast('Clique no plano para posicionar a régua'); }
+    else { setTool('ruler'); showToast('Clique no plano'); }
   });
   document.getElementById('toolNote').addEventListener('click', () => {
-    setTool('note'); showToast('Clique em qualquer ponto para adicionar nota');
+    setTool('note'); showToast('Clique na cena');
   });
   document.getElementById('toolWorkplane').addEventListener('click', () => {
     setRuler(null);
     camState.target.set(0, 0, 0);
     updateCamera();
-    showToast('Plano de trabalho redefinido');
+    showToast('Plano resetado');
   });
 
 
@@ -12843,7 +12814,7 @@ self.onmessage = async (ev) => {
     isOrtho = !isOrtho;
     e.currentTarget.classList.toggle('active', isOrtho);
     updateCamera();
-    showToast(isOrtho ? 'Vista Ortográfica' : 'Vista Perspectiva');
+    showToast(isOrtho ? 'Orto' : 'Perspectiva');
   });
 
   document.getElementById('sidebarToggle').addEventListener('click', () => {
@@ -12888,7 +12859,7 @@ self.onmessage = async (ev) => {
     localOriginMode = !localOriginMode;
     alignMode = false; mirrorMode = false;
     updateSelectionUI();
-    showToast(localOriginMode ? 'Origem do modelo ativada (plano verde)' : 'Plano global restaurado');
+    showToast(localOriginMode ? 'Origem local' : 'Plano global');
   });
   document.getElementById('btnDrop').addEventListener('click', performDrop);
   document.getElementById('btnAlign').addEventListener('click', () => {
@@ -12922,17 +12893,17 @@ self.onmessage = async (ev) => {
     xrayMode = !xrayMode;
     e.currentTarget.classList.toggle('active', xrayMode);
     applyXrayToScene();
-    showToast(xrayMode ? 'Modo Raio-X ativado' : 'Modo Raio-X desativado');
+    showToast(xrayMode ? 'Raio-X on' : 'Raio-X off');
   });
   document.getElementById('btnWireframe').addEventListener('click', (e) => {
     wireframeMode = !wireframeMode;
     e.currentTarget.classList.toggle('active', wireframeMode);
     applyXrayToScene();
-    showToast(wireframeMode ? 'Modo Aramado ativado' : 'Modo Aramado desativado');
+    showToast(wireframeMode ? 'Aramado on' : 'Aramado off');
   });
   document.getElementById('btnExpDropAll').addEventListener('click', () => {
     const solids = getExportSolids().filter(i => !i.locked);
-    if (!solids.length) { showToast('Os sólidos flutuantes estão bloqueados'); return; }
+    if (!solids.length) { showToast('Bloqueado'); return; }
     pushUndo();
     for (const it of solids) {
       const b = new THREE.Box3().setFromObject(it.mesh);
@@ -12942,7 +12913,7 @@ self.onmessage = async (ev) => {
     rebuildGizmos();
     syncInspectorValues();
     updateExportStats();
-    showToast('Sólidos apoiados no plano!');
+    showToast('Apoiado');
   });
 
   function renderOutliner() {
@@ -12954,7 +12925,7 @@ self.onmessage = async (ev) => {
     if (!panel.classList.contains('open')) return;
     listEl.innerHTML = '';
     if (!sceneItems.length) {
-      listEl.innerHTML = '<div class="p-4 text-center text-[11px] text-slate-400">Cena vazia</div>';
+      listEl.innerHTML = '<div class="p-4 text-center text-[11px] text-slate-400">Vazio</div>';
       return;
     }
     for (let i = sceneItems.length - 1; i >= 0; i--) {
@@ -12967,7 +12938,7 @@ self.onmessage = async (ev) => {
         : `background:${it.color};border:1px solid rgba(0,0,0,0.2);`;
       row.innerHTML = `
         <span class="w-3 h-3 rounded-full shrink-0" style="${dotStyle}"></span>
-        <span class="out-name flex-1 truncate text-[11.5px] font-medium text-slate-800" title="Duplo clique para renomear">${escapeHtml(it.name)}</span>
+        <span class="out-name flex-1 truncate text-[11.5px] font-medium text-slate-800" title="Renomear">${escapeHtml(it.name)}</span>
         <button class="out-lock p-0.5 rounded hover:bg-slate-200 ${it.locked ? 'text-amber-600' : 'text-slate-400'}" title="${it.locked ? 'Desbloquear' : 'Bloquear'}">${it.locked ? '🔒' : '🔓'}</button>
         <button class="out-vis p-0.5 rounded hover:bg-slate-200 ${it.hidden ? 'text-slate-400' : 'text-sky-600'}" title="${it.hidden ? 'Mostrar' : 'Ocultar'}">${it.hidden ? '🚫' : '👁'}</button>`;
       row.querySelector('.out-name').addEventListener('dblclick', (e) => {
@@ -13086,7 +13057,7 @@ self.onmessage = async (ev) => {
       if (nx * ny * nz - 1 > 120) {
         undoStack.pop();
         updateToolbarButtons();
-        showToast('Limite máximo de 120 cópias por matriz');
+        showToast('Máx. 120');
         return;
       }
       const dx = parseFloat(document.getElementById('arrDX').value) || 0;
@@ -13137,7 +13108,7 @@ self.onmessage = async (ev) => {
     repeatState = null;
     document.getElementById('arrayModal').classList.remove('open');
     updateSelectionUI();
-    showToast(`${createdIds.length} cópia(s) gerada(s)!`);
+    showToast(`${createdIds.length} cópia(s)`);
   });
   document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importModal').classList.add('open'));
   document.getElementById('btnSettings').addEventListener('click', () => {
@@ -13178,7 +13149,7 @@ self.onmessage = async (ev) => {
   if (btnCopyDevEmail) {
     btnCopyDevEmail.addEventListener('click', () => {
       const email = 'ukazxda@gmail.com';
-      copyTextSafe(email, 'E-mail copiado: ' + email, email);
+      copyTextSafe(email, 'Copiado', email);
     });
   }
   document.querySelectorAll('.modal-close').forEach(btn => {
@@ -13201,7 +13172,7 @@ self.onmessage = async (ev) => {
     buildWorkplane();
     applyRenderOptions();
     document.getElementById('settingsModal').classList.remove('open');
-    showToast(`Configurações aplicadas (${gridW}×${gridH} mm • Shaders: ${shadersEnabled ? 'On' : 'Off'})`);
+    showToast(`${gridW}×${gridH} mm`);
   });
 
   // btnNewProject handled below via createNewProject(true)
@@ -13225,7 +13196,7 @@ self.onmessage = async (ev) => {
     if (ctrl && e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); redo(); }
     else if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
     else if (ctrl && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
-    else if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); saveCurrentProjectNow(true); showToast('Projeto salvo!'); }
+    else if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); saveCurrentProjectNow(true); showToast('Salvo'); }
     else if (ctrl && e.key.toLowerCase() === 'c') { e.preventDefault(); document.getElementById('btnCopy').click(); }
     else if (ctrl && e.key.toLowerCase() === 'v') { e.preventDefault(); document.getElementById('btnPaste').click(); }
     else if (ctrl && e.key.toLowerCase() === 'd') { e.preventDefault(); performDuplicate(); }
@@ -13236,7 +13207,7 @@ self.onmessage = async (ev) => {
       selectedIds.clear();
       sceneItems.filter(i => !i.hidden).forEach(i => selectedIds.add(i.id));
       updateSelectionUI();
-      showToast('Tudo selecionado');
+      showToast('Tudo');
     }
     else if (ctrl && e.shiftKey && e.key.toLowerCase() === 'h') { e.preventDefault(); document.getElementById('btnShowAll').click(); }
     else if (ctrl && !e.shiftKey && e.key.toLowerCase() === 'h') { e.preventDefault(); document.getElementById('btnHideObj').click(); }
@@ -13363,7 +13334,7 @@ self.onmessage = async (ev) => {
       it.pos = { x: it.mesh.position.x, y: it.mesh.position.y, z: it.mesh.position.z };
     }
     rebuildGizmos(); syncInspectorValues(); scheduleAutoSave();
-    showToast('Rotação zerada');
+    showToast('Zerado');
   });
   const hoverGroup = new THREE.Group();
   scene.add(hoverGroup);
@@ -13670,9 +13641,9 @@ self.onmessage = async (ev) => {
     cutSlider.max = r.L; cutSlider.value = d;
     cutNum.value = d.toFixed(1); cutNum.max = r.L; cutNum.min = 0;
     cutLen.textContent = '/ ' + r.L.toFixed(1) + ' mm';
-    cutKeep.options[0].textContent = multi ? 'Todas as ' + cutState.slices + ' partes' : 'As duas partes';
-    cutKeep.options[1].textContent = 'Só a parte ' + info.lo;
-    cutKeep.options[2].textContent = 'Só a parte ' + info.hi;
+    cutKeep.options[0].textContent = multi ? cutState.slices + ' partes' : 'Ambas';
+    cutKeep.options[1].textContent = info.lo;
+    cutKeep.options[2].textContent = info.hi;
     cutKeep.disabled = multi;
     if (multi) cutState.keep = 'both';
     cutKeep.value = cutState.keep;
@@ -13752,7 +13723,7 @@ self.onmessage = async (ev) => {
   function startCut() {
     if (cutState) { cancelCut(); return; }
     const sel = getSelectedItems().filter(i => !i.locked);
-    if (!sel.length) { showToast('Selecione um modelo para cortar'); return; }
+    if (!sel.length) { showToast('Selecione um modelo'); return; }
     alignMode = false; mirrorMode = false;
     const box = new THREE.Box3();
     sel.forEach(i => { i.mesh.updateMatrixWorld(true); box.expandByObject(i.mesh); });
@@ -13766,7 +13737,7 @@ self.onmessage = async (ev) => {
     cutCenterPos();
     updateToolbarButtons();
     canvas.style.cursor = 'crosshair';
-    showToast('Clique no modelo para escolher onde cortar');
+    showToast('Clique no modelo');
   }
   function cancelCut() {
     if (!cutState) return;
@@ -14092,7 +14063,7 @@ self.onmessage = async (ev) => {
 
   async function applyCut() {
     if (!cutState) return;
-    if (csgBusy) { showToast('Aguarde a operação atual terminar…'); return; }
+    if (csgBusy) { showToast('Aguarde…'); return; }
     const st = { ...cutState };
     const ax = st.axis, info = CUT_AX[ax], items = cutItems();
     if (!items.length) { cancelCut(); return; }
@@ -14102,8 +14073,8 @@ self.onmessage = async (ev) => {
 
     let cutCancelled = false;
     const totalTris = items.reduce((acc, it) => acc + countMeshTris(it.mesh), 0);
-    const title = st.jointType !== 'none' ? 'Cortando e gerando encaixes…' : 'Cortando modelo…';
-    setCsgBusy(true, title, `Preparando ${items.length} peça(s) (${totalTris.toLocaleString('pt-BR')} triângulos)`, () => { cutCancelled = true; }, 5);
+    const title = 'Cortando…';
+    setCsgBusy(true, title, `${items.length}`, () => { cutCancelled = true; }, 5);
     await nextUiTick();
 
     const made = [], removed = [];
@@ -14121,7 +14092,7 @@ self.onmessage = async (ev) => {
         if (cutCancelled) { const er = new Error('Cancelado'); er.code = 'CANCELLED'; throw er; }
         const it = items[itemIdx];
         const basePct = 10 + Math.round((itemIdx / Math.max(1, items.length)) * 80);
-        setCsgBusy(true, title, `Processando "${it.name}" (${itemIdx + 1}/${items.length})`, () => { cutCancelled = true; }, basePct);
+        setCsgBusy(true, title, `${itemIdx + 1}/${items.length}`, () => { cutCancelled = true; }, basePct);
         await nextUiTick();
 
         it.mesh.updateMatrixWorld(true);
@@ -14157,7 +14128,7 @@ self.onmessage = async (ev) => {
                 const nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(f.q).normalize();
                 return { normal: [nrm.x, nrm.y, nrm.z], offset: nrm.dot(f.P0), sign: info.sign };
               });
-              setCsgBusy(true, title, `Cortando "${it.name}" com Manifold…`, () => { cutCancelled = true; CSGWorker.cancel(); }, basePct + 10);
+              setCsgBusy(true, title, '', () => { cutCancelled = true; CSGWorker.cancel(); }, basePct + 10);
               const wRes = await CSGWorker.run('cut', { solids: [wPl], planes, keep: st.keep, creaseDeg: 42 }, (t, s, pct) => {
                 if (cutCancelled) return;
                 setCsgBusy(true, t, s, () => { cutCancelled = true; CSGWorker.cancel(); }, pct);
@@ -14174,7 +14145,7 @@ self.onmessage = async (ev) => {
                   }
                 }
               } else {
-                setCsgBusy(true, title, `Modo compatível em "${it.name}"…`, () => { cutCancelled = true; }, basePct + 15);
+                setCsgBusy(true, title, '', () => { cutCancelled = true; }, basePct + 15);
                 await nextUiTick();
               }
             }
@@ -14197,7 +14168,7 @@ self.onmessage = async (ev) => {
               for (let k = 0; k < frames.length; k++) {
                 if (!rem || !rem.attributes.position || rem.attributes.position.count === 0) break;
                 if (cutCancelled) { rem.dispose(); const er = new Error('Cancelado'); er.code = 'CANCELLED'; throw er; }
-                setCsgBusy(true, title, `Fatia ${k + 1}/${frames.length} de "${it.name}"`, () => { cutCancelled = true; }, basePct + Math.round((k / frames.length) * 35));
+                setCsgBusy(true, title, `${k + 1}/${frames.length}`, () => { cutCancelled = true; }, basePct + Math.round((k / frames.length) * 35));
                 await nextUiTick();
                 const gLo = clipWorldGeometryByFrame(rem, frames[k], loDir);
                 const gHi = clipWorldGeometryByFrame(rem, frames[k], hiDir);
@@ -14226,11 +14197,11 @@ self.onmessage = async (ev) => {
               const allManifold = !!origCsg.man && pieceCsgs.every(c => !!c.man);
               if (!allManifold && totalTris > (CSG.LEGACY_MAX_TRIS || 24000)) {
                 jointsAppliedOk = false;
-                showToast(`Encaixes ignorados em "${it.name}" (malha não-manifold pesada)`);
+                showToast('Encaixes ignorados');
               } else {
                 for (let k = 0; k < frames.length; k++) {
                   if (cutCancelled) { const er = new Error('Cancelado'); er.code = 'CANCELLED'; throw er; }
-                  setCsgBusy(true, 'Gerando encaixes…', `Junção ${k + 1}/${frames.length} em "${it.name}"`, () => { cutCancelled = true; }, basePct + 40);
+                  setCsgBusy(true, 'Encaixes…', `${k + 1}/${frames.length}`, () => { cutCancelled = true; }, basePct + 40);
                   await nextUiTick();
                   const loIdx = frames.length === 1 && st.keep === 'hi' ? -1 : k;
                   const hiIdx = frames.length === 1 && st.keep === 'hi' ? 0 : (frames.length === 1 && st.keep === 'lo' ? -1 : k + 1);
@@ -14269,7 +14240,7 @@ self.onmessage = async (ev) => {
             } catch (jointErr) {
               if (jointErr && jointErr.code === 'CANCELLED') throw jointErr;
               console.warn('[ArestaCAD] Falha ao gerar encaixes, mantendo corte limpo:', jointErr);
-              showToast(`Encaixes ignorados em "${it.name}" — corte limpo preservado`);
+              showToast('Encaixes ignorados');
             } finally {
               for (const csg of pieceCsgs) { if (csg && csg.dispose) csg.dispose(); }
             }
@@ -14312,12 +14283,12 @@ self.onmessage = async (ev) => {
       }
 
       if (!made.length) {
-        showToast('O plano de corte não atravessa o modelo');
+        showToast('Fora do modelo');
         return;
       }
 
       // Commit atômico: só registra undo e altera a cena depois que TODAS as peças foram cortadas com sucesso
-      setCsgBusy(true, 'Finalizando corte…', 'Atualizando cena', null, 96);
+      setCsgBusy(true, 'Finalizando…', '', null, 96);
       await nextUiTick();
       const prevCutSnap = serializeStateFast();
       try {
@@ -14340,7 +14311,7 @@ self.onmessage = async (ev) => {
         updateToolbarButtons();
         updateSelectionUI();
         scheduleAutoSave();
-        showToast(made.length > 1 ? 'Corte aplicado: ' + made.length + ' partes' : 'Corte aplicado');
+        showToast(made.length > 1 ? `${made.length} partes` : 'Cortado');
       } catch (commitErr) {
         try { restoreState(prevCutSnap); } catch (_) {}
         try { disposeSnapshotGeoms(prevCutSnap); } catch (_) {}
@@ -14349,12 +14320,12 @@ self.onmessage = async (ev) => {
     } catch (err) {
       for (const spec of made) { if (spec && spec.customGeom) try { spec.customGeom.dispose(); } catch (_) {} }
       if (err && err.code === 'CANCELLED') {
-        showToast('Corte cancelado — modelo atual preservado');
+        showToast('Cancelado');
       } else if (err && err.code === 'NON_MANIFOLD_TOO_HEAVY') {
         showToast(err.message);
       } else {
         console.error(err);
-        showToast('Erro ao cortar o modelo — modelo atual preservado');
+        showToast('Erro');
       }
     } finally {
       setCsgBusy(false);
@@ -14427,7 +14398,7 @@ self.onmessage = async (ev) => {
   function updateOptPanelStats() {
     const items = getSelectedItems().filter(s => !s.locked);
     const totalTris = items.reduce((sum, it) => sum + getItemTriCount(it), 0);
-    optStatsEl.textContent = items.length ? `${totalTris.toLocaleString('pt-BR')} triângulos` : '';
+    optStatsEl.textContent = items.length ? `${totalTris.toLocaleString('pt-BR')} tri` : '';
   }
 
   function openOptPanel() {
@@ -14445,7 +14416,7 @@ self.onmessage = async (ev) => {
   }
 
   async function applyOptimize() {
-    if (csgBusy) { showToast('Aguarde a operação atual terminar…'); return; }
+    if (csgBusy) { showToast('Aguarde…'); return; }
     const items = getSelectedItems().filter(s => !s.locked);
     if (!items.length) { closeOptPanel(); return; }
     const mode = optModeEl.value;
@@ -14456,7 +14427,7 @@ self.onmessage = async (ev) => {
     const cancelOpt = () => { optCancelled = true; };
     const results = [];
     let committed = false;
-    setCsgBusy(true, 'Otimizando malha…', `Preparando ${items.length} peça(s)`, cancelOpt, 5);
+    setCsgBusy(true, 'Otimizando…', `${items.length}`, cancelOpt, 5);
     await nextUiTick();
 
     try {
@@ -14465,7 +14436,7 @@ self.onmessage = async (ev) => {
         if (optCancelled) { const er = new Error('Cancelado'); er.code = 'CANCELLED'; throw er; }
         const it = items[idx];
         const pct = 10 + Math.round((idx / Math.max(1, items.length)) * 78);
-        setCsgBusy(true, 'Otimizando malha…', `Processando "${it.name}" (${idx + 1}/${items.length})`, cancelOpt, pct);
+        setCsgBusy(true, 'Otimizando…', `${idx + 1}/${items.length}`, cancelOpt, pct);
         await nextUiTick();
         beforeTotal += getItemTriCount(it);
         const srcGeom = it.mesh.geometry.index ? it.mesh.geometry.toNonIndexed() : it.mesh.geometry.clone();
@@ -14486,7 +14457,7 @@ self.onmessage = async (ev) => {
         }
       }
       if (results.length) {
-        setCsgBusy(true, 'Finalizando otimização…', 'Aplicando alterações na cena', undefined, 94);
+        setCsgBusy(true, 'Finalizando…', '', undefined, 94);
         await nextUiTick();
         pushUndo();
         for (const r of results) {
@@ -14503,17 +14474,17 @@ self.onmessage = async (ev) => {
       const saved = Math.max(0, beforeTotal - afterTotal);
       const pctSaved = beforeTotal > 0 ? Math.round((saved / beforeTotal) * 100) : 0;
       showToast(saved > 0
-        ? `Malha otimizada: ${beforeTotal} → ${afterTotal} triângulos (-${pctSaved}%)`
-        : `Malha já está 100% otimizada (${afterTotal} triângulos)`);
+        ? `-${pctSaved}% (${afterTotal} tri)`
+        : `Otimizado (${afterTotal} tri)`);
     } catch (err) {
       if (!committed) {
         for (const r of results) { try { r.optGeom.dispose(); } catch (_) {} }
       }
       if (err && err.code === 'CANCELLED') {
-        showToast('Otimização cancelada — modelo atual preservado');
+        showToast('Cancelado');
       } else {
         console.error(err);
-        showToast('Erro ao otimizar malha — modelo atual preservado');
+        showToast('Erro');
       }
     } finally {
       setCsgBusy(false);
@@ -14901,7 +14872,7 @@ self.onmessage = async (ev) => {
     grid.innerHTML = '';
 
     if (!list.length) {
-      grid.innerHTML = `<div class="col-span-full text-center py-14 text-slate-500 text-sm">Nenhum projeto encontrado. Clique em <b>+ Criar novo design</b> para começar!</div>`;
+      grid.innerHTML = `<div class="col-span-full text-center py-14 text-slate-500 text-sm">Vazio</div>`;
       return;
     }
 
@@ -14911,13 +14882,13 @@ self.onmessage = async (ev) => {
       card.className = `bg-white rounded-xl border ${isCurrent ? 'border-sky-400 ring-2 ring-sky-100' : 'border-slate-200'} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col`;
       card.innerHTML = `
         <div class="h-36 bg-[#f2f9fd] relative cursor-pointer overflow-hidden border-b border-slate-100 open-proj">
-          ${p.thumbnail ? `<img src="${p.thumbnail}" class="w-full h-full object-cover" alt="Preview"/>` : `<div class="w-full h-full flex items-center justify-center text-xs text-slate-400">Sem prévia</div>`}
-          ${isCurrent ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-semibold">Em edição</span>` : ''}
+          ${p.thumbnail ? `<img src="${p.thumbnail}" class="w-full h-full object-cover" alt="Preview"/>` : `<div class="w-full h-full flex items-center justify-center text-xs text-slate-400">—</div>`}
+          ${isCurrent ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-semibold">Ativo</span>` : ''}
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between gap-2">
           <div>
             <div class="font-semibold text-sm text-slate-800 truncate">${escapeHtml(p.title || 'Sem título')}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">${(p.items || []).length} forma(s) · ${formatDateShort(p.updatedAt)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${(p.items || []).length} · ${formatDateShort(p.updatedAt)}</div>
           </div>
           <div class="flex items-center justify-between pt-1 border-t border-slate-100">
             <button class="open-proj text-xs font-semibold text-sky-600 hover:text-sky-800">Abrir</button>
@@ -14960,10 +14931,10 @@ self.onmessage = async (ev) => {
   document.getElementById('homeSearch').addEventListener('input', renderHomeProjects);
   const projTitleEl = document.getElementById('projectTitle');
   projTitleEl.addEventListener('input', scheduleAutoSave);
-  projTitleEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); projTitleEl.blur(); saveCurrentProjectNow(true); showToast('Nome do projeto salvo!'); } });
+  projTitleEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); projTitleEl.blur(); saveCurrentProjectNow(true); showToast('Salvo'); } });
   document.getElementById('btnSaveProject').addEventListener('click', () => {
     saveCurrentProjectNow(true);
-    showToast('Projeto salvo!');
+    showToast('Salvo');
   });
   document.getElementById('chkAutoSave').addEventListener('change', (e) => {
     autoSaveEnabled = !!e.target.checked;
@@ -14971,10 +14942,10 @@ self.onmessage = async (ev) => {
     updateAutoSaveUI();
     if (autoSaveEnabled) {
       saveCurrentProjectNow(true);
-      showToast('Salvamento automático ativado');
+      showToast('Auto on');
     } else {
       clearTimeout(saveTimer);
-      showToast('Salvamento automático desativado');
+      showToast('Auto off');
     }
   });
   updateAutoSaveUI();
@@ -14982,7 +14953,7 @@ self.onmessage = async (ev) => {
   // Override btnNewProject to create a new tracked saved project
   document.getElementById('btnNewProject').addEventListener('click', () => {
     createNewProject(true);
-    showToast('Novo projeto criado e salvo');
+    showToast('Novo projeto');
   });
 
 
