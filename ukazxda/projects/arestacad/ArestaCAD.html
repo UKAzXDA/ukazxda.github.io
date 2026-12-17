@@ -7394,6 +7394,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
   // =========================================================================
   // 6b. CÂMERA ORIENTA A FERRAMENTA (onde você olha é onde você puxa/move)
   // =========================================================================
+  let _latchedLookingBelow = false;
   function getCameraViewBasis() {
     const viewDir = new THREE.Vector3();
     camera.getWorldDirection(viewDir);
@@ -7474,7 +7475,11 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       dominantAxis, dominantSign,
       faceView, viewLabel, shortHint, dotColor,
       horizRight, horizForward, arrowUpIsVertical,
-      lookingFromBelow: camToEye.y < -0.45
+      lookingFromBelow: (() => {
+        if (!_latchedLookingBelow && camToEye.y < -0.08) _latchedLookingBelow = true;
+        else if (_latchedLookingBelow && camToEye.y > 0.08) _latchedLookingBelow = false;
+        return _latchedLookingBelow;
+      })()
     };
   }
 
@@ -7614,12 +7619,13 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     baseLine.computeLineDistances();
     gizmoGroup.add(baseLine);
 
+    const camBasis = getCameraViewBasis();
+    const belowView = !lf && camBasis.lookingFromBelow;
     const diagSz = Math.hypot(size.x, size.y, size.z);
     const elevGap = Math.max(0.01, Math.min(5.5, diagSz * 0.42));
-    const vertPts = [
-      toWorld(center.x, min.y, center.z),
-      toWorld(center.x, max.y + elevGap, center.z)
-    ];
+    const vertPts = belowView
+      ? [toWorld(center.x, max.y, center.z), toWorld(center.x, min.y - elevGap, center.z)]
+      : [toWorld(center.x, min.y, center.z), toWorld(center.x, max.y + elevGap, center.z)];
     const vertGeom = new THREE.BufferGeometry().setFromPoints(vertPts);
     const vertLine = new THREE.Line(vertGeom, dashMat);
     vertLine.computeLineDistances();
@@ -7691,55 +7697,134 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       return;
     }
 
-    const camBasis = getCameraViewBasis();
-    const belowView = !lf && camBasis.lookingFromBelow;
-    // Place horizontal resize handles on the base plane (or top plane when viewing from above straight down)
+    // Place horizontal resize handles on the base plane (or top plane when viewing from above straight down),
+    // and switch to visible-face 2D corners/edges when aligned to a front/back/side face (especially Ortho mode).
     const handleY = lf ? min.y : (camBasis.faceView === 'top' ? max.y : min.y);
     const heightFaceY = belowView ? min.y : max.y;
     const heightDirLocal = belowView ? -1 : 1;
+    const sideFaceMode = (!lf && (camBasis.faceView === 'front' || camBasis.faceView === 'back')) ? 'xy'
+      : (!lf && (camBasis.faceView === 'right' || camBasis.faceView === 'left')) ? 'yz'
+      : null;
 
     const cornerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const cornerBorderMat = new THREE.LineBasicMaterial({ color: 0x007AFF });
-    const corners = [
-      [min.x, min.z, -1, -1],
-      [max.x, min.z,  1, -1],
-      [max.x, max.z,  1,  1],
-      [min.x, max.z, -1,  1]
-    ];
-    for (const [cx, cz, sx, sz] of corners) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), cornerMat.clone());
-      const anchor = toWorld(cx, handleY, cz);
-      const outDir = new THREE.Vector3(sx, 0, sz).normalize().applyQuaternion(frameQuat);
-      m.position.copy(anchor);
-      m.quaternion.copy(frameQuat);
-      m.userData.anchor = anchor;
-      m.userData.outDir = outDir;
-      m.userData.pxSize = 6.8;
-      m.userData.outPx = 17.5;
-      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), cornerBorderMat));
-      gizmoGroup.add(m);
-      handleMeshes.push({ mesh: m, kind: 'resizeCorner', sx, sz, baseColor: 0xffffff });
-    }
-
     const edgeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-    const edgesPos = [
-      [center.x, min.z, 'z', -1],
-      [center.x, max.z, 'z',  1],
-      [min.x, center.z, 'x', -1],
-      [max.x, center.z, 'x',  1],
-    ];
-    for (const [ex, ez, axis, sign] of edgesPos) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), edgeMat.clone());
-      const anchor = toWorld(ex, handleY, ez);
-      const outDir = new THREE.Vector3(axis === 'x' ? sign : 0, 0, axis === 'z' ? sign : 0).applyQuaternion(frameQuat);
-      m.position.copy(anchor);
-      m.quaternion.copy(frameQuat);
-      m.userData.anchor = anchor;
-      m.userData.outDir = outDir;
-      m.userData.pxSize = 6.0;
-      m.userData.outPx = 16.0;
-      gizmoGroup.add(m);
-      handleMeshes.push({ mesh: m, kind: 'resizeEdge', axis, sign, baseColor: 0x0f172a });
+
+    if (sideFaceMode === 'xy') {
+      const faceZ = camBasis.faceView === 'front' ? max.z : min.z;
+      const corners2D = [
+        [min.x, min.y, -1, -1],
+        [max.x, min.y,  1, -1],
+        [max.x, max.y,  1,  1],
+        [min.x, max.y, -1,  1]
+      ];
+      for (const [cx, cy, su, sv] of corners2D) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), cornerMat.clone());
+        const anchor = toWorld(cx, cy, faceZ);
+        const outDir = new THREE.Vector3(su, sv, 0).normalize();
+        m.position.copy(anchor);
+        m.userData.anchor = anchor;
+        m.userData.outDir = outDir;
+        m.userData.pxSize = 7.4;
+        m.userData.outPx = 18.0;
+        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), cornerBorderMat));
+        gizmoGroup.add(m);
+        handleMeshes.push({ mesh: m, kind: 'resizeCorner', planeMode: 'xy', uAxis: 'x', vAxis: 'y', sx: su, sy: sv, sz: 0, baseColor: 0xffffff });
+      }
+      const edges2D = [
+        [min.x, center.y, 'x', -1],
+        [max.x, center.y, 'x',  1],
+      ];
+      for (const [ex, ey, axis, sign] of edges2D) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.92, 0.92), edgeMat.clone());
+        const anchor = toWorld(ex, ey, faceZ);
+        const outDir = new THREE.Vector3(sign, 0, 0);
+        m.position.copy(anchor);
+        m.userData.anchor = anchor;
+        m.userData.outDir = outDir;
+        m.userData.pxSize = 6.5;
+        m.userData.outPx = 16.5;
+        gizmoGroup.add(m);
+        handleMeshes.push({ mesh: m, kind: 'resizeEdge', planeMode: 'xy', axis, sign, baseColor: 0x0f172a });
+      }
+    } else if (sideFaceMode === 'yz') {
+      const faceX = camBasis.faceView === 'right' ? max.x : min.x;
+      const corners2D = [
+        [min.z, min.y, -1, -1],
+        [max.z, min.y,  1, -1],
+        [max.z, max.y,  1,  1],
+        [min.z, max.y, -1,  1]
+      ];
+      for (const [cz, cy, su, sv] of corners2D) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), cornerMat.clone());
+        const anchor = toWorld(faceX, cy, cz);
+        const outDir = new THREE.Vector3(0, sv, su).normalize();
+        m.position.copy(anchor);
+        m.userData.anchor = anchor;
+        m.userData.outDir = outDir;
+        m.userData.pxSize = 7.4;
+        m.userData.outPx = 18.0;
+        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), cornerBorderMat));
+        gizmoGroup.add(m);
+        handleMeshes.push({ mesh: m, kind: 'resizeCorner', planeMode: 'yz', uAxis: 'z', vAxis: 'y', sx: 0, sy: sv, sz: su, baseColor: 0xffffff });
+      }
+      const edges2D = [
+        [min.z, center.y, 'z', -1],
+        [max.z, center.y, 'z',  1],
+      ];
+      for (const [ez, ey, axis, sign] of edges2D) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.92, 0.92), edgeMat.clone());
+        const anchor = toWorld(faceX, ey, ez);
+        const outDir = new THREE.Vector3(0, 0, sign);
+        m.position.copy(anchor);
+        m.userData.anchor = anchor;
+        m.userData.outDir = outDir;
+        m.userData.pxSize = 6.5;
+        m.userData.outPx = 16.5;
+        gizmoGroup.add(m);
+        handleMeshes.push({ mesh: m, kind: 'resizeEdge', planeMode: 'yz', axis, sign, baseColor: 0x0f172a });
+      }
+    } else {
+      const corners = [
+        [min.x, min.z, -1, -1],
+        [max.x, min.z,  1, -1],
+        [max.x, max.z,  1,  1],
+        [min.x, max.z, -1,  1]
+      ];
+      for (const [cx, cz, sx, sz] of corners) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), cornerMat.clone());
+        const anchor = toWorld(cx, handleY, cz);
+        const outDir = new THREE.Vector3(sx, 0, sz).normalize().applyQuaternion(frameQuat);
+        m.position.copy(anchor);
+        m.quaternion.copy(frameQuat);
+        m.userData.anchor = anchor;
+        m.userData.outDir = outDir;
+        m.userData.pxSize = 6.8;
+        m.userData.outPx = 17.5;
+        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), cornerBorderMat));
+        gizmoGroup.add(m);
+        handleMeshes.push({ mesh: m, kind: 'resizeCorner', sx, sz, baseColor: 0xffffff });
+      }
+
+      const edgesPos = [
+        [center.x, min.z, 'z', -1],
+        [center.x, max.z, 'z',  1],
+        [min.x, center.z, 'x', -1],
+        [max.x, center.z, 'x',  1],
+      ];
+      for (const [ex, ez, axis, sign] of edgesPos) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), edgeMat.clone());
+        const anchor = toWorld(ex, handleY, ez);
+        const outDir = new THREE.Vector3(axis === 'x' ? sign : 0, 0, axis === 'z' ? sign : 0).applyQuaternion(frameQuat);
+        m.position.copy(anchor);
+        m.quaternion.copy(frameQuat);
+        m.userData.anchor = anchor;
+        m.userData.outDir = outDir;
+        m.userData.pxSize = 6.0;
+        m.userData.outPx = 16.0;
+        gizmoGroup.add(m);
+        handleMeshes.push({ mesh: m, kind: 'resizeEdge', axis, sign, baseColor: 0x0f172a });
+      }
     }
 
     const topH = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), cornerMat.clone());
@@ -7846,7 +7931,13 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       { axis: 'z', ax: V(0, 0, 1), color: 0x22c55e, target: V(sx, sy, 0), offset: V(0, 0, sz * (size.z * 0.5 + sidePad)) },
       { axis: 'y', ax: V(0, 1, 0), color: 0x3b82f6, target: V(sx, 0, sz), offset: V(0, ySide * (size.y * 0.42), 0) }
     ];
+    const _camDirRot = new THREE.Vector3();
+    if (camera) camera.getWorldDirection(_camDirRot);
     for (const d of defs) {
+      const worldAx = d.ax.clone();
+      if (frameQuat) worldAx.applyQuaternion(frameQuat);
+      // Skip/hide arcs that are nearly edge-on to the camera (straight confusing lines in Ortho/side views)
+      if (camera && Math.abs(worldAx.dot(_camDirRot)) < 0.22) continue;
       const baseQ = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), d.ax);
       const u = V(1, 0, 0).applyQuaternion(baseQ);
       const v = V(0, 1, 0).applyQuaternion(baseQ);
@@ -7943,7 +8034,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       const _b = getCameraViewBasis();
       const _lfNow = (typeof getActiveLocalFrame === 'function') ? getActiveLocalFrame() : null;
       const _ra = updateLatchedRotArcSide(_lfNow ? _lfNow.quat : null);
-      const _key = `${_b.faceView}|${_b.lookingFromBelow ? 1 : 0}|${_ra.sx},${_ra.sy},${_ra.sz}`;
+      const _key = `${isOrtho ? 1 : 0}|${_b.faceView}|${_b.lookingFromBelow ? 1 : 0}|${_ra.sx},${_ra.sy},${_ra.sz}`;
       if (_lastGizmoCamKey && _key !== _lastGizmoCamKey) {
         _lastGizmoCamKey = _key;
         _inGizmoAutoRebuild = true;
@@ -8979,7 +9070,65 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       const lf = interaction.lf;
       const box = interaction.box;
       const origW = Math.max(0.01, box.max.x - box.min.x);
+      const origH = Math.max(0.01, box.max.y - box.min.y);
       const origD = Math.max(0.01, box.max.z - box.min.z);
+
+      // Camera-aligned 2D planar resize for front/back/side views (exact Ortho corner experience)
+      if (!lf && interaction.hInfo && (interaction.hInfo.planeMode === 'xy' || interaction.hInfo.planeMode === 'yz')) {
+        const _cb2 = getCameraViewBasis();
+        const _ref2 = interaction.startHitPt || box.getCenter(new THREE.Vector3());
+        const _wpp2 = worldPerPixelAt(_ref2);
+        const dWorld = _cb2.camRight.clone().multiplyScalar(dx * _wpp2)
+          .addScaledVector(_cb2.camUp, -dy * _wpp2);
+        const pMode = interaction.hInfo.planeMode;
+        const uKey = pMode === 'xy' ? 'x' : 'z';
+        const origU = pMode === 'xy' ? origW : origD;
+        const du = snapVal(dWorld[uKey]);
+        const dv = snapVal(dWorld.y);
+
+        let su = 1, sv = 1;
+        let anchorU = box.min[uKey], anchorV = box.min.y;
+        if (interaction.mode === 'resizeCorner') {
+          const signU = pMode === 'xy' ? interaction.hInfo.sx : interaction.hInfo.sz;
+          const signV = interaction.hInfo.sy;
+          anchorU = signU > 0 ? box.min[uKey] : box.max[uKey];
+          anchorV = signV > 0 ? box.min.y : box.max.y;
+          su = Math.max(0.01, origU + du * signU) / origU;
+          sv = Math.max(0.01, origH + dv * signV) / origH;
+          if (e.shiftKey) {
+            const uni = Math.max(su, sv);
+            su = uni; sv = uni;
+          }
+        } else {
+          const signU = interaction.hInfo.sign;
+          anchorU = signU > 0 ? box.min[uKey] : box.max[uKey];
+          su = Math.max(0.01, origU + du * signU) / origU;
+        }
+
+        for (const oi of interaction.origItems) {
+          const lu = localAxisOf(oi.item, uKey);
+          const ly = localAxisOf(oi.item, 'y');
+          oi.item.scale.x = oi.scale.x; oi.item.scale.y = oi.scale.y; oi.item.scale.z = oi.scale.z;
+          oi.item.scale[lu] = oi.scale[lu] * su;
+          if (ly !== lu) oi.item.scale[ly] = oi.scale[ly] * sv;
+          oi.item.pos[uKey] = anchorU + (oi.pos[uKey] - anchorU) * su;
+          oi.item.pos.y = anchorV + (oi.pos.y - anchorV) * sv;
+          if (e.shiftKey && interaction.mode === 'resizeCorner') {
+            const oKey = pMode === 'xy' ? 'z' : 'x';
+            const lo = localAxisOf(oi.item, oKey);
+            if (lo !== lu && lo !== ly) oi.item.scale[lo] = oi.scale[lo] * su;
+            const cO = (box.min[oKey] + box.max[oKey]) * 0.5;
+            oi.item.pos[oKey] = cO + (oi.pos[oKey] - cO) * su;
+          }
+          oi.item.mesh.scale.set(oi.item.scale.x, oi.item.scale.y, oi.item.scale.z);
+          oi.item.mesh.position.set(oi.item.pos.x, oi.item.pos.y, oi.item.pos.z);
+        }
+        rebuildGizmos();
+        syncInspectorValues();
+        const uLabel = pMode === 'xy' ? 'L' : 'P';
+        showDimTooltip(e.clientX, e.clientY, `${uLabel} ${(origU * su).toFixed(1)} × A ${(origH * sv).toFixed(1)} mm`);
+        return;
+      }
       const _cbMove = getCameraViewBasis();
       let dxW = 0, dzW = 0;
 
@@ -12814,6 +12963,7 @@ self.onmessage = async (ev) => {
     isOrtho = !isOrtho;
     e.currentTarget.classList.toggle('active', isOrtho);
     updateCamera();
+    rebuildGizmos();
     showToast(isOrtho ? 'Orto' : 'Perspectiva');
   });
 
