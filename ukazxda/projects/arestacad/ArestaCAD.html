@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArestaCAD v3.1.0</title>
+  <title>ArestaCAD v3.0.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.7,9.25 16,16 4.3,9.25' fill='%23facc15'/%3E%3Cpolygon points='4.3,9.25 16,16 16,29.5 4.3,22.75' fill='%23ef4444'/%3E%3Cpolygon points='16,16 27.7,9.25 27.7,22.75 16,29.5' fill='%2322c55e'/%3E%3Cpath d='M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="author" content="@UKAzXDA (ukazxda@gmail.com)" />
  
@@ -2835,15 +2835,6 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     if (Math.abs(s) < 1e-4) return s < 0 ? -1e-4 : 1e-4;
     return s;
   };
-  // Estabiliza escalas após ciclos repetidos de agrupar/desagrupar (evita drift ~1e-16)
-  const _arestaSnapScale = (s) => {
-    const c = _arestaClampMinScale(s);
-    const nearestInt = Math.round(c);
-    if (nearestInt !== 0 && Math.abs(c - nearestInt) < 1e-6) return nearestInt;
-    const rounded = Number(c.toFixed(6));
-    if (Math.abs(rounded) < 1e-4) return c < 0 ? -1e-4 : 1e-4;
-    return Object.is(rounded, -0) ? 1 : rounded;
-  };
 
   function _arestaDisposeGeomSafe(geom) {
     if (!geom || !geom.isBufferGeometry) return;
@@ -3225,81 +3216,8 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
         const sx = maxX - minX, sy = maxY - minY, sz = maxZ - minZ;
         if (sx >= ARESTA_MIN_DIM && sy >= ARESTA_MIN_DIM && sz >= ARESTA_MIN_DIM) {
           const edges = _arestaCountOpenEdges(geom, Math.max(1e-4, tol * 0.05));
-          let hasZeroArea = false;
-          const _ixV = geom.index;
-          const _triTotalV = ((_ixV ? _ixV.count : pos.count) / 3) | 0;
-          if (_triTotalV <= 150000) {
-            for (let ti = 0; ti < _triTotalV; ti++) {
-              const i0 = _ixV ? _ixV.getX(ti * 3) : ti * 3;
-              const i1 = _ixV ? _ixV.getX(ti * 3 + 1) : ti * 3 + 1;
-              const i2 = _ixV ? _ixV.getX(ti * 3 + 2) : ti * 3 + 2;
-              if (i0 === i1 || i1 === i2 || i2 === i0) { hasZeroArea = true; break; }
-              const e1x = pos.getX(i1) - pos.getX(i0), e1y = pos.getY(i1) - pos.getY(i0), e1z = pos.getZ(i1) - pos.getZ(i0);
-              const e2x = pos.getX(i2) - pos.getX(i0), e2y = pos.getY(i2) - pos.getY(i0), e2z = pos.getZ(i2) - pos.getZ(i0);
-              const cx = e1y * e2z - e1z * e2y, cy = e1z * e2x - e1x * e2z, cz = e1x * e2y - e1y * e2x;
-              if (cx * cx + cy * cy + cz * cz <= 1e-24) { hasZeroArea = true; break; }
-            }
-          }
-          if (hasZeroArea && edges.nonFinite === 0 && edges.boundary === 0 && edges.nonManifold === 0) {
-            const keptIdx = [];
-            const nonIdxPos = [];
-            let droppedExact = 0;
-            for (let ti = 0; ti < _triTotalV; ti++) {
-              const i0 = _ixV ? _ixV.getX(ti * 3) : ti * 3;
-              const i1 = _ixV ? _ixV.getX(ti * 3 + 1) : ti * 3 + 1;
-              const i2 = _ixV ? _ixV.getX(ti * 3 + 2) : ti * 3 + 2;
-              if (i0 === i1 || i1 === i2 || i2 === i0) { droppedExact++; continue; }
-              const e1x = pos.getX(i1) - pos.getX(i0), e1y = pos.getY(i1) - pos.getY(i0), e1z = pos.getZ(i1) - pos.getZ(i0);
-              const e2x = pos.getX(i2) - pos.getX(i0), e2y = pos.getY(i2) - pos.getY(i0), e2z = pos.getZ(i2) - pos.getZ(i0);
-              const cx = e1y * e2z - e1z * e2y, cy = e1z * e2x - e1x * e2z, cz = e1x * e2y - e1y * e2x;
-              if (cx * cx + cy * cy + cz * cz <= 1e-24) { droppedExact++; continue; }
-              if (_ixV) keptIdx.push(i0, i1, i2);
-              else {
-                nonIdxPos.push(
-                  pos.getX(i0), pos.getY(i0), pos.getZ(i0),
-                  pos.getX(i1), pos.getY(i1), pos.getZ(i1),
-                  pos.getX(i2), pos.getY(i2), pos.getZ(i2)
-                );
-              }
-            }
-            const outCount = _ixV ? keptIdx.length : nonIdxPos.length / 3;
-            if (droppedExact > 0 && outCount >= 12) {
-              const cleaned = new THREE.BufferGeometry();
-              if (_ixV) {
-                cleaned.setAttribute('position', pos.clone());
-                cleaned.setIndex(keptIdx);
-              } else {
-                cleaned.setAttribute('position', new THREE.Float32BufferAttribute(nonIdxPos, 3));
-              }
-              cleaned.computeVertexNormals();
-              cleaned.computeBoundingBox();
-              cleaned.computeBoundingSphere();
-              return {
-                valid: true,
-                geom: cleaned,
-                verts: cleaned.attributes.position.count,
-                tris: ((cleaned.index ? cleaned.index.count : cleaned.attributes.position.count) / 3) | 0,
-                welded: 0,
-                nonFiniteFixed: 0,
-                degenRemoved: droppedExact,
-                dupRemoved: 0,
-                windingFlipped: false,
-                preservedExactManifold: true
-              };
-            }
-          }
-          if (!hasZeroArea && edges.nonFinite === 0 && edges.boundary === 0 && edges.nonManifold === 0) {
-            const normAttr = geom.attributes.normal;
-            let badNorm = !normAttr || normAttr.count !== pos.count;
-            if (!badNorm) {
-              for (let ni = 0; ni < normAttr.count; ni++) {
-                const nx = normAttr.getX(ni), ny = normAttr.getY(ni), nz = normAttr.getZ(ni);
-                if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nz) || (nx * nx + ny * ny + nz * nz) < 1e-12) {
-                  badNorm = true; break;
-                }
-              }
-            }
-            if (badNorm) geom.computeVertexNormals();
+          if (edges.nonFinite === 0 && edges.boundary === 0 && edges.nonManifold === 0) {
+            if (!geom.attributes.normal) geom.computeVertexNormals();
             geom.computeBoundingBox();
             geom.computeBoundingSphere();
             return {
@@ -3388,16 +3306,10 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     const qxA = new Float64Array(nV), qyA = new Float64Array(nV), qzA = new Float64Array(nV);
     const vMap = new Int32Array(nV);
     let nv = 0;
-    geom.computeBoundingBox();
-    const _pDiag = (geom.boundingBox && !geom.boundingBox.isEmpty())
-      ? geom.boundingBox.getSize(new THREE.Vector3()).length()
-      : 100;
-    const pTol = Math.max(1e-5, Math.min(1e-3, (_pDiag > 0 && Number.isFinite(_pDiag) ? _pDiag : 100) * 1e-6));
-    const pTolSq = pTol * pTol, pCell = pTol * 8, pInv = 1 / pCell, pE = pTol * pInv;
+    const pTol = 1e-4, pTolSq = pTol * pTol, pCell = pTol * 8, pInv = 1 / pCell, pE = pTol * pInv;
     const pHash = (cx, cy, cz) => (Math.imul(cx | 0, 73856093) ^ Math.imul(cy | 0, 19349663) ^ Math.imul(cz | 0, 83492791)) & mask;
     for (let i = 0; i < nV; i++) {
       const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-      if (!Number.isFinite(vx) || !Number.isFinite(vy) || !Number.isFinite(vz)) { vMap[i] = -1; continue; }
       const fx = vx * pInv, fy = vy * pInv, fz = vz * pInv;
       const cx = Math.floor(fx), cy = Math.floor(fy), cz = Math.floor(fz);
       const lx = (fx - cx < pE) ? -1 : 0, hx = (cx + 1 - fx < pE) ? 1 : 0;
@@ -3435,7 +3347,6 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       const i1 = ix ? ix.getX(3 * t + 1) : 3 * t + 1;
       const i2 = ix ? ix.getX(3 * t + 2) : 3 * t + 2;
       const a = vMap[i0], b = vMap[i1], c = vMap[i2];
-      if (a < 0 || b < 0 || c < 0) { tRoot[t] = -1; tArea[t] = 0; continue; }
       unite(a, b); unite(b, c);
       const ax = pos.getX(i0), ay = pos.getY(i0), az = pos.getZ(i0);
       const e1x = pos.getX(i1) - ax, e1y = pos.getY(i1) - ay, e1z = pos.getZ(i1) - az;
@@ -3456,7 +3367,6 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       const i1 = ix ? ix.getX(3 * t + 1) : 3 * t + 1;
       const i2 = ix ? ix.getX(3 * t + 2) : 3 * t + 2;
       const a = vMap[i0], b = vMap[i1], c = vMap[i2];
-      if (a < 0 || b < 0 || c < 0) { tRoot[t] = -1; continue; }
       const r = find(a);
       tRoot[t] = r;
       compCount.set(r, (compCount.get(r) || 0) + 1);
@@ -3520,9 +3430,8 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       else cleanD.computeVertexNormals();
       // Protege malhas fechadas: só aceita remoção de lascas se não abrir buracos nem criar arestas não-manifold
       if (typeof _arestaCountOpenEdges === 'function') {
-        const checkTolD = Math.max(pTol, ARESTA_TOL * 0.05);
-        const chkBefore = _arestaCountOpenEdges(geom, checkTolD);
-        const chkAfter = _arestaCountOpenEdges(cleanD, checkTolD);
+        const chkBefore = _arestaCountOpenEdges(geom, pTol);
+        const chkAfter = _arestaCountOpenEdges(cleanD, pTol);
         if (chkAfter.boundary > chkBefore.boundary || chkAfter.nonManifold > chkBefore.nonManifold) {
           _arestaDisposeGeomSafe(cleanD);
           return geom;
@@ -3585,23 +3494,13 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     clean.setAttribute('position', new THREE.BufferAttribute(outPos, 3));
     if (outNorm) clean.setAttribute('normal', new THREE.BufferAttribute(outNorm, 3));
     else clean.computeVertexNormals();
-    // Protege malhas fechadas no ramo multi-componente: evita abrir buracos ou arestas não-manifold
-    if (typeof _arestaCountOpenEdges === 'function') {
-      const checkTolM = Math.max(pTol, ARESTA_TOL * 0.05);
-      const chkBeforeM = _arestaCountOpenEdges(geom, checkTolM);
-      const chkAfterM = _arestaCountOpenEdges(clean, checkTolM);
-      if (chkAfterM.boundary > chkBeforeM.boundary || chkAfterM.nonManifold > chkBeforeM.nonManifold) {
-        _arestaDisposeGeomSafe(clean);
-        return geom;
-      }
-    }
     clean.computeBoundingBox();
     clean.computeBoundingSphere();
     return clean;
   }
 
   window.ArestaGeomGuard = {
-    VERSION: '9.0.0',
+    VERSION: '5.2.0',
     Q_SCALE: ARESTA_Q_SCALE,
     TOL: ARESTA_TOL,
     MIN_Q: ARESTA_MIN_Q,
@@ -5704,7 +5603,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
         if (vz < cMinZ) cMinZ = vz; if (vz > cMaxZ) cMaxZ = vz;
       }
       const cDiag = Number.isFinite(cMinX) ? (Math.hypot(cMaxX - cMinX, cMaxY - cMinY, cMaxZ - cMinZ) || 1) : 1;
-      const minCrossLen = Math.max(1e-20, Math.min(1e-12, cDiag * cDiag * 1e-14));
+      const minCrossLen = Math.min(1e-12, Math.max(1e-18, cDiag * cDiag * 1e-12));
       const fn = new Float64Array(nTri * 3), fa = new Float64Array(nTri);
       const validTri = new Uint8Array(nTri);
       const cnt = new Uint32Array(nv + 1);
@@ -6017,7 +5916,6 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       getWasmBytes() { return wasmBytesCache ? wasmBytesCache.slice() : null; },
       get state() { return state; },
       get ready() { return state === 'ready'; },
-      get manModule() { return M; },
       get lastError() { return lastError; },
       // enquanto o WASM carrega (ou se ele falhar) o motor legado assume — o app nunca fica sem CSG
       get Solid() { return state === 'ready' ? Solid : CSGLegacyAdapter.Solid; },
@@ -7156,7 +7054,6 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
 
   let webglContextLost = false;
   canvas.addEventListener('webglcontextlost', (e) => {
-    try { if (typeof _cutVisualRaf !== 'undefined' && _cutVisualRaf !== null) { cancelAnimationFrame(_cutVisualRaf); _cutVisualRaf = null; } } catch (_) {}
     e.preventDefault();
     webglContextLost = true;
     console.warn('[ArestaCAD] Contexto WebGL perdido — aguardando restauração.');
@@ -7164,11 +7061,9 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
   }, false);
   canvas.addEventListener('webglcontextrestored', () => {
     webglContextLost = false;
-    if (typeof _lastRenW !== 'undefined') { _lastRenW = 0; _lastRenH = 0; _lastRenDpr = 0; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     if (typeof resizeRenderer === 'function') resizeRenderer();
     if (typeof applyRenderOptions === 'function') applyRenderOptions();
-    if (typeof _markRenderActive === 'function') _markRenderActive();
     if (typeof showToast === 'function') showToast('Motor 3D restaurado');
   }, false);
 
@@ -7244,23 +7139,11 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     }
   }
   window.addEventListener('resize', resizeRenderer);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { resizeRenderer(); _markRenderActive(); } });
   window.addEventListener('pagehide', () => {
     try { if (typeof saveTimer !== 'undefined' && saveTimer) { clearTimeout(saveTimer); saveTimer = null; } } catch (_) {}
     try { if (typeof _cutVisualRaf !== 'undefined' && _cutVisualRaf !== null) { cancelAnimationFrame(_cutVisualRaf); _cutVisualRaf = null; } } catch (_) {}
     try { if (typeof _animateRafId !== 'undefined' && _animateRafId !== null) { cancelAnimationFrame(_animateRafId); _animateRafId = null; } } catch (_) {}
     try { if (typeof CSGWorker !== 'undefined' && CSGWorker && typeof CSGWorker.teardown === 'function') CSGWorker.teardown(); } catch (_) {}
-  });
-  window.addEventListener('pageshow', (ev) => {
-    if (ev && ev.persisted) {
-      try { resizeRenderer(); } catch (_) {}
-      try { if (typeof _markRenderActive === 'function') _markRenderActive(); } catch (_) {}
-      try {
-        if (typeof _animateRafId !== 'undefined' && _animateRafId === null && typeof animate === 'function') {
-          _animateRafId = requestAnimationFrame(animate);
-        }
-      } catch (_) {}
-    }
   });
 
   const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbe3ee, 0.72);
@@ -8145,11 +8028,8 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => {
         if (!m || seenMats.has(m)) return;
         seenMats.add(m);
-        for (const texKey of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'aoMap', 'emissiveMap', 'alphaMap', 'envMap']) {
-          const tex = m[texKey];
-          if (tex && (typeof holeTexture === 'undefined' || tex !== holeTexture) && typeof tex.dispose === 'function') {
-            try { tex.dispose(); } catch (_) {}
-          }
+        if (m.map && (typeof holeTexture === 'undefined' || m.map !== holeTexture)) {
+          try { m.map.dispose(); } catch (_) {}
         }
         try { m.dispose(); } catch (_) {}
       });
@@ -8169,12 +8049,6 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     if (it.groupChildren) {
       disposeSnapshotGeoms(it.groupChildren);
       it.groupChildren = null;
-    }
-    if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache && _cutSectionCache.size) {
-      const _pref = it.id + '|';
-      for (const _k of _cutSectionCache.keys()) {
-        if (typeof _k === 'string' && _k.startsWith(_pref)) _cutSectionCache.delete(_k);
-      }
     }
   }
   function localAxisOf(it, worldAxis) {
@@ -8404,8 +8278,8 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     return total;
   }
 
-  function deserializeList(list, _depth = 0) {
-    if (!Array.isArray(list) || _depth > 16) return [];
+  function deserializeList(list) {
+    if (!Array.isArray(list)) return [];
     const loader = new THREE.BufferGeometryLoader();
     const numOr = (v, fb) => (typeof v === 'number' && Number.isFinite(v)) ? v : fb;
     const vecOr = (o, fb) => (o && typeof o === 'object')
@@ -8439,14 +8313,13 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
         scale: vecOr(d.scale, 1),
         params: safeParams,
         customGeom,
-        groupChildren: Array.isArray(d.groupChildren) ? deserializeList(d.groupChildren, _depth + 1) : null,
+        groupChildren: Array.isArray(d.groupChildren) ? deserializeList(d.groupChildren) : null,
         groupOrigin: (d.groupOrigin && typeof d.groupOrigin === 'object') ? vecOr(d.groupOrigin, 0) : null
       };
     });
   }
 
   function restoreState(snapshot) {
-    if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear();
     const restored = deserializeList(Array.isArray(snapshot) ? snapshot : []);
     const stagedMeshes = [];
     try {
@@ -8464,11 +8337,8 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     sceneItems = [];
     selectedIds.clear();
     repeatState = null;
-    if (typeof hoveredItemId !== 'undefined') hoveredItemId = null;
+    if (typeof hoveredId !== 'undefined') hoveredId = null;
     if (typeof clearHoverHighlight === 'function') { try { clearHoverHighlight(); } catch (_) {} }
-    if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache && typeof _cutSectionCache.clear === 'function') {
-      _cutSectionCache.clear();
-    }
     syncNextIdFromList(restored);
     for (const d of restored) {
       objectsGroup.add(d.mesh);
@@ -8478,7 +8348,7 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     if (typeof renderOutliner === 'function') renderOutliner();
   }
 
-  const MAX_UNDO_BYTES = (_arestaNative ? 180 : 128) * 1024 * 1024; // Adaptive cap to prevent OOM in long sessions
+  const MAX_UNDO_BYTES = 180 * 1024 * 1024; // 180 MB cap to prevent OOM with heavy meshes
 
   function _trimHistoryStack(stack) {
     const maxLen = _arestaNative ? 100 : 40;
@@ -8537,14 +8407,12 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       redoStack.push(prevRedo);
       trimUndoStack();
       disposeSnapshotGeoms(snap);
-      if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear();
       updateToolbarButtons();
       scheduleAutoSave();
       if (typeof _markRenderActive === 'function') _markRenderActive();
       showToast('Desfeito');
     } catch (err) {
-      console.warn('[ArestaCAD] Falha ao desfazer, restaurando estado anterior:', err);
-      try { restoreState(prevRedo); } catch (_) {}
+      console.warn('[ArestaCAD] Falha ao desfazer, estado preservado:', err);
       undoStack.push(snap);
       disposeSnapshotGeoms(prevRedo);
       showToast('Erro ao desfazer');
@@ -8562,14 +8430,12 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       undoStack.push(prevUndo);
       trimUndoStack();
       disposeSnapshotGeoms(snap);
-      if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear();
       updateToolbarButtons();
       scheduleAutoSave();
       if (typeof _markRenderActive === 'function') _markRenderActive();
       showToast('Refeito');
     } catch (err) {
-      console.warn('[ArestaCAD] Falha ao refazer, restaurando estado anterior:', err);
-      try { restoreState(prevUndo); } catch (_) {}
+      console.warn('[ArestaCAD] Falha ao refazer, estado preservado:', err);
       redoStack.push(snap);
       disposeSnapshotGeoms(prevUndo);
       showToast('Erro ao refazer');
@@ -10852,7 +10718,6 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
       }
       if (cBtn) cBtn.classList.remove('visible');
       ov.classList.remove('active');
-      if (typeof _markRenderActive === 'function') _markRenderActive();
     }
   }
   const _csgCancelBtn = document.getElementById('csgBusyCancel');
@@ -10871,13 +10736,10 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
 
   function nextUiTick() {
     return new Promise(resolve => {
-      let done = false;
-      const finish = () => { if (done) return; done = true; clearTimeout(guardTimer); resolve(); };
-      const guardTimer = setTimeout(finish, 40);
-      if (typeof requestAnimationFrame === 'function' && !document.hidden) {
-        requestAnimationFrame(() => setTimeout(finish, 0));
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => setTimeout(resolve, 0));
       } else {
-        setTimeout(finish, 0);
+        setTimeout(resolve, 0);
       }
     });
   }
@@ -10900,7 +10762,6 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
     let workerReady = false;
     let workerInitPromise = null;
     let disabled = false;
-    let initFailCount = 0;
     let reqSeq = 1;
     let activeReq = null;
 
@@ -11193,18 +11054,17 @@ function buildManifold(verts, tris, diag, deadlineTs) {
     }
   };
   let m = attempt(verts, safeT, null);
-  if (!m && !_expired()) m = attempt(verts, safeT, 0);
   let cleanT = safeT;
-  if (!m && !_expired()) {
+  if (!m) {
     cleanT = removeDegenerateTris(verts, safeT, safeDiag);
     cleanT = dropDuplicateAndCancelling(cleanT);
-    if (cleanT.length) m = attempt(verts, cleanT, null) || attempt(verts, cleanT, 0);
+    if (cleanT.length) m = attempt(verts, cleanT, null);
   }
-  if (!m && !_expired() && cleanT.length && (cleanT.length / 3) <= 80000) {
+  if (!m && cleanT.length && (cleanT.length / 3) <= 80000) {
     const wf = fixConsistentWinding(verts, cleanT);
     if (wf.flipped > 0) {
       cleanT = wf.tris;
-      m = attempt(verts, cleanT, null) || attempt(verts, cleanT, 0);
+      m = attempt(verts, cleanT, null);
     }
   }
   const tol1 = 0.01;
@@ -11250,7 +11110,7 @@ function manifoldFromPayload(payload) {
   for (let ti = 0; ti < tryTols.length; ti++) {
     if (ti > 0) {
       const tNow = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      if (tNow - tStart > 6000) break;
+      if (tNow - tStart > 10000) break;
     }
     const w = weldVertices(pos, n, tryTols[ti]);
     const tmp = new Uint32Array(triCount - (triCount % 3));
@@ -11269,7 +11129,7 @@ function manifoldFromPayload(payload) {
     if (signedVolume(w.verts, tris) < 0) {
       for (let i = 0; i < tris.length; i += 3) { const q = tris[i + 1]; tris[i + 1] = tris[i + 2]; tris[i + 2] = q; }
     }
-    const man = buildManifold(w.verts, tris, diag, tStart + 6000);
+    const man = buildManifold(w.verts, tris, diag, tStart + 10000);
     if (man) { bestMan = man; break; }
   }
   if (!anyTris) return { empty: true, man: null };
@@ -11371,32 +11231,22 @@ function unionManifoldsBalanced(list, id, labelPrefix) {
 function pruneSliverShells(man) {
   if (!man || man.isEmpty() || typeof man.decompose !== 'function') return null;
   const triN = man.numTri();
-  if (triN <= 0 || triN > 280000) return null;
+  if (triN <= 0 || triN > 200000) return null;
   let parts = null;
   try {
     parts = man.decompose();
     if (!Array.isArray(parts) || parts.length <= 1) {
       if (Array.isArray(parts)) for (const p of parts) { try { p.delete(); } catch (_) {} }
-      if (typeof man.removeDegenerates === 'function') {
-        try {
-          const mdSingle = man.removeDegenerates();
-          if (mdSingle && !mdSingle.isEmpty() && mdSingle.status() === 'NoError' && mdSingle.numTri() < triN) return mdSingle;
-          if (mdSingle) { try { mdSingle.delete(); } catch (_) {} }
-        } catch (_) {}
-      }
       return null;
     }
     let maxVol = 0;
     const meta = parts.map(p => {
       let vol = 0;
-      try {
-        const rv = Math.abs(p.volume());
-        vol = Number.isFinite(rv) ? rv : 0;
-      } catch (_) {}
+      try { vol = Math.abs(p.volume()); } catch (_) {}
       if (vol > maxVol) maxVol = vol;
       return { p, vol, tri: p.numTri() };
     });
-    const minVol = Math.min(0.05, Math.max(1e-5, maxVol * 2e-6));
+    const minVol = Math.min(0.05, Math.max(1e-4, maxVol * 1e-7));
     const keep = [];
     let dropped = 0;
     for (const m of meta) {
@@ -11405,13 +11255,9 @@ function pruneSliverShells(man) {
         try {
           const bb = m.p.boundingBox();
           const dx = bb.max[0] - bb.min[0], dy = bb.max[1] - bb.min[1], dz = bb.max[2] - bb.min[2];
-          if (!Number.isFinite(dx) || !Number.isFinite(dy) || !Number.isFinite(dz)) {
-            isPaperSliver = true;
-          } else {
-            const minDim = Math.min(dx, dy, dz);
-            const maxDim = Math.max(dx, dy, dz, 1e-6);
-            if (maxDim < 1e-4 || m.vol <= 0 || (minDim < 0.004 && (minDim / maxDim) < 8e-4) || (m.vol < minVol * 100 && minDim < 0.006 && (minDim / maxDim) < 1.2e-3)) isPaperSliver = true;
-          }
+          const minDim = Math.min(dx, dy, dz);
+          const maxDim = Math.max(dx, dy, dz, 1e-6);
+          if ((minDim < 0.003 && (minDim / maxDim) < 5e-4) || (m.vol < minVol * 80 && minDim < 0.005 && (minDim / maxDim) < 1e-3)) isPaperSliver = true;
         } catch (_) {}
       }
       if (m.tri >= 4 && m.vol >= minVol && !isPaperSliver) keep.push(m.p);
@@ -11440,7 +11286,7 @@ function pruneSliverShells(man) {
   }
 }
 
-function creaseArraysFromManifold(man, creaseDeg, skipPrune) {
+function creaseArraysFromManifold(man, creaseDeg) {
   if (!man || man.isEmpty()) return null;
   let target = man;
   let simp = null;
@@ -11449,7 +11295,7 @@ function creaseArraysFromManifold(man, creaseDeg, skipPrune) {
     const bb = man.boundingBox();
     const diag = Math.hypot(bb.max[0] - bb.min[0], bb.max[1] - bb.min[1], bb.max[2] - bb.min[2]) || 1;
     const triN = man.numTri();
-    const tol = Math.max(1e-7, Math.min(5e-5, diag * (triN > 200000 ? 1e-5 : triN > 80000 ? 5e-6 : 2e-6)));
+    const tol = Math.max(1e-7, diag * (triN > 200000 ? 1e-5 : triN > 80000 ? 5e-6 : 2e-6));
     if (typeof man.removeDegenerates === 'function') {
       const d0 = man.removeDegenerates();
       if (d0 && d0.status() === 'NoError' && !d0.isEmpty()) cur = d0;
@@ -11466,12 +11312,10 @@ function creaseArraysFromManifold(man, creaseDeg, skipPrune) {
       if (d1 && d1.status() === 'NoError' && !d1.isEmpty()) { cur.delete(); cur = d1; }
       else if (d1) d1.delete();
     }
-    if (!skipPrune) {
-      const pruned = pruneSliverShells(cur || man);
-      if (pruned) {
-        if (cur && cur !== man) { try { cur.delete(); } catch (_) {} }
-        cur = pruned;
-      }
+    const pruned = pruneSliverShells(cur || man);
+    if (pruned) {
+      if (cur && cur !== man) { try { cur.delete(); } catch (_) {} }
+      cur = pruned;
     }
     if (cur) { simp = cur; target = cur; cur = null; }
   } catch (_) {
@@ -11500,7 +11344,7 @@ function creaseArraysFromManifold(man, creaseDeg, skipPrune) {
     if (vz < cMinZ) cMinZ = vz; if (vz > cMaxZ) cMaxZ = vz;
   }
   const cDiag = Number.isFinite(cMinX) ? (Math.hypot(cMaxX - cMinX, cMaxY - cMinY, cMaxZ - cMinZ) || 1) : 1;
-  const minCrossLen = Math.max(1e-20, Math.min(1e-12, cDiag * cDiag * 1e-14));
+  const minCrossLen = Math.min(1e-12, Math.max(1e-18, cDiag * cDiag * 1e-12));
   const fn = new Float64Array(nTri * 3), fa = new Float64Array(nTri);
   const validTri = new Uint8Array(nTri);
   const cnt = new Uint32Array(nv + 1);
@@ -11551,13 +11395,8 @@ function creaseArraysFromManifold(man, creaseDeg, skipPrune) {
       const l = Math.hypot(ax, ay, az);
       if (l > 1e-7 && Number.isFinite(l)) { ax /= l; ay /= l; az /= l; } else { ax = nx; ay = ny; az = nz; }
       const o = 9 * oi + 3 * k;
-      const vx = v[3 * vi], vy = v[3 * vi + 1], vz = v[3 * vi + 2];
-      outP[o] = Number.isFinite(vx) ? vx : 0;
-      outP[o + 1] = Number.isFinite(vy) ? vy : 0;
-      outP[o + 2] = Number.isFinite(vz) ? vz : 0;
-      outN[o] = Number.isFinite(ax) ? ax : 0;
-      outN[o + 1] = Number.isFinite(ay) ? ay : 1;
-      outN[o + 2] = Number.isFinite(az) ? az : 0;
+      outP[o] = v[3 * vi]; outP[o + 1] = v[3 * vi + 1]; outP[o + 2] = v[3 * vi + 2];
+      outN[o] = ax; outN[o + 1] = ay; outN[o + 2] = az;
     }
     oi++;
   }
@@ -11668,20 +11507,8 @@ self.onmessage = async (ev) => {
         return;
       }
 
-      self.postMessage({ type: 'progress', id, title: 'Limpando fragmentos…', sub: 'Removendo lascas e validando sólido', pct: 84 });
-      const prunedGrpMan = pruneSliverShells(resultMan);
-      if (prunedGrpMan && prunedGrpMan !== resultMan) {
-        if (!prunedGrpMan.isEmpty() && prunedGrpMan.numTri() > 0) {
-          if (resultMan !== unionMan && resultMan !== holesUnion && !solids.includes(resultMan)) {
-            try { resultMan.delete(); } catch (_) {}
-          }
-          resultMan = prunedGrpMan;
-        } else {
-          try { prunedGrpMan.delete(); } catch (_) {}
-        }
-      }
       self.postMessage({ type: 'progress', id, title: 'Otimizando malha final…', sub: 'Calculando normais suaves e simplificando faces coplanares', pct: 90 });
-      const res = creaseArraysFromManifold(resultMan, msg.creaseDeg || 42, true);
+      const res = creaseArraysFromManifold(resultMan, msg.creaseDeg || 42);
       if (!res) { self.postMessage({ type: 'result', id, empty: true }); return; }
       self.postMessage({ type: 'result', id, empty: false, positions: res.positions, normals: res.normals, triCount: res.triCount }, [res.positions.buffer, res.normals.buffer]);
       return;
@@ -11717,20 +11544,8 @@ self.onmessage = async (ev) => {
           return;
         }
       }
-      self.postMessage({ type: 'progress', id, title: 'Limpando fragmentos…', sub: 'Removendo lascas e validando sólido', pct: 86 });
-      const prunedIntMan = pruneSliverShells(resultMan);
-      if (prunedIntMan && prunedIntMan !== resultMan) {
-        if (!prunedIntMan.isEmpty() && prunedIntMan.numTri() > 0) {
-          if (resultMan !== solids[0]) {
-            try { resultMan.delete(); } catch (_) {}
-          }
-          resultMan = prunedIntMan;
-        } else {
-          try { prunedIntMan.delete(); } catch (_) {}
-        }
-      }
       self.postMessage({ type: 'progress', id, title: 'Otimizando malha final…', sub: 'Calculando normais suaves', pct: 92 });
-      const res = creaseArraysFromManifold(resultMan, msg.creaseDeg || 42, true);
+      const res = creaseArraysFromManifold(resultMan, msg.creaseDeg || 42);
       if (!res) { self.postMessage({ type: 'result', id, empty: true }); return; }
       self.postMessage({ type: 'result', id, empty: false, positions: res.positions, normals: res.normals, triCount: res.triCount }, [res.positions.buffer, res.normals.buffer]);
       return;
@@ -11784,13 +11599,13 @@ self.onmessage = async (ev) => {
           }
           if (wantLo && loValid) {
             const pLo = pruneSliverShells(loMan);
-            if (pLo && pLo !== loMan && !pLo.isEmpty() && pLo.numTri() > 0) { try { loMan.delete(); } catch (_) {} outMans.push({ man: pLo, kind: 'lo' }); }
-            else { if (pLo && pLo !== loMan) try { pLo.delete(); } catch (_) {} outMans.push({ man: loMan, kind: 'lo' }); }
+            if (pLo && !pLo.isEmpty() && pLo.numTri() > 0) { try { loMan.delete(); } catch (_) {} outMans.push({ man: pLo, kind: 'lo' }); }
+            else { if (pLo) try { pLo.delete(); } catch (_) {} outMans.push({ man: loMan, kind: 'lo' }); }
           } else if (loMan) try { loMan.delete(); } catch (_) {}
           if (wantHi && hiValid) {
             const pHi = pruneSliverShells(hiMan);
-            if (pHi && pHi !== hiMan && !pHi.isEmpty() && pHi.numTri() > 0) { try { hiMan.delete(); } catch (_) {} outMans.push({ man: pHi, kind: 'hi' }); }
-            else { if (pHi && pHi !== hiMan) try { pHi.delete(); } catch (_) {} outMans.push({ man: hiMan, kind: 'hi' }); }
+            if (pHi && !pHi.isEmpty() && pHi.numTri() > 0) { try { hiMan.delete(); } catch (_) {} outMans.push({ man: pHi, kind: 'hi' }); }
+            else { if (pHi) try { pHi.delete(); } catch (_) {} outMans.push({ man: hiMan, kind: 'hi' }); }
           } else if (hiMan) try { hiMan.delete(); } catch (_) {}
         } else {
           let rem = built.man.translate([0, 0, 0]);
@@ -11814,15 +11629,15 @@ self.onmessage = async (ev) => {
               const hiMan = pl.sign > 0 ? above : below;
               if (loMan && !loMan.isEmpty() && loMan.numTri() > 0) {
                 const pSl = pruneSliverShells(loMan);
-                if (pSl && pSl !== loMan && !pSl.isEmpty() && pSl.numTri() > 0) { try { loMan.delete(); } catch (_) {} outMans.push({ man: pSl, kind: 'slice', sliceIdx: k }); }
-                else { if (pSl && pSl !== loMan) try { pSl.delete(); } catch (_) {} outMans.push({ man: loMan, kind: 'slice', sliceIdx: k }); }
+                if (pSl && !pSl.isEmpty() && pSl.numTri() > 0) { try { loMan.delete(); } catch (_) {} outMans.push({ man: pSl, kind: 'slice', sliceIdx: k }); }
+                else { if (pSl) try { pSl.delete(); } catch (_) {} outMans.push({ man: loMan, kind: 'slice', sliceIdx: k }); }
               } else if (loMan) try { loMan.delete(); } catch (_) {}
               rem = hiMan;
             }
             if (rem && !rem.isEmpty() && rem.numTri() > 0) {
               const pEnd = pruneSliverShells(rem);
-              if (pEnd && pEnd !== rem && !pEnd.isEmpty() && pEnd.numTri() > 0) { try { rem.delete(); } catch (_) {} outMans.push({ man: pEnd, kind: 'slice', sliceIdx: planes.length }); }
-              else { if (pEnd && pEnd !== rem) try { pEnd.delete(); } catch (_) {} outMans.push({ man: rem, kind: 'slice', sliceIdx: planes.length }); }
+              if (pEnd && !pEnd.isEmpty() && pEnd.numTri() > 0) { try { rem.delete(); } catch (_) {} outMans.push({ man: pEnd, kind: 'slice', sliceIdx: planes.length }); }
+              else { if (pEnd) try { pEnd.delete(); } catch (_) {} outMans.push({ man: rem, kind: 'slice', sliceIdx: planes.length }); }
               rem = null;
             }
           } finally {
@@ -11830,7 +11645,6 @@ self.onmessage = async (ev) => {
           }
           if (outMans.length < 2) {
             for (const o of outMans) { try { o.man.delete(); } catch (_) {} }
-            outMans.length = 0;
             self.postMessage({ type: 'result', id, empty: true, parts: [] });
             return;
           }
@@ -11839,7 +11653,7 @@ self.onmessage = async (ev) => {
         const parts = [];
         const transfers = [];
         for (let i = 0; i < outMans.length; i++) {
-          const arr = creaseArraysFromManifold(outMans[i].man, creaseDeg, true);
+          const arr = creaseArraysFromManifold(outMans[i].man, creaseDeg);
           if (arr && arr.positions && arr.positions.length > 0) {
             parts.push({ kind: outMans[i].kind, sliceIdx: (typeof outMans[i].sliceIdx === 'number' ? outMans[i].sliceIdx : undefined), positions: arr.positions, normals: arr.normals, triCount: arr.triCount });
             transfers.push(arr.positions.buffer, arr.normals.buffer);
@@ -11867,23 +11681,10 @@ self.onmessage = async (ev) => {
     }
 
     function teardownWorker() {
-      if (worker) {
-        try {
-          worker.onmessage = null;
-          worker.onerror = null;
-          worker.onmessageerror = null;
-          worker.terminate();
-        } catch (_) {}
-        worker = null;
-      }
+      if (worker) { try { worker.terminate(); } catch (_) {} worker = null; }
       if (workerUrl) { try { URL.revokeObjectURL(workerUrl); } catch (_) {} workerUrl = null; }
       workerReady = false;
       workerInitPromise = null;
-      if (typeof initAbortFn === 'function') {
-        const abortFn = initAbortFn;
-        initAbortFn = null;
-        try { abortFn(false); } catch (_) {}
-      }
     }
 
     function isAvailable() {
@@ -11897,24 +11698,11 @@ self.onmessage = async (ev) => {
         typeof CSG.getWasmBytes === 'function';
     }
 
-    const INIT_TIMEOUT_MS = 15000;
-    const RUN_IDLE_TIMEOUT_MS = 25000;
-    const RUN_HARD_MAX_MS = 90000;
+    const INIT_TIMEOUT_MS = 12000;
+    const RUN_TIMEOUT_MS = 45000;
 
     function clearReqTimer(req) {
       if (req && req.timer) { clearTimeout(req.timer); req.timer = null; }
-      if (req && req.hardTimer) { clearTimeout(req.hardTimer); req.hardTimer = null; }
-    }
-    function armReqIdleTimer(req) {
-      if (req.timer) { clearTimeout(req.timer); req.timer = null; }
-      req.timer = setTimeout(() => {
-        if (activeReq !== req) return;
-        activeReq = null;
-        clearReqTimer(req);
-        console.warn('[ArestaCAD] Operação no Web Worker CSG excedeu o tempo limite de inatividade (' + (RUN_IDLE_TIMEOUT_MS / 1000) + 's).');
-        teardownWorker();
-        req.resolve({ fallback: true, reason: 'worker_timeout' });
-      }, RUN_IDLE_TIMEOUT_MS);
     }
 
     function ensureWorker() {
@@ -11934,10 +11722,9 @@ self.onmessage = async (ev) => {
         };
         initAbortFn = finishInit;
         initTimer = setTimeout(() => {
-          initFailCount++;
-          console.warn('[ArestaCAD] Web Worker Manifold expirou na inicialização (' + initFailCount + '/3); usando thread principal.');
+          console.warn('[ArestaCAD] Web Worker Manifold expirou na inicialização; usando thread principal.');
           teardownWorker();
-          if (initFailCount >= 3) disabled = true;
+          disabled = true;
           finishInit(false);
         }, INIT_TIMEOUT_MS);
         try {
@@ -11947,7 +11734,6 @@ self.onmessage = async (ev) => {
           worker.onmessage = (ev) => {
             const d = ev.data || {};
             if (d.type === 'ready') {
-              initFailCount = 0;
               workerReady = true;
               finishInit(true);
               return;
@@ -11961,7 +11747,6 @@ self.onmessage = async (ev) => {
             }
             if (!activeReq || d.id !== activeReq.id) return;
             if (d.type === 'progress') {
-              armReqIdleTimer(activeReq);
               if (activeReq.onProgress) activeReq.onProgress(d.title, d.sub, d.pct);
               return;
             }
@@ -11992,8 +11777,7 @@ self.onmessage = async (ev) => {
             if (!wasReady) { disabled = true; finishInit(false); }
             if (req) req.resolve({ fallback: true, reason: 'worker_error' });
           };
-          const wasmCopy = bytes.slice();
-          worker.postMessage({ type: 'init', wasmBinary: wasmCopy.buffer }, [wasmCopy.buffer]);
+          worker.postMessage({ type: 'init', wasmBinary: bytes.buffer }, [bytes.buffer]);
         } catch (err) {
           console.warn('[ArestaCAD] Falha ao criar Web Worker CSG:', err);
           teardownWorker();
@@ -12015,7 +11799,6 @@ self.onmessage = async (ev) => {
       const det = mesh.matrixWorld.determinant();
       if (!Number.isFinite(det) || Math.abs(det) < 1e-12) return null;
       const detNeg = det < 0;
-      const isAffine = (m[3] === 0 && m[7] === 0 && m[11] === 0 && m[15] === 1);
       let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
       let nonFiniteCount = 0;
       for (let i = 0; i < n; i++) {
@@ -12025,18 +11808,11 @@ self.onmessage = async (ev) => {
           pos[3 * i] = 0; pos[3 * i + 1] = 0; pos[3 * i + 2] = 0;
           continue;
         }
-        let wx, wy, wz;
-        if (isAffine) {
-          wx = m[0] * x + m[4] * y + m[8] * z + m[12];
-          wy = m[1] * x + m[5] * y + m[9] * z + m[13];
-          wz = m[2] * x + m[6] * y + m[10] * z + m[14];
-        } else {
-          const denom = m[3] * x + m[7] * y + m[11] * z + m[15];
-          const w = Math.abs(denom) > 1e-12 ? (1 / denom) : 1;
-          wx = (m[0] * x + m[4] * y + m[8] * z + m[12]) * w;
-          wy = (m[1] * x + m[5] * y + m[9] * z + m[13]) * w;
-          wz = (m[2] * x + m[6] * y + m[10] * z + m[14]) * w;
-        }
+        const denom = m[3] * x + m[7] * y + m[11] * z + m[15];
+        const w = Math.abs(denom) > 1e-12 ? (1 / denom) : 1;
+        const wx = (m[0] * x + m[4] * y + m[8] * z + m[12]) * w;
+        const wy = (m[1] * x + m[5] * y + m[9] * z + m[13]) * w;
+        const wz = (m[2] * x + m[6] * y + m[10] * z + m[14]) * w;
         if (Number.isFinite(wx) && Number.isFinite(wy) && Number.isFinite(wz)) {
           pos[3 * i] = wx; pos[3 * i + 1] = wy; pos[3 * i + 2] = wz;
           if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
@@ -12050,12 +11826,7 @@ self.onmessage = async (ev) => {
       if (nonFiniteCount > 0 || !Number.isFinite(minX)) return null;
       let idx = null;
       if (geom.index) {
-        const srcIdx = geom.index.array;
-        if (!srcIdx || srcIdx.length < 3) return null;
-        idx = Uint32Array.from(srcIdx);
-        for (let i = 0; i < idx.length; i++) {
-          if (idx[i] >= n) return null;
-        }
+        idx = Uint32Array.from(geom.index.array);
         if (detNeg) {
           for (let i = 0; i + 2 < idx.length; i += 3) { const tmp = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = tmp; }
         }
@@ -12084,30 +11855,27 @@ self.onmessage = async (ev) => {
         throw ce;
       }
       if (!ok || !worker) return { fallback: true, reason: 'unavailable' };
-      if (activeReq) return { fallback: true, reason: 'worker_busy' };
       const id = reqSeq++;
-      const _transferSet = new Set();
+      const transfers = [];
       for (const s of (payload.solids || [])) {
-        if (s && s.pos && s.pos.buffer) _transferSet.add(s.pos.buffer);
-        if (s && s.idx && s.idx.buffer) _transferSet.add(s.idx.buffer);
+        transfers.push(s.pos.buffer);
+        if (s.idx) transfers.push(s.idx.buffer);
       }
       for (const h of (payload.holes || [])) {
-        if (h && h.pos && h.pos.buffer) _transferSet.add(h.pos.buffer);
-        if (h && h.idx && h.idx.buffer) _transferSet.add(h.idx.buffer);
+        transfers.push(h.pos.buffer);
+        if (h.idx) transfers.push(h.idx.buffer);
       }
-      const transfers = Array.from(_transferSet);
       return new Promise((resolve, reject) => {
-        const req = { id, resolve, reject, onProgress, timer: null, hardTimer: null };
+        const req = { id, resolve, reject, onProgress, timer: null };
         activeReq = req;
-        armReqIdleTimer(req);
-        req.hardTimer = setTimeout(() => {
+        req.timer = setTimeout(() => {
           if (activeReq !== req) return;
           activeReq = null;
           clearReqTimer(req);
-          console.warn('[ArestaCAD] Operação no Web Worker CSG excedeu o tempo limite máximo (' + (RUN_HARD_MAX_MS / 1000) + 's).');
+          console.warn('[ArestaCAD] Operação no Web Worker CSG excedeu o tempo limite (' + (RUN_TIMEOUT_MS / 1000) + 's).');
           teardownWorker();
           resolve({ fallback: true, reason: 'worker_timeout' });
-        }, RUN_HARD_MAX_MS);
+        }, RUN_TIMEOUT_MS);
         try {
           worker.postMessage({ type, id, ...payload }, transfers);
         } catch (err) {
@@ -12133,7 +11901,7 @@ self.onmessage = async (ev) => {
       teardownWorker();
       const err = new Error('Operação cancelada pelo usuário');
       err.code = 'CANCELLED';
-      try { req.reject(err); } catch (_) {}
+      req.reject(err);
       return true;
     }
 
@@ -12171,7 +11939,7 @@ self.onmessage = async (ev) => {
     outGeom = finalGeom;
     outGeom.computeBoundingBox();
     const bb = outGeom.boundingBox;
-    if (!bb || bb.isEmpty() || !Number.isFinite(bb.min.x) || !Number.isFinite(bb.min.y) || !Number.isFinite(bb.min.z) || !Number.isFinite(bb.max.x) || !Number.isFinite(bb.max.y) || !Number.isFinite(bb.max.z)) {
+    if (!bb || bb.isEmpty() || !Number.isFinite(bb.min.x)) {
       _arestaDisposeGeomSafe(outGeom);
       throw new Error('Geometria resultante vazia');
     }
@@ -12184,7 +11952,7 @@ self.onmessage = async (ev) => {
 
     const stateSnap = serializeStateFast();
     const removeIds = new Set(itemsToRemove.map(it => it.id));
-    const childrenSnap = serializeListFast(itemsToRemove);
+    const childrenSnap = serializeListFast(stateSnap.filter(d => removeIds.has(d.id)));
     let grouped = null;
     try {
       for (const s of itemsToRemove) {
@@ -12213,7 +11981,6 @@ self.onmessage = async (ev) => {
       trimUndoStack();
       updateToolbarButtons();
       selectedIds.add(grouped.id);
-      if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear();
       updateSelectionUI();
       scheduleAutoSave();
       return grouped;
@@ -12222,7 +11989,6 @@ self.onmessage = async (ev) => {
         try { _arestaDisposeGeomSafe(outGeom); } catch (_) {}
         try { disposeSnapshotGeoms(childrenSnap); } catch (_) {}
       }
-      try { if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear(); } catch (_) {}
       try { restoreState(stateSnap); } catch (_) {}
       try { disposeSnapshotGeoms(stateSnap); } catch (_) {}
       throw commitErr;
@@ -12244,7 +12010,7 @@ self.onmessage = async (ev) => {
 
     const totalTris = sel.reduce((acc, s) => acc + countMeshTris(s.mesh), 0);
     const showProgress = totalTris >= 1500 || sel.length >= 4;
-    const useWorker = totalTris >= 500 || sel.length >= 3 || (totalTris >= 160 && sel.length >= 2);
+    const useWorker = totalTris >= 800 || sel.length >= 3;
     const t0 = performance.now();
 
     const partSolids = [];
@@ -12264,7 +12030,7 @@ self.onmessage = async (ev) => {
         await nextUiTick();
       }
       // Garante que o motor Manifold WASM terminou de inicializar antes de agrupar (com timeout seguro)
-      if ((CSG.state === 'loading' || CSG.state === 'idle') && typeof CSG.init === 'function') {
+      if (CSG.state === 'loading' && typeof CSG.init === 'function') {
         await Promise.race([CSG.init(), new Promise(r => setTimeout(r, 12000))]);
       }
 
@@ -12283,14 +12049,13 @@ self.onmessage = async (ev) => {
             trisSinceYield = 0;
           }
           const pl = CSGWorker.extractMeshPayload(solids[i].mesh);
-          if (!pl) {
-            throw new Error('Objeto inválido para agrupar (escala zerada ou vértices não finitos): ' + (solids[i].name || solids[i].id));
-          }
-          wSolids.push(pl);
-          if (pl.box) {
-            for (let a = 0; a < 3; a++) {
-              if (pl.box.min[a] < combinedSolidBox.min[a]) combinedSolidBox.min[a] = pl.box.min[a];
-              if (pl.box.max[a] > combinedSolidBox.max[a]) combinedSolidBox.max[a] = pl.box.max[a];
+          if (pl) {
+            wSolids.push(pl);
+            if (pl.box) {
+              for (let a = 0; a < 3; a++) {
+                if (pl.box.min[a] < combinedSolidBox.min[a]) combinedSolidBox.min[a] = pl.box.min[a];
+                if (pl.box.max[a] > combinedSolidBox.max[a]) combinedSolidBox.max[a] = pl.box.max[a];
+              }
             }
           }
           trisSinceYield += triEst;
@@ -12305,18 +12070,8 @@ self.onmessage = async (ev) => {
           for (let i = 0; i < holes.length; i++) {
             if (groupCancelled) { const ce = new Error('Operação cancelada pelo usuário'); ce.code = 'CANCELLED'; throw ce; }
             holes[i].mesh.updateMatrixWorld(true);
-            const hGeom = holes[i].mesh.geometry;
-            if (hGeom) {
-              if (!hGeom.boundingBox) hGeom.computeBoundingBox();
-              if (hGeom.boundingBox && !hGeom.boundingBox.isEmpty()) {
-                tmpHBox.copy(hGeom.boundingBox).applyMatrix4(holes[i].mesh.matrixWorld);
-              } else {
-                tmpHBox.setFromObject(holes[i].mesh);
-              }
-            } else {
-              tmpHBox.setFromObject(holes[i].mesh);
-            }
-            if (!tmpHBox.isEmpty() && !CSG.boxesOverlap(cBox3, tmpHBox, -1e-4)) continue;
+            tmpHBox.setFromObject(holes[i].mesh);
+            if (!CSG.boxesOverlap(cBox3, tmpHBox, -1e-4)) continue;
             const triEst = countMeshTris(holes[i].mesh);
             if (showProgress && i > 0 && (trisSinceYield >= 20000 || triEst > 12000)) {
               setCsgBusy(true, 'Furos…', `${i + 1}/${holes.length}`, cancelGroup);
@@ -12355,19 +12110,9 @@ self.onmessage = async (ev) => {
           outGeom = null;
           if (typeof _markRenderActive === 'function') _markRenderActive();
           const elapsed = performance.now() - t0;
-          let _grpOpenWarn = false;
-          try {
-            const _selG = getSelectedItems();
-            if (_selG.length && _selG[0].mesh && _selG[0].mesh.geometry) {
-              const _mh = meshHealthCheck(_selG[0].mesh.geometry);
-              if (!_mh.closed) _grpOpenWarn = true;
-            }
-          } catch (_) {}
-          showToast(_grpOpenWarn
-            ? 'Agrupado (aviso: malha aberta)'
-            : (elapsed > 800
-              ? `Agrupado (${(elapsed / 1000).toFixed(1).replace('.', ',')}s)`
-              : 'Formas agrupadas com sucesso!'));
+          showToast(elapsed > 800
+            ? `Agrupado (${(elapsed / 1000).toFixed(1).replace('.', ',')}s)`
+            : 'Formas agrupadas com sucesso!');
           return;
         }
         if (groupCancelled || wRes.reason === 'cancelled') {
@@ -12390,7 +12135,6 @@ self.onmessage = async (ev) => {
         err.code = 'NON_MANIFOLD_TOO_HEAVY';
         throw err;
       }
-      if (groupCancelled) { const ce = new Error('Operação cancelada pelo usuário'); ce.code = 'CANCELLED'; throw ce; }
 
       // Fallback / modelos pequenos na thread principal (com yields, progresso e cancelamento)
       for (let i = 0; i < solids.length; i++) {
@@ -12440,8 +12184,7 @@ self.onmessage = async (ev) => {
         }
       }
 
-      const _grpEmpty = !csgResult || (csgResult.man ? (csgResult.man.isEmpty() || csgResult.man.numTri() === 0) : (!csgResult.polygons || !csgResult.polygons.length));
-      if (_grpEmpty) {
+      if (!csgResult.polygons.length) {
         showToast('Sólido vazio');
         return;
       }
@@ -12449,18 +12192,6 @@ self.onmessage = async (ev) => {
       if (overlayShown) {
         setCsgBusy(true, 'Otimizando…', '');
         await nextUiTick();
-      }
-
-      if (csgResult.man) {
-        const _pMainGrp = _arestaPruneManifoldSliversMain(csgResult.man);
-        if (_pMainGrp && _pMainGrp !== csgResult.man) {
-          const _prevGrp = csgResult;
-          _prevGrp.man = null;
-          csgResult = CSG.MSolid.fromManifold(_pMainGrp);
-          if (_prevGrp && _prevGrp !== unionResult && !partSolids.includes(_prevGrp) && _prevGrp.dispose) {
-            try { _prevGrp.dispose(); } catch (_) {}
-          }
-        }
       }
 
       outGeom = csgResult.toGeometry();
@@ -12473,22 +12204,13 @@ self.onmessage = async (ev) => {
 
       commitGroupedResult(outGeom, sel, 'Grupo', solids[0].color);
       outGeom = null;
-      if (typeof _markRenderActive === 'function') _markRenderActive();
 
       const elapsed = performance.now() - t0;
-      let _grpMainOpenWarn = false;
-      try {
-        const _selGm = getSelectedItems();
-        if (_selGm.length && _selGm[0].mesh && _selGm[0].mesh.geometry) {
-          const _mhm = meshHealthCheck(_selGm[0].mesh.geometry);
-          if (!_mhm.closed) _grpMainOpenWarn = true;
-        }
-      } catch (_) {}
-      showToast(_grpMainOpenWarn
-        ? 'Agrupado (aviso: malha aberta)'
-        : (elapsed > 800
-          ? `Agrupado (${(elapsed / 1000).toFixed(1).replace('.', ',')}s)`
-          : 'Agrupado'));
+      if (elapsed > 800) {
+        showToast(`Agrupado (${(elapsed / 1000).toFixed(1).replace('.', ',')}s)`);
+      } else {
+        showToast('Agrupado');
+      }
     } catch (err) {
       if (outGeom) { try { outGeom.dispose(); } catch (_) {} outGeom = null; }
       if (err && err.code === 'CANCELLED') {
@@ -12503,7 +12225,7 @@ self.onmessage = async (ev) => {
       }
     } finally {
       if (csgResult && csgResult.dispose) csgResult.dispose();
-      if (unionResult && unionResult !== csgResult && !partSolids.includes(unionResult) && unionResult.dispose) unionResult.dispose();
+      if (unionResult && unionResult !== csgResult && unionResult.dispose) unionResult.dispose();
       for (const p of partSolids) { if (p && p !== csgResult && p.dispose) p.dispose(); }
       for (const h of holeSolids) { if (h && h.dispose) h.dispose(); }
       if (overlayShown || csgBusy) setCsgBusy(false);
@@ -12532,7 +12254,7 @@ self.onmessage = async (ev) => {
         overlayShown = true;
         await nextUiTick();
       }
-      if ((CSG.state === 'loading' || CSG.state === 'idle') && typeof CSG.init === 'function') {
+      if (CSG.state === 'loading' && typeof CSG.init === 'function') {
         await Promise.race([CSG.init(), new Promise(r => setTimeout(r, 12000))]);
       }
 
@@ -12591,22 +12313,7 @@ self.onmessage = async (ev) => {
         nextSolid.dispose && nextSolid.dispose();
         csgRes.dispose && csgRes.dispose();
         csgRes = inter;
-        const _intEmpty = !csgRes || (csgRes.man ? (csgRes.man.isEmpty() || csgRes.man.numTri() === 0) : (!csgRes.polygons || !csgRes.polygons.length));
-        if (_intEmpty) break;
-      }
-
-      if (!csgRes || (csgRes.man ? (csgRes.man.isEmpty() || csgRes.man.numTri() === 0) : (!csgRes.polygons || !csgRes.polygons.length))) {
-        showToast('Sem interseção');
-        return;
-      }
-      if (csgRes.man) {
-        const _pMainInt = _arestaPruneManifoldSliversMain(csgRes.man);
-        if (_pMainInt && _pMainInt !== csgRes.man) {
-          const _prevInt = csgRes;
-          _prevInt.man = null;
-          csgRes = CSG.MSolid.fromManifold(_pMainInt);
-          if (_prevInt && _prevInt.dispose) { try { _prevInt.dispose(); } catch (_) {} }
-        }
+        if (!csgRes.polygons.length) break;
       }
 
       outGeom = csgRes.toGeometry();
@@ -12688,25 +12395,8 @@ self.onmessage = async (ev) => {
     const groups = allGroups.filter(s => !s.locked);
     if (!groups.length) { showToast('Bloqueado'); return; }
 
-    const _estVisited = new WeakSet();
-    const _estNodeTris = (node, depth = 0) => {
-      if (!node || typeof node !== 'object' || depth > 12 || _estVisited.has(node)) return 0;
-      _estVisited.add(node);
-      let t = 0;
-      const cg = node.customGeom;
-      if (cg) {
-        if (cg.attributes && cg.attributes.position) t += Math.floor((cg.index ? cg.index.count : cg.attributes.position.count) / 3);
-        else if (cg.index && cg.index.length) t += Math.floor(cg.index.length / 3);
-        else if (cg.position && cg.position.length) t += Math.floor(cg.position.length / 9);
-      }
-      if (Array.isArray(node.groupChildren)) {
-        for (let ci = 0; ci < node.groupChildren.length; ci++) t += _estNodeTris(node.groupChildren[ci], depth + 1);
-      }
-      return t;
-    };
     const estChildren = groups.reduce((acc, g) => acc + (g.groupChildren ? g.groupChildren.length : 0), 0);
-    const estTris = groups.reduce((acc, g) => acc + (g.groupChildren ? g.groupChildren.reduce((t, c) => t + _estNodeTris(c, 0), 0) : 0), 0);
-    const showUngroupBusy = groups.length >= 2 || estChildren >= 8 || estTris >= 12000;
+    const showUngroupBusy = groups.length >= 2 || estChildren >= 8;
     if (showUngroupBusy) {
       setCsgBusy(true, 'Desagrupando…', `${estChildren} obj`, null, 15);
       await nextUiTick();
@@ -12768,13 +12458,9 @@ self.onmessage = async (ev) => {
         const baseInv = new THREE.Matrix4().makeTranslation(-origin.x, -origin.y, -origin.z);
         const delta = new THREE.Matrix4().multiplyMatrices(g.mesh.matrixWorld, baseInv);
 
-        let _ungroupTrisSinceYield = 0;
         for (let chIdx = 0; chIdx < children.length; chIdx++) {
           const ch = children[chIdx];
-          const _chTriEst = (ch && ch.customGeom && ch.customGeom.attributes && ch.customGeom.attributes.position) ? Math.floor(ch.customGeom.attributes.position.count / 3) : 0;
-          _ungroupTrisSinceYield += _chTriEst;
-          if ((showUngroupBusy && chIdx > 0 && (chIdx % 2 === 0 || children.length > 6)) || _ungroupTrisSinceYield >= 15000) {
-            _ungroupTrisSinceYield = 0;
+          if (showUngroupBusy && chIdx > 0 && chIdx % 4 === 0) {
             await nextUiTick();
           }
           const sx = (ch.scale && Number.isFinite(ch.scale.x) && Math.abs(ch.scale.x) > 1e-5) ? ch.scale.x : 1;
@@ -12836,15 +12522,15 @@ self.onmessage = async (ev) => {
                   Number.isFinite(euF.x) && Number.isFinite(euF.y) && Number.isFinite(euF.z)) {
                 ch.pos = { x: _arestaSnapCoord(pF.x), y: _arestaSnapCoord(pF.y), z: _arestaSnapCoord(pF.z) };
                 ch.rot = { x: _arestaSnapRot(euF.x), y: _arestaSnapRot(euF.y), z: _arestaSnapRot(euF.z) };
-                ch.scale = { x: _arestaSnapScale(scF.x), y: _arestaSnapScale(scF.y), z: _arestaSnapScale(scF.z) };
+                ch.scale = { x: _arestaClampMinScale(scF.x), y: _arestaClampMinScale(scF.y), z: _arestaClampMinScale(scF.z) };
               }
             }
           } else {
             const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
             m.decompose(p, q, sc);
-            sc.x = _arestaSnapScale(sc.x);
-            sc.y = _arestaSnapScale(sc.y);
-            sc.z = _arestaSnapScale(sc.z);
+            sc.x = _arestaClampMinScale(sc.x);
+            sc.y = _arestaClampMinScale(sc.y);
+            sc.z = _arestaClampMinScale(sc.z);
             const eu = new THREE.Euler().setFromQuaternion(q);
             if (Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z) &&
                 Number.isFinite(eu.x) && Number.isFinite(eu.y) && Number.isFinite(eu.z)) {
@@ -12889,7 +12575,6 @@ self.onmessage = async (ev) => {
       redoStack = [];
       undoStack.push(prevSnap);
       trimUndoStack();
-      if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear();
       updateToolbarButtons();
       updateSelectionUI();
       scheduleAutoSave();
@@ -12905,8 +12590,7 @@ self.onmessage = async (ev) => {
       console.error('[ArestaCAD] Erro ao concluir desagrupamento:', commitErr);
       showToast('Erro ao desagrupar');
     } finally {
-      if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear();
-      if (showUngroupBusy || csgBusy) setCsgBusy(false);
+      if (showUngroupBusy) setCsgBusy(false);
     }
   }
 
@@ -12924,19 +12608,9 @@ self.onmessage = async (ev) => {
       it.pos[axis] += (targetVal - curVal);
       it.mesh.position[axis] = it.pos[axis];
     }
-    for (const it of sel) {
-      if (!it || !it.mesh) continue;
-      if (!Number.isFinite(it.pos.x) || !Number.isFinite(it.pos.y) || !Number.isFinite(it.pos.z)) {
-        it.pos.x = Number.isFinite(it.pos.x) ? it.pos.x : 0;
-        it.pos.y = Number.isFinite(it.pos.y) ? it.pos.y : 0;
-        it.pos.z = Number.isFinite(it.pos.z) ? it.pos.z : 0;
-        it.mesh.position.set(it.pos.x, it.pos.y, it.pos.z);
-      }
-    }
     repeatState = null;
     rebuildGizmos();
     scheduleAutoSave();
-    if (typeof _markRenderActive === 'function') _markRenderActive();
     showToast('Alinhado');
   }
 
@@ -13082,7 +12756,6 @@ self.onmessage = async (ev) => {
       selectedIds.delete(it.id);
     }
     repeatState = null;
-    if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear();
     updateSelectionUI();
     showToast('Excluído');
   }
@@ -13672,7 +13345,6 @@ self.onmessage = async (ev) => {
       renderer.setClearColor(prevClearColor, prevClearAlpha);
       renderer.setSize(prevSize.x, prevSize.y, false);
 
-      if (shapeThumbCache.size >= 96) { const _oldKey = shapeThumbCache.keys().next().value; if (_oldKey !== undefined) shapeThumbCache.delete(_oldKey); }
       shapeThumbCache.set(key, dataUrl);
       return dataUrl;
     } catch (e) {
@@ -13790,12 +13462,10 @@ self.onmessage = async (ev) => {
       new THREE.RingGeometry(4.5, 6.0, 28).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
     );
-    const _tmpDropBox = new THREE.BoxGeometry(20, 20, 20);
     const boxWire = new THREE.LineSegments(
-      new THREE.EdgesGeometry(_tmpDropBox),
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(20, 20, 20)),
       new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.45 })
     );
-    _tmpDropBox.dispose();
     boxWire.position.y = 10;
     dropPreviewGroup.add(ring, boxWire);
     scene.add(dropPreviewGroup);
@@ -14037,25 +13707,10 @@ self.onmessage = async (ev) => {
       return;
     }
 
-    if (!Number.isSafeInteger(totalTris) || totalTris > 15000000) {
-      for (const item of baked) { try { item.g.dispose(); } catch (_) {} }
-      showToast('Modelo grande demais para exportar STL binário');
-      return;
-    }
     const bufferLen = 84 + totalTris * 50;
-    if (!Number.isSafeInteger(bufferLen) || bufferLen > 1073741824) {
-      for (const item of baked) { try { item.g.dispose(); } catch (_) {} }
-      showToast('Arquivo STL excede o limite de memória do navegador');
-      return;
-    }
-    let buf;
-    try { buf = new ArrayBuffer(bufferLen); } catch (_) {
-      for (const item of baked) { try { item.g.dispose(); } catch (_) {} }
-      showToast('Memória insuficiente para exportar STL');
-      return;
-    }
+    const buf = new ArrayBuffer(bufferLen);
     const dv = new DataView(buf);
-    const hdr = 'Exported from ArestaCAD v3.1.0 (exact watertight)';
+    const hdr = 'Exported from ArestaCAD v3.0.0 (exact watertight)';
     for (let i = 0; i < Math.min(80, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
 
     let offset = 84;
@@ -14076,7 +13731,7 @@ self.onmessage = async (ev) => {
         const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
         const nqx = e1y * e2z - e1z * e2y, nqy = e1z * e2x - e1x * e2z, nqz = e1x * e2y - e1y * e2x;
         const nLen = Math.hypot(nqx, nqy, nqz);
-        if (!Number.isFinite(nLen) || nLen < 1e-10) continue;
+        if (!Number.isFinite(nLen) || nLen < 1e-12) continue;
         a.set(ax, ay, az);
         b.set(bx, by, bz);
         c.set(cx, cy, cz);
@@ -14100,9 +13755,8 @@ self.onmessage = async (ev) => {
     if (validTris === 0) { showToast('Nenhum triângulo válido para exportar'); return; }
     dv.setUint32(80, validTris, true);
 
-    const finalBuf = validTris === totalTris ? buf : new Uint8Array(buf, 0, 84 + validTris * 50);
-    const _stlTitleEl = document.getElementById('projectTitle');
-    const title = ((_stlTitleEl && _stlTitleEl.value) || 'modelo').replace(/[^a-z0-9_-]/gi, '_') || 'modelo';
+    const finalBuf = validTris === totalTris ? buf : buf.slice(0, 84 + validTris * 50);
+    const title = (document.getElementById('projectTitle').value || 'modelo').replace(/[^a-z0-9_-]/gi, '_');
     downloadBlob(new Blob([finalBuf], { type: 'application/octet-stream' }), `${title}.stl`);
     document.getElementById('exportModal').classList.remove('open');
     showToast('STL exportado');
@@ -14112,7 +13766,7 @@ self.onmessage = async (ev) => {
     const solids = getExportSolids();
     if (!solids.length) { showToast('Cena vazia'); return; }
 
-    const lines = ['# ArestaCAD v3.1.0 OBJ Export (exact watertight)'];
+    const lines = ['# ArestaCAD v3.0.0 OBJ Export (exact watertight)'];
     let vOffset = 1;
     const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
     for (const it of solids) {
@@ -14171,9 +13825,7 @@ self.onmessage = async (ev) => {
         try { g.dispose(); } catch (_) {}
       }
     }
-    if (vOffset <= 1 || lines.length <= 2) { showToast('Nenhum triângulo válido para exportar'); return; }
-    const _objTitleEl = document.getElementById('projectTitle');
-    const title = ((_objTitleEl && _objTitleEl.value) || 'modelo').replace(/[^a-z0-9_-]/gi, '_') || 'modelo';
+    const title = (document.getElementById('projectTitle').value || 'modelo').replace(/[^a-z0-9_-]/gi, '_');
     downloadBlob(new Blob([lines.join('\n') + '\n'], { type: 'text/plain' }), `${title}.obj`);
     document.getElementById('exportModal').classList.remove('open');
     showToast('OBJ exportado');
@@ -14182,9 +13834,9 @@ self.onmessage = async (ev) => {
   function exportJSON() {
     try {
       const data = {
-        version: '9.0.0',
+        version: '5.2.0',
         gridUnitMm: 0.01,
-        title: (document.getElementById('projectTitle') && document.getElementById('projectTitle').value) || 'Projeto 3D',
+        title: document.getElementById('projectTitle').value,
         gridW, gridH,
         items: serializeState()
       };
@@ -14308,11 +13960,10 @@ self.onmessage = async (ev) => {
         const naX = nAttr.getX(i), naY = nAttr.getY(i), naZ = nAttr.getZ(i);
         const nbX = nAttr.getX(i + 1), nbY = nAttr.getY(i + 1), nbZ = nAttr.getZ(i + 1);
         const ncX = nAttr.getX(i + 2), ncY = nAttr.getY(i + 2), ncZ = nAttr.getZ(i + 2);
-        const _la = Math.hypot(naX, naY, naZ), _lb = Math.hypot(nbX, nbY, nbZ), _lc = Math.hypot(ncX, ncY, ncZ);
-        if (Number.isFinite(_la) && _la > 1e-8 &&
-            Number.isFinite(_lb) && _lb > 1e-8 &&
-            Number.isFinite(_lc) && _lc > 1e-8) {
-          cleanNorm.push(naX / _la, naY / _la, naZ / _la, nbX / _lb, nbY / _lb, nbZ / _lb, ncX / _lc, ncY / _lc, ncZ / _lc);
+        if (Number.isFinite(naX) && Number.isFinite(naY) && Number.isFinite(naZ) &&
+            Number.isFinite(nbX) && Number.isFinite(nbY) && Number.isFinite(nbZ) &&
+            Number.isFinite(ncX) && Number.isFinite(ncY) && Number.isFinite(ncZ)) {
+          cleanNorm.push(naX, naY, naZ, nbX, nbY, nbZ, ncX, ncY, ncZ);
         } else {
           const invL = 1 / Math.sqrt(areaSq);
           cleanNorm.push(nx * invL, ny * invL, nz * invL, nx * invL, ny * invL, nz * invL, nx * invL, ny * invL, nz * invL);
@@ -14339,10 +13990,7 @@ self.onmessage = async (ev) => {
     }
     out.computeBoundingBox();
     const bb = out.boundingBox;
-    if (bb && !bb.isEmpty() && Number.isFinite(bb.min.x) && Number.isFinite(bb.min.y) && Number.isFinite(bb.min.z) &&
-        Number.isFinite(bb.max.x) && Number.isFinite(bb.max.y) && Number.isFinite(bb.max.z)) {
-      out.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
-    }
+    out.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
     out.computeBoundingSphere();
     const diag = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) || 1;
     let stats = { nTri: (cleanPos.length / 9) | 0, droppedInvalid, droppedDegen, boundaryEdges: 0, nonManifoldEdges: 0, isClosedManifold: false, manifoldChecked: false };
@@ -15547,52 +15195,14 @@ self.onmessage = async (ev) => {
   const cutTiltA = document.getElementById('cutTiltA'), cutTiltB = document.getElementById('cutTiltB');
   const cutSlices = document.getElementById('cutSlices'), cutDropZ = document.getElementById('cutDropZ');
 
-  function cutItems() { return cutState ? cutState.ids.map(id => sceneItems.find(i => i.id === id)).filter(Boolean) : []; }
-  function refreshCutBounds(st) {
-    if (!st) return false;
-    const items = st.ids.map(id => sceneItems.find(i => i.id === id)).filter(Boolean);
-    if (!items.length) return false;
-    const box = new THREE.Box3();
-    const vTmp = new THREE.Vector3();
-    items.forEach(it => {
-      it.mesh.updateMatrixWorld(true);
-      const geom = it.mesh.geometry;
-      const pos = geom && geom.attributes && geom.attributes.position;
-      if (pos && pos.count > 0) {
-        const mw = it.mesh.matrixWorld;
-        if (pos.count <= 400000) {
-          let added = false;
-          for (let vi = 0; vi < pos.count; vi++) {
-            vTmp.fromBufferAttribute(pos, vi).applyMatrix4(mw);
-            if (Number.isFinite(vTmp.x) && Number.isFinite(vTmp.y) && Number.isFinite(vTmp.z)) {
-              box.expandByPoint(vTmp);
-              added = true;
-            }
-          }
-          if (added) return;
-        }
-        if (!geom.boundingBox) geom.computeBoundingBox();
-        if (geom.boundingBox && !geom.boundingBox.isEmpty()) {
-          box.union(geom.boundingBox.clone().applyMatrix4(mw));
-          return;
-        }
-      }
-      box.expandByObject(it.mesh);
-    });
-    if (box.isEmpty()) return false;
-    st.box = box;
-    return true;
-  }
+  function cutItems() { return cutState.ids.map(id => sceneItems.find(i => i.id === id)).filter(Boolean); }
   function cutRange() { const a = cutState.axis, b = cutState.box; return { min: b.min[a], max: b.max[a], L: b.max[a] - b.min[a] }; }
   function cutD() { const r = cutRange(); return CUT_AX[cutState.axis].sign > 0 ? cutState.c - r.min : r.max - cutState.c; }
   function cutSetD(d) {
     const r = cutRange();
-    if (!Number.isFinite(d) || !Number.isFinite(r.L) || r.L <= 0) return;
     const minOff = r.L > ARESTA_MIN_DIM * 2 ? ARESTA_MIN_DIM : 0;
-    d = Math.max(minOff, Math.min(r.L - minOff, d));
-    const rawC = CUT_AX[cutState.axis].sign > 0 ? r.min + d : r.max - d;
-    cutState.c = Math.max(_arestaSnapCoord(r.min + minOff), Math.min(_arestaSnapCoord(r.max - minOff), _arestaSnapCoord(rawC)));
-    if (cutNum) cutNum.dataset.dirty = '0';
+    d = Math.max(minOff, Math.min(r.L - minOff, _arestaSnapCoord(d)));
+    cutState.c = _arestaSnapCoord(CUT_AX[cutState.axis].sign > 0 ? r.min + d : r.max - d);
     cutSync();
   }
   function cutCenterPos() { cutSetD(cutRange().L / 2); }
@@ -15600,24 +15210,12 @@ self.onmessage = async (ev) => {
   function getCutPlaneCoords(st) {
     const r = { min: st.box.min[st.axis], max: st.box.max[st.axis], L: st.box.max[st.axis] - st.box.min[st.axis] };
     const n = Math.max(2, Math.min(10, Math.round(st.slices || 2)));
-    const minC = _arestaSnapCoord(r.min + (r.L > ARESTA_MIN_DIM * 2 ? ARESTA_MIN_DIM : 0));
-    const maxC = _arestaSnapCoord(r.max - (r.L > ARESTA_MIN_DIM * 2 ? ARESTA_MIN_DIM : 0));
-    if (n <= 2) {
-      const cSnapped = _arestaSnapCoord(Number.isFinite(st.c) ? st.c : (r.min + r.max) * 0.5);
-      return [Math.max(Math.min(minC, maxC), Math.min(Math.max(minC, maxC), cSnapped))];
-    }
+    if (n <= 2) return [st.c];
     const coords = [];
     const sgn = CUT_AX[st.axis].sign;
     for (let k = 1; k < n; k++) {
       const d = r.L * (k / n);
-      const ck = _arestaSnapCoord(sgn > 0 ? r.min + d : r.max - d);
-      if (!Number.isFinite(ck)) continue;
-      if (coords.length === 0 || Math.abs(ck - coords[coords.length - 1]) >= ARESTA_MIN_DIM) {
-        coords.push(ck);
-      }
-    }
-    if (!coords.length && Number.isFinite(r.min) && Number.isFinite(r.max)) {
-      coords.push(_arestaSnapCoord((r.min + r.max) * 0.5));
+      coords.push(_arestaSnapCoord(sgn > 0 ? r.min + d : r.max - d));
     }
     return coords;
   }
@@ -15625,12 +15223,8 @@ self.onmessage = async (ev) => {
   function getCutPlaneFrame(st, cOverride) {
     const a = st.axis;
     const ctr = st.box.getCenter(new THREE.Vector3());
-    if (!Number.isFinite(ctr.x)) ctr.x = 0;
-    if (!Number.isFinite(ctr.y)) ctr.y = 0;
-    if (!Number.isFinite(ctr.z)) ctr.z = 0;
     const P0 = ctr.clone();
-    const rawCoord = cOverride !== undefined ? cOverride : st.c;
-    P0[a] = _arestaSnapCoord(Number.isFinite(rawCoord) ? rawCoord : ctr[a]);
+    P0[a] = _arestaSnapCoord(cOverride !== undefined ? cOverride : st.c);
     const baseEuler = a === 'x' ? new THREE.Euler(0, Math.PI / 2, 0) : a === 'y' ? new THREE.Euler(-Math.PI / 2, 0, 0) : new THREE.Euler(0, 0, 0);
     const tA = Number.isFinite(st.tiltA) ? Math.max(-45, Math.min(45, st.tiltA)) : 0;
     const tB = Number.isFinite(st.tiltB) ? Math.max(-45, Math.min(45, st.tiltB)) : 0;
@@ -15641,16 +15235,10 @@ self.onmessage = async (ev) => {
       normal = a === 'x' ? new THREE.Vector3(1, 0, 0) : a === 'y' ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
     } else {
       const tiltEuler = new THREE.Euler((tA * Math.PI) / 180, (tB * Math.PI) / 180, 0, 'XYZ');
-      q = qBase.clone().multiply(new THREE.Quaternion().setFromEuler(tiltEuler)).normalize();
+      q = qBase.multiply(new THREE.Quaternion().setFromEuler(tiltEuler)).normalize();
       normal = new THREE.Vector3(0, 0, 1).applyQuaternion(q).normalize();
     }
-    if (!Number.isFinite(normal.lengthSq()) || normal.lengthSq() < 1e-12) normal.set(0, 1, 0); else normal.normalize();
-    if (Math.abs(normal.x) < 1e-12) normal.x = 0;
-    if (Math.abs(normal.y) < 1e-12) normal.y = 0;
-    if (Math.abs(normal.z) < 1e-12) normal.z = 0;
-    normal.normalize();
-    const _rawOff = normal.dot(P0);
-    const offset = Number.isFinite(_rawOff) ? (Object.is(_rawOff, -0) ? 0 : _rawOff) : 0;
+    const offset = normal.dot(P0);
     const toWorld = new THREE.Matrix4().compose(P0, q, new THREE.Vector3(1, 1, 1));
     const toLocal = toWorld.clone().invert();
     return { P0, q, normal, offset, toWorld, toLocal };
@@ -15663,11 +15251,6 @@ self.onmessage = async (ev) => {
     const triCount = idx ? idx.count : pos.count;
     const segs = [];
     let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
-    if (!localGeom.boundingBox) localGeom.computeBoundingBox();
-    const _secDiag = (localGeom.boundingBox && !localGeom.boundingBox.isEmpty())
-      ? localGeom.boundingBox.getSize(new THREE.Vector3()).length()
-      : 100;
-    const _Z_EPS = Math.max(1e-5, Math.min(2e-3, (_secDiag > 0 && Number.isFinite(_secDiag) ? _secDiag : 100) * 1e-6));
     const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
     for (let i = 0; i + 2 < triCount; i += 3) {
       va.fromBufferAttribute(pos, idx ? idx.getX(i) : i);
@@ -15675,30 +15258,17 @@ self.onmessage = async (ev) => {
       vc.fromBufferAttribute(pos, idx ? idx.getX(i + 2) : i + 2);
       const pts = [va, vb, vc];
       const cross = [];
-      let onCnt = 0;
       for (let e = 0; e < 3; e++) {
         const p0 = pts[e], p1 = pts[(e + 1) % 3];
-        const z0 = Math.abs(p0.z) <= _Z_EPS ? 0 : p0.z;
-        const z1 = Math.abs(p1.z) <= _Z_EPS ? 0 : p1.z;
-        if (z0 === 0) onCnt++;
-        if (z0 === 0 && z1 === 0) {
-          cross.push({ x: p0.x, y: p0.y }, { x: p1.x, y: p1.y });
-          if (p0.x < xMin) xMin = p0.x; if (p0.x > xMax) xMax = p0.x;
-          if (p0.y < yMin) yMin = p0.y; if (p0.y > yMax) yMax = p0.y;
-          if (p1.x < xMin) xMin = p1.x; if (p1.x > xMax) xMax = p1.x;
-          if (p1.y < yMin) yMin = p1.y; if (p1.y > yMax) yMax = p1.y;
-        } else if ((z0 <= 0 && z1 > 0) || (z1 <= 0 && z0 > 0)) {
-          const t = (0 - z0) / (z1 - z0);
+        if ((p0.z <= 0 && p1.z > 0) || (p1.z <= 0 && p0.z > 0)) {
+          const t = (0 - p0.z) / (p1.z - p0.z);
           const ix = p0.x + (p1.x - p0.x) * t;
           const iy = p0.y + (p1.y - p0.y) * t;
-          if (Number.isFinite(ix) && Number.isFinite(iy)) {
-            cross.push({ x: ix, y: iy });
-            if (ix < xMin) xMin = ix; if (ix > xMax) xMax = ix;
-            if (iy < yMin) yMin = iy; if (iy > yMax) yMax = iy;
-          }
+          cross.push({ x: ix, y: iy });
+          if (ix < xMin) xMin = ix; if (ix > xMax) xMax = ix;
+          if (iy < yMin) yMin = iy; if (iy > yMax) yMax = iy;
         }
       }
-      if (onCnt === 3) continue;
       if (cross.length === 2) {
         const dx = cross[1].x - cross[0].x, dy = cross[1].y - cross[0].y;
         if (dx * dx + dy * dy > 1e-8) segs.push([cross[0], cross[1]]);
@@ -15821,24 +15391,11 @@ self.onmessage = async (ev) => {
   }
 
   function cutSync() {
-    if (!cutState) return;
-    const _rClamp = cutRange();
-    if (Number.isFinite(_rClamp.L) && _rClamp.L > 0) {
-      const _minO = _rClamp.L > ARESTA_MIN_DIM * 2 ? ARESTA_MIN_DIM : 0;
-      const _loC = _arestaSnapCoord(_rClamp.min + _minO);
-      const _hiC = _arestaSnapCoord(_rClamp.max - _minO);
-      const _snC = _arestaSnapCoord(cutState.c);
-      cutState.c = Number.isFinite(_snC) ? Math.max(_loC, Math.min(_hiC, _snC)) : _arestaSnapCoord((_loC + _hiC) / 2);
-    } else {
-      cutState.c = _arestaSnapCoord(cutState.c);
-    }
-    cutState.tiltA = Number.isFinite(cutState.tiltA) ? Math.max(-45, Math.min(45, cutState.tiltA)) : 0;
-    cutState.tiltB = Number.isFinite(cutState.tiltB) ? Math.max(-45, Math.min(45, cutState.tiltB)) : 0;
     const r = cutRange(), d = cutD(), info = CUT_AX[cutState.axis];
     const multi = (cutState.slices || 2) > 2;
     document.getElementById('cutPosRow').style.opacity = multi ? '0.45' : '1';
     document.getElementById('cutPosRow').style.pointerEvents = multi ? 'none' : '';
-    cutSlider.min = 0; cutSlider.max = r.L; cutSlider.step = 0.01; cutSlider.value = d;
+    cutSlider.max = r.L; cutSlider.value = d;
     cutNum.value = Number(d.toFixed(2)).toString(); cutNum.max = r.L; cutNum.min = 0;
     cutNum.dataset.dirty = '0';
     cutLen.textContent = '/ ' + Number(r.L.toFixed(2)).toString() + ' mm';
@@ -15878,16 +15435,12 @@ self.onmessage = async (ev) => {
   function clearCutVisual() {
     if (_cutVisualRaf !== null) { cancelAnimationFrame(_cutVisualRaf); _cutVisualRaf = null; }
     while (cutGroup.children.length) { const c = cutGroup.children[0]; cutGroup.remove(c); disposeMesh(c); }
-    if (_cutSectionCache) _cutSectionCache.clear();
+    if (!cutState && _cutSectionCache.size) _cutSectionCache.clear();
   }
   function updateCutVisual() {
     if (_cutVisualRaf !== null) { cancelAnimationFrame(_cutVisualRaf); _cutVisualRaf = null; }
-    if (typeof _markRenderActive === 'function') _markRenderActive();
     while (cutGroup.children.length) { const c = cutGroup.children[0]; cutGroup.remove(c); disposeMesh(c); }
     if (!cutState) { _cutSectionCache.clear(); return; }
-    if (!refreshCutBounds(cutState)) { _cutSectionCache.clear(); return; }
-    cutState.tiltA = Number.isFinite(cutState.tiltA) ? Math.max(-45, Math.min(45, cutState.tiltA)) : 0;
-    cutState.tiltB = Number.isFinite(cutState.tiltB) ? Math.max(-45, Math.min(45, cutState.tiltB)) : 0;
     const a = cutState.axis, b = cutState.box, sz = b.getSize(new THREE.Vector3()), m = 14, col = CUT_AX[a].color;
     let w, h;
     if (a === 'x') { w = sz.z + m; h = sz.y + m; } else if (a === 'y') { w = sz.x + m; h = sz.z + m; } else { w = sz.x + m; h = sz.y + m; }
@@ -15915,8 +15468,7 @@ self.onmessage = async (ev) => {
         for (const it of items) {
           it.mesh.updateMatrixWorld(true);
           const mw = it.mesh.matrixWorld.elements;
-          const _gPosV = it.mesh.geometry.attributes && it.mesh.geometry.attributes.position ? `${it.mesh.geometry.attributes.position.count}:${it.mesh.geometry.attributes.position.version || 0}` : '0:0';
-          const secKey = `${it.id}|${a}|${coord.toFixed(4)}|${(cutState.tiltA || 0).toFixed(3)}|${(cutState.tiltB || 0).toFixed(3)}|${mw[0].toFixed(5)},${mw[1].toFixed(5)},${mw[2].toFixed(5)},${mw[4].toFixed(5)},${mw[5].toFixed(5)},${mw[6].toFixed(5)},${mw[8].toFixed(5)},${mw[9].toFixed(5)},${mw[10].toFixed(5)},${mw[12].toFixed(4)},${mw[13].toFixed(4)},${mw[14].toFixed(4)}|${it.mesh.geometry.uuid}|${_gPosV}`;
+          const secKey = `${it.id}|${a}|${coord.toFixed(3)}|${(cutState.tiltA || 0).toFixed(2)}|${(cutState.tiltB || 0).toFixed(2)}|${mw[0].toFixed(4)},${mw[1].toFixed(4)},${mw[2].toFixed(4)},${mw[4].toFixed(4)},${mw[5].toFixed(4)},${mw[6].toFixed(4)},${mw[8].toFixed(4)},${mw[9].toFixed(4)},${mw[10].toFixed(4)},${mw[12].toFixed(3)},${mw[13].toFixed(3)},${mw[14].toFixed(3)}|${it.mesh.geometry.uuid}`;
           aliveKeys.add(secKey);
           let sec = _cutSectionCache.get(secKey);
           if (sec === undefined) {
@@ -15938,7 +15490,7 @@ self.onmessage = async (ev) => {
             } finally {
               _arestaDisposeGeomSafe(lg);
             }
-            if (_cutSectionCache.size >= 32) {
+            if (_cutSectionCache.size >= 48) {
               const oldestKey = _cutSectionCache.keys().next().value;
               if (oldestKey !== undefined) _cutSectionCache.delete(oldestKey);
             }
@@ -15995,28 +15547,13 @@ self.onmessage = async (ev) => {
     if (!sel.length) { showToast('Selecione um modelo'); return; }
     alignMode = false; mirrorMode = false;
     const box = new THREE.Box3();
-    const _vTmpCut = new THREE.Vector3();
     sel.forEach(i => {
       i.mesh.updateMatrixWorld(true);
       const geom = i.mesh.geometry;
-      const pos = geom && geom.attributes && geom.attributes.position;
-      if (pos && pos.count > 0) {
-        const mw = i.mesh.matrixWorld;
-        // Compute tight world AABB from actual vertices (exact alignment even when rotated/tilted)
-        if (pos.count <= 400000) {
-          let addedAny = false;
-          for (let vi = 0; vi < pos.count; vi++) {
-            _vTmpCut.fromBufferAttribute(pos, vi).applyMatrix4(mw);
-            if (Number.isFinite(_vTmpCut.x) && Number.isFinite(_vTmpCut.y) && Number.isFinite(_vTmpCut.z)) {
-              box.expandByPoint(_vTmpCut);
-              addedAny = true;
-            }
-          }
-          if (addedAny) return;
-        }
+      if (geom && geom.attributes && geom.attributes.position && geom.attributes.position.count > 0) {
         if (!geom.boundingBox) geom.computeBoundingBox();
         if (geom.boundingBox && !geom.boundingBox.isEmpty()) {
-          box.union(geom.boundingBox.clone().applyMatrix4(mw));
+          box.union(geom.boundingBox.clone().applyMatrix4(i.mesh.matrixWorld));
           return;
         }
       }
@@ -16051,32 +15588,14 @@ self.onmessage = async (ev) => {
     if (!hit) return;
     const r = cutRange();
     const minOff = r.L > ARESTA_MIN_DIM * 2 ? ARESTA_MIN_DIM : 0;
-    const ax = cutState.axis;
-    const hitPt = hit.point.clone();
-    if (e.shiftKey) hitPt[ax] = snapVal(hitPt[ax]);
-    const hasTilt = Math.abs(cutState.tiltA || 0) > 1e-6 || Math.abs(cutState.tiltB || 0) > 1e-6;
-    let rawC = hitPt[ax];
-    if (hasTilt) {
-      const f = getCutPlaneFrame(cutState);
-      const nAx = f.normal[ax];
-      if (Math.abs(nAx) > 1e-4) {
-        const ctr = cutState.box.getCenter(new THREE.Vector3());
-        const otherDot = f.normal.dot(ctr) - nAx * ctr[ax];
-        rawC = (f.normal.dot(hitPt) - otherDot) / nAx;
-      }
-    }
-    const _minC = _arestaSnapCoord(r.min + minOff);
-    const _maxC = _arestaSnapCoord(r.max - minOff);
-    rawC = _arestaSnapCoord(rawC);
-    cutState.c = _arestaSnapCoord(Math.max(_minC, Math.min(_maxC, rawC)));
-    if (cutNum) cutNum.dataset.dirty = '0';
+    const rawC = _arestaSnapCoord(e.shiftKey ? snapVal(hit.point[cutState.axis]) : hit.point[cutState.axis]);
+    cutState.c = Math.max(r.min + minOff, Math.min(r.max - minOff, rawC));
     cutSync();
   }
 
   function clipGeometryByPlane(geom, ax, c, keepDir) {
     const ownsG = !!geom.index;
     const g = ownsG ? geom.toNonIndexed() : geom;
-    try {
     const pos = g.attributes.position;
     const norm = g.attributes.normal;
     g.computeBoundingBox();
@@ -16091,25 +15610,21 @@ self.onmessage = async (ev) => {
 
     const minTriAreaSq = Math.pow(Math.max(1e-6, diag * 1e-6), 4);
     const pushTri = (pa, pb, pc, na, nb, nc, addCutEdges = true) => {
-      // Collect cut-plane boundary edges BEFORE discarding sliver triangles so cap loops never develop gaps
-      if (addCutEdges) {
-        const ptsE = [pa, pb, pc];
-        for (let k = 0; k < 3; k++) {
-          const p0 = ptsE[k], p1 = ptsE[(k + 1) % 3];
-          if (Math.abs(p0[ax] - c) <= EPS && Math.abs(p1[ax] - c) <= EPS) {
-            const dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;
-            if (dx * dx + dy * dy + dz * dz > EPS * EPS * 0.25) {
-              cutEdges.push({ p0: p1, p1: p0 });
-            }
-          }
-        }
-      }
       const e1x = pb.x - pa.x, e1y = pb.y - pa.y, e1z = pb.z - pa.z;
       const e2x = pc.x - pa.x, e2y = pc.y - pa.y, e2z = pc.z - pa.z;
       const cx = e1y * e2z - e1z * e2y, cy = e1z * e2x - e1x * e2z, cz = e1x * e2y - e1y * e2x;
       if (cx * cx + cy * cy + cz * cz <= minTriAreaSq) return;
       outPos.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z, pc.x, pc.y, pc.z);
       outNorm.push(na.x, na.y, na.z, nb.x, nb.y, nb.z, nc.x, nc.y, nc.z);
+      if (addCutEdges) {
+        const pts = [pa, pb, pc];
+        for (let k = 0; k < 3; k++) {
+          const p0 = pts[k], p1 = pts[(k + 1) % 3];
+          if (Math.abs(p0[ax] - c) <= EPS && Math.abs(p1[ax] - c) <= EPS) {
+            cutEdges.push({ p0: p1, p1: p0 });
+          }
+        }
+      }
     };
 
     for (let i = 0; i + 2 < pos.count; i += 3) {
@@ -16127,14 +15642,7 @@ self.onmessage = async (ev) => {
       if (badTri) continue;
       const inCount = (ds[0] <= 0 ? 1 : 0) + (ds[1] <= 0 ? 1 : 0) + (ds[2] <= 0 ? 1 : 0);
       if (inCount === 0) continue;
-      if (ds[0] === 0 && ds[1] === 0 && ds[2] === 0) {
-        const fe1x = pts[1].x - pts[0].x, fe1y = pts[1].y - pts[0].y, fe1z = pts[1].z - pts[0].z;
-        const fe2x = pts[2].x - pts[0].x, fe2y = pts[2].y - pts[0].y, fe2z = pts[2].z - pts[0].z;
-        const fnx = fe1y * fe2z - fe1z * fe2y, fny = fe1z * fe2x - fe1x * fe2z, fnz = fe1x * fe2y - fe1y * fe2x;
-        const fdot = fnx * capN.x + fny * capN.y + fnz * capN.z;
-        if (fdot > 1e-12) pushTri(pts[0], pts[1], pts[2], nms[0], nms[1], nms[2], false);
-        continue;
-      }
+      if (ds[0] === 0 && ds[1] === 0 && ds[2] === 0) continue;
       if (inCount === 3) { pushTri(pts[0], pts[1], pts[2], nms[0], nms[1], nms[2], true); continue; }
 
       const clippedP = [], clippedN = [];
@@ -16213,45 +15721,15 @@ self.onmessage = async (ev) => {
     for (const [startId, list] of adj.entries()) {
       while (list.length > 0) {
         const nextId = list.pop();
-        const trailIds = [startId];
-        const trailIdx = new Map([[startId, 0]]);
+        const loop = [w2Verts[startId]];
         let prevId = startId, curId = nextId, guard = 0;
+        const visited = new Set([startId]);
         let closed = false;
         const maxLoopGuard = Math.max(50000, cutEdges.length * 2 + 16);
         while (curId !== startId && guard++ < maxLoopGuard) {
-          if (trailIdx.has(curId)) {
-            // Sub-loop simples (contato em figura-8 / vértice compartilhado): extrai sem descartar a tampa
-            const subStart = trailIdx.get(curId);
-            const subIds = trailIds.slice(subStart);
-            if (subIds.length >= 3) {
-              loops.push(subIds.map(id => w2Verts[id]));
-            }
-            for (let ri = trailIds.length - 1; ri > subStart; ri--) {
-              trailIdx.delete(trailIds[ri]);
-              trailIds.pop();
-            }
-            const nextListSub = adj.get(curId);
-            if (!nextListSub || !nextListSub.length) break;
-            if (nextListSub.length === 1) {
-              prevId = curId;
-              curId = nextListSub.pop();
-            } else {
-              const pPrev = w2Verts[prevId], pCur = w2Verts[curId];
-              const angIn = Math.atan2(pPrev.v - pCur.v, pPrev.u - pCur.u);
-              let bestIdx = 0, bestTurn = Infinity;
-              for (let ci = 0; ci < nextListSub.length; ci++) {
-                const pNxt = w2Verts[nextListSub[ci]];
-                let turn = Math.atan2(pNxt.v - pCur.v, pNxt.u - pCur.u) - angIn;
-                while (turn <= 0) turn += Math.PI * 2;
-                if (turn < bestTurn) { bestTurn = turn; bestIdx = ci; }
-              }
-              prevId = curId;
-              curId = nextListSub.splice(bestIdx, 1)[0];
-            }
-            continue;
-          }
-          trailIdx.set(curId, trailIds.length);
-          trailIds.push(curId);
+          if (visited.has(curId)) break;
+          visited.add(curId);
+          loop.push(w2Verts[curId]);
           const nextList = adj.get(curId);
           if (!nextList || !nextList.length) break;
           if (nextList.length === 1) {
@@ -16271,17 +15749,8 @@ self.onmessage = async (ev) => {
             curId = nextList.splice(bestIdx, 1)[0];
           }
         }
-        if (curId === startId) {
-          closed = true;
-        } else if (trailIds.length >= 3) {
-          const pEnd = w2Verts[curId], pStart = w2Verts[startId];
-          if (pEnd && pStart) {
-            const gdx = pEnd.u - pStart.u, gdy = pEnd.v - pStart.v;
-            const bridgeTol = Math.max(w2Tol * 4, EPS * 8);
-            if (gdx * gdx + gdy * gdy <= bridgeTol * bridgeTol) closed = true;
-          }
-        }
-        if (closed && trailIds.length >= 3) loops.push(trailIds.map(id => w2Verts[id]));
+        if (curId === startId) closed = true;
+        if (closed && loop.length >= 3) loops.push(loop);
       }
     }
 
@@ -16411,8 +15880,6 @@ self.onmessage = async (ev) => {
       for (const [ia, ib, ic] of faces) {
         const va = allV2[ia], vb = allV2[ib], vc = allV2[ic];
         if (!va || !vb || !vc) continue;
-        const capArea2 = Math.abs((vb.x - va.x) * (vc.y - va.y) - (vb.y - va.y) * (vc.x - va.x));
-        if (!Number.isFinite(capArea2) || capArea2 <= Math.max(1e-12, EPS * EPS * 0.05)) continue;
         const pa = new THREE.Vector3(), pb = new THREE.Vector3(), pc = new THREE.Vector3();
         pa[ax] = c; pa[uAx] = va.x; pa[vAx] = va.y;
         pb[ax] = c; pb[uAx] = vb.x; pb[vAx] = vb.y;
@@ -16445,9 +15912,6 @@ self.onmessage = async (ev) => {
       try { rawRes.computeVertexNormals(); rawRes.computeBoundingBox(); rawRes.computeBoundingSphere(); } catch (__) {}
     }
     return repaired;
-    } finally {
-      if (ownsG && g !== geom) { try { g.dispose(); } catch (_) {} }
-    }
   }
 
   function clipWorldGeometryByFrame(wg, frame, keepDir) {
@@ -16546,123 +16010,33 @@ self.onmessage = async (ev) => {
     }
   }
 
-  function _arestaPruneManifoldSliversMain(man) {
-    if (!man || man.isEmpty() || typeof man.decompose !== 'function') return man;
-    let parts = null;
-    try {
-      const triN = typeof man.numTri === 'function' ? man.numTri() : 0;
-      if (triN <= 0 || triN > 200000) return man;
-      parts = man.decompose();
-      if (!Array.isArray(parts) || parts.length <= 1) {
-        if (Array.isArray(parts)) for (const p of parts) { try { p.delete(); } catch (_) {} }
-        if (typeof man.removeDegenerates === 'function') {
-          try {
-            const mdSingle = man.removeDegenerates();
-            if (mdSingle && !mdSingle.isEmpty() && (typeof mdSingle.status !== 'function' || mdSingle.status() === 'NoError') && mdSingle.numTri() < triN) {
-              try { man.delete(); } catch (_) {}
-              return mdSingle;
-            }
-            if (mdSingle) { try { mdSingle.delete(); } catch (_) {} }
-          } catch (_) {}
-        }
-        return man;
-      }
-      let maxVol = 0;
-      const meta = parts.map(p => {
-        let vol = 0;
-        try {
-          const rv = Math.abs(p.volume());
-          vol = Number.isFinite(rv) ? rv : 0;
-        } catch (_) {}
-        if (vol > maxVol) maxVol = vol;
-        return { p, vol, tri: p.numTri() };
-      });
-      const minVol = Math.min(0.05, Math.max(1e-5, maxVol * 2e-6));
-      const keep = [];
-      let dropped = 0;
-      for (const m of meta) {
-        let isPaperSliver = false;
-        if (typeof m.p.boundingBox === 'function') {
-          try {
-            const bb = m.p.boundingBox();
-            const dx = bb.max[0] - bb.min[0], dy = bb.max[1] - bb.min[1], dz = bb.max[2] - bb.min[2];
-            if (!Number.isFinite(dx) || !Number.isFinite(dy) || !Number.isFinite(dz)) {
-              isPaperSliver = true;
-            } else {
-              const minDim = Math.min(dx, dy, dz);
-              const maxDim = Math.max(dx, dy, dz, 1e-6);
-              if (maxDim < 1e-4 || m.vol <= 0 || (minDim < 0.004 && (minDim / maxDim) < 8e-4) || (m.vol < minVol * 100 && minDim < 0.006 && (minDim / maxDim) < 1.2e-3)) isPaperSliver = true;
-            }
-          } catch (_) {}
-        }
-        if (m.tri >= 4 && m.vol >= minVol && !isPaperSliver) keep.push(m.p);
-        else { dropped++; try { m.p.delete(); } catch (_) {} }
-      }
-      if (dropped === 0 || keep.length === 0) {
-        for (const p of keep) { try { p.delete(); } catch (_) {} }
-        return man;
-      }
-      let out = null;
-      if (keep.length === 1) {
-        out = keep[0];
-      } else {
-        const M = CSG.manModule || null;
-        if (M && M.Manifold && typeof M.Manifold.union === 'function') {
-          out = M.Manifold.union(keep);
-        }
-        for (const p of keep) { try { p.delete(); } catch (_) {} }
-      }
-      if (out && (out.isEmpty() || (typeof out.status === 'function' && out.status() !== 'NoError'))) {
-        try { out.delete(); } catch (_) {}
-        out = null;
-      }
-      if (out && !out.isEmpty() && (typeof out.status !== 'function' || out.status() === 'NoError')) {
-        if (typeof out.removeDegenerates === 'function') {
-          try {
-            const md = out.removeDegenerates();
-            if (md && !md.isEmpty() && (typeof md.status !== 'function' || md.status() === 'NoError')) {
-              try { out.delete(); } catch (_) {}
-              out = md;
-            } else if (md) {
-              try { md.delete(); } catch (_) {}
-            }
-          } catch (_) {}
-        }
-        try { man.delete(); } catch (_) {}
-        return out;
-      }
-      if (out) try { out.delete(); } catch (_) {}
-      return man;
-    } catch (_) {
-      if (Array.isArray(parts)) for (const p of parts) { try { p.delete(); } catch (_) {} }
-      return man;
-    }
-  }
-
   async function applyCut() {
     if (!cutState) return;
-    const _parseCutF = (el, fb) => { const v = parseFloat(String((el && el.value) || '').replace(',', '.')); return Number.isFinite(v) ? v : fb; };
-    if (cutNum && cutNum.dataset && cutNum.dataset.dirty === '1' && (cutState.slices || 2) <= 2) {
-      const typed = _parseCutF(cutNum, NaN);
-      if (Number.isFinite(typed)) cutSetD(typed);
+    if (csgBusy) { showToast('Aguarde…'); return; }
+    // Sincroniza posição do corte SOMENTE se o usuário editou manualmente o campo numérico (evita deslocamento preview ↔ corte)
+    if (cutNum && cutNum.dataset.dirty === '1' && (cutState.slices || 2) <= 2) {
+      const parsedD = parseFloat(cutNum.value);
+      if (Number.isFinite(parsedD)) {
+        const rr = cutRange();
+        const minOff = rr.L > ARESTA_MIN_DIM * 2 ? ARESTA_MIN_DIM : 0;
+        const clampedD = Math.max(minOff, Math.min(rr.L - minOff, _arestaSnapCoord(parsedD)));
+        cutState.c = _arestaSnapCoord(CUT_AX[cutState.axis].sign > 0 ? rr.min + clampedD : rr.max - clampedD);
+      }
       cutNum.dataset.dirty = '0';
     }
-    if (csgBusy) { showToast('Aguarde…'); return; }
-    if (cutTiltA) cutState.tiltA = Math.max(-45, Math.min(45, _parseCutF(cutTiltA, 0)));
-    if (cutTiltB) cutState.tiltB = Math.max(-45, Math.min(45, _parseCutF(cutTiltB, 0)));
+    if (cutTiltA) cutState.tiltA = Math.max(-45, Math.min(45, parseFloat(cutTiltA.value) || 0));
+    if (cutTiltB) cutState.tiltB = Math.max(-45, Math.min(45, parseFloat(cutTiltB.value) || 0));
     if (cutSlices) cutState.slices = Math.max(2, Math.min(10, parseInt(cutSlices.value, 10) || 2));
     if (cutJointCount) cutState.jointCount = Math.max(1, Math.min(6, parseInt(cutJointCount.value, 10) || 1));
-    if (cutJointSize) cutState.jointSize = Math.max(1.5, Math.min(60, _parseCutF(cutJointSize, 6)));
-    if (cutJointDepth) cutState.jointDepth = Math.max(1.5, Math.min(60, _parseCutF(cutJointDepth, 6)));
-    if (cutJointTol) cutState.jointTol = Math.max(0, Math.min(2, _parseCutF(cutJointTol, 0)));
+    if (cutJointSize) cutState.jointSize = Math.max(1.5, Math.min(60, parseFloat(cutJointSize.value) || 6));
+    if (cutJointDepth) cutState.jointDepth = Math.max(1.5, Math.min(60, parseFloat(cutJointDepth.value) || 6));
+    if (cutJointTol) cutState.jointTol = Math.max(0, Math.min(2, parseFloat(cutJointTol.value) || 0));
     if (cutJointFlip) cutState.jointFlip = !!cutJointFlip.checked;
     if (cutDropZ) cutState.dropZ = !!cutDropZ.checked;
-    if (_cutVisualRaf !== null) { cancelAnimationFrame(_cutVisualRaf); _cutVisualRaf = null; }
-    refreshCutBounds(cutState);
-    const st = { ...cutState, box: cutState.box ? cutState.box.clone() : new THREE.Box3() };
+    const st = { ...cutState };
     const ax = st.axis, info = CUT_AX[ax], items = cutItems();
-    if (!items.length || !st.box || st.box.isEmpty()) { cancelCut(); return; }
-    const gap = st.keep === 'both' && cutSep.checked ? Math.max(0, _parseCutF(cutGap, 0)) : 0;
+    if (!items.length) { cancelCut(); return; }
+    const gap = st.keep === 'both' && cutSep.checked ? Math.max(0, parseFloat(cutGap.value) || 0) : 0;
     const coords = getCutPlaneCoords(st);
     cancelCut();
 
@@ -16674,7 +16048,7 @@ self.onmessage = async (ev) => {
 
     const made = [], removed = [];
     try {
-      if ((CSG.state === 'loading' || CSG.state === 'idle') && typeof CSG.init === 'function') {
+      if (CSG.state === 'loading' && typeof CSG.init === 'function') {
         await Promise.race([CSG.init(), new Promise(r => setTimeout(r, 12000))]);
       }
       if (st.jointType !== 'none' && CSG.state !== 'ready' && totalTris > (CSG.LEGACY_MAX_TRIS || 24000)) {
@@ -16747,36 +16121,14 @@ self.onmessage = async (ev) => {
                   const hiOk = hiMan && !hiMan.isEmpty() && hiMan.numTri() > 0;
                   if ((!wantLo || loOk) && (!wantHi || hiOk)) {
                     if (wantLo && loOk) {
-                      const loClean = _arestaPruneManifoldSliversMain(loMan);
-                      if (loClean && !loClean.isEmpty() && loClean.numTri() > 0) {
-                        let ls = null;
-                        try {
-                          ls = CSG.MSolid.fromManifold(loClean);
-                          const lgOut = ls.toGeometry(42);
-                          if (lgOut && lgOut.attributes && lgOut.attributes.position && lgOut.attributes.position.count >= 3) {
-                            localPieces.push({ geom: lgOut, label: info.lo, idx: 0 });
-                          } else if (lgOut) { _arestaDisposeGeomSafe(lgOut); }
-                        } finally {
-                          if (ls) { try { ls.dispose(); } catch (_) {} }
-                          else { try { loClean.delete(); } catch (_) {} }
-                        }
-                      } else if (loClean) { try { loClean.delete(); } catch (_) {} }
+                      const ls = CSG.MSolid.fromManifold(loMan);
+                      try { localPieces.push({ geom: ls.toGeometry(42), label: info.lo, idx: 0 }); }
+                      finally { ls.dispose(); }
                     } else if (loMan) { try { loMan.delete(); } catch (_) {} }
                     if (wantHi && hiOk) {
-                      const hiClean = _arestaPruneManifoldSliversMain(hiMan);
-                      if (hiClean && !hiClean.isEmpty() && hiClean.numTri() > 0) {
-                        let hs = null;
-                        try {
-                          hs = CSG.MSolid.fromManifold(hiClean);
-                          const hgOut = hs.toGeometry(42);
-                          if (hgOut && hgOut.attributes && hgOut.attributes.position && hgOut.attributes.position.count >= 3) {
-                            localPieces.push({ geom: hgOut, label: info.hi, idx: 1 });
-                          } else if (hgOut) { _arestaDisposeGeomSafe(hgOut); }
-                        } finally {
-                          if (hs) { try { hs.dispose(); } catch (_) {} }
-                          else { try { hiClean.delete(); } catch (_) {} }
-                        }
-                      } else if (hiClean) { try { hiClean.delete(); } catch (_) {} }
+                      const hs = CSG.MSolid.fromManifold(hiMan);
+                      try { localPieces.push({ geom: hs.toGeometry(42), label: info.hi, idx: 1 }); }
+                      finally { hs.dispose(); }
                     } else if (hiMan) { try { hiMan.delete(); } catch (_) {} }
                     pieceGeoms.push(...localPieces);
                     localPieces.length = 0;
@@ -16812,35 +16164,14 @@ self.onmessage = async (ev) => {
                     if (rem && !rem.isEmpty() && rem.numTri() > 0) { tmpParts.push({ man: rem, sliceIdx: frames.length }); rem = null; }
                     if (tmpParts.length >= 2) {
                       for (let pi = 0; pi < tmpParts.length; pi++) {
-                        const rawSlice = tmpParts[pi].man;
-                        tmpParts[pi].man = null;
-                        if (!rawSlice) continue;
-                        const cleanSlice = _arestaPruneManifoldSliversMain(rawSlice);
-                        if (cleanSlice && !cleanSlice.isEmpty() && cleanSlice.numTri() > 0) {
-                          let ps = null;
-                          try {
-                            ps = CSG.MSolid.fromManifold(cleanSlice);
-                            const sgOut = ps.toGeometry(42);
-                            if (sgOut && sgOut.attributes && sgOut.attributes.position && sgOut.attributes.position.count >= 3) {
-                              localPieces.push({ geom: sgOut, label: 'parte ' + (pi + 1), idx: tmpParts[pi].sliceIdx });
-                            } else if (sgOut) {
-                              _arestaDisposeGeomSafe(sgOut);
-                            }
-                          } finally {
-                            if (ps) { try { ps.dispose(); } catch (_) {} }
-                            else { try { cleanSlice.delete(); } catch (_) {} }
-                          }
-                        } else if (cleanSlice) {
-                          try { cleanSlice.delete(); } catch (_) {}
-                        }
+                        const ps = CSG.MSolid.fromManifold(tmpParts[pi].man);
+                        try { localPieces.push({ geom: ps.toGeometry(42), label: 'parte ' + (pi + 1), idx: tmpParts[pi].sliceIdx }); }
+                        finally { ps.dispose(); }
                       }
                       tmpParts.length = 0;
-                      if (localPieces.length >= 2) {
-                        pieceGeoms.push(...localPieces);
-                        localPieces.length = 0;
-                        return true;
-                      }
-                      return false;
+                      pieceGeoms.push(...localPieces);
+                      localPieces.length = 0;
+                      return true;
                     }
                   } finally {
                     if (rem) try { rem.delete(); } catch (_) {}
@@ -16883,15 +16214,13 @@ self.onmessage = async (ev) => {
                     const part = wRes.parts[pi];
                     const pg = buildGeometryFromWorkerResult(part);
                     const lbl = frames.length === 1 ? (part.kind === 'lo' ? info.lo : info.hi) : ('parte ' + (pi + 1));
-                    const partIdx = typeof part.sliceIdx === 'number' ? part.sliceIdx : (frames.length === 1 ? (part.kind === 'hi' ? 1 : 0) : pi);
-                    pieceGeoms.push({ geom: pg, label: lbl, idx: partIdx });
+                    pieceGeoms.push({ geom: pg, label: lbl, idx: (typeof part.sliceIdx === 'number' ? part.sliceIdx : pi) });
                   }
                 }
               } else {
                 if (wRes.reason === 'worker_timeout') {
-                  const te = new Error('Tempo limite excedido ao cortar. Otimize a malha e tente novamente.');
-                  te.code = 'CUT_TIMEOUT';
-                  throw te;
+                  showToast('Tempo limite excedido ao cortar. Otimize a malha e tente novamente.');
+                  return;
                 }
                 if (wRes.reason === 'cancelled' || cutCancelled) {
                   const er = new Error('Cancelado'); er.code = 'CANCELLED'; throw er;
@@ -17028,15 +16357,6 @@ self.onmessage = async (ev) => {
               }
               if (jointsAppliedOk) {
                 for (let i = 0; i < pieceGeoms.length; i++) {
-                  if (pieceCsgs[i] && pieceCsgs[i].man) {
-                    const _pJoint = _arestaPruneManifoldSliversMain(pieceCsgs[i].man);
-                    if (_pJoint && _pJoint !== pieceCsgs[i].man) {
-                      const _prevJ = pieceCsgs[i];
-                      _prevJ.man = null;
-                      pieceCsgs[i] = CSG.MSolid.fromManifold(_pJoint);
-                      if (_prevJ && _prevJ.dispose) { try { _prevJ.dispose(); } catch (_) {} }
-                    }
-                  }
                   const jg = pieceCsgs[i].toGeometry(42);
                   if (jg && jg.attributes && jg.attributes.position && jg.attributes.position.count > 0) {
                     pieceGeoms[i].geom.dispose();
@@ -17062,55 +16382,12 @@ self.onmessage = async (ev) => {
             if (!geom.attributes.position || geom.attributes.position.count === 0) { _arestaDisposeGeomSafe(geom); continue; }
             const pruned = _arestaPruneLooseFragments(geom);
             if (pruned && pruned !== geom) { _arestaDisposeGeomSafe(geom); geom = pruned; }
-            let cutCheck = validateAndSanitizeGeometry(geom, { tol: ARESTA_TOL, preserveExact: true });
-            if (!(cutCheck && cutCheck.valid && cutCheck.geom)) {
-              const strictCheck = validateAndSanitizeGeometry(geom, { tol: ARESTA_TOL, preserveExact: false });
-              if (strictCheck && strictCheck.valid && strictCheck.geom) cutCheck = strictCheck;
-            }
+            const cutCheck = validateAndSanitizeGeometry(geom, { tol: ARESTA_TOL, preserveExact: true });
             if (cutCheck && cutCheck.valid && cutCheck.geom) {
               if (cutCheck.geom !== geom) { _arestaDisposeGeomSafe(geom); geom = cutCheck.geom; }
             } else {
-              const _srcG = geom.index ? geom.toNonIndexed() : geom;
-              const _pAttr = _srcG.attributes && _srcG.attributes.position;
-              const _cleanPos = [];
-              if (_pAttr && _pAttr.count >= 12) {
-                if (!_srcG.boundingBox) _srcG.computeBoundingBox();
-                const _fbDiag = _srcG.boundingBox ? _srcG.boundingBox.getSize(new THREE.Vector3()).length() : 10;
-                const _fbMinCrossSq = Math.max(1e-18, Math.min(1e-10, _fbDiag * _fbDiag * 1e-14));
-                for (let ti = 0; ti + 2 < _pAttr.count; ti += 3) {
-                  const ax = _pAttr.getX(ti), ay = _pAttr.getY(ti), az = _pAttr.getZ(ti);
-                  const bx = _pAttr.getX(ti + 1), by = _pAttr.getY(ti + 1), bz = _pAttr.getZ(ti + 1);
-                  const cx = _pAttr.getX(ti + 2), cy = _pAttr.getY(ti + 2), cz = _pAttr.getZ(ti + 2);
-                  if (!Number.isFinite(ax) || !Number.isFinite(ay) || !Number.isFinite(az) ||
-                      !Number.isFinite(bx) || !Number.isFinite(by) || !Number.isFinite(bz) ||
-                      !Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(cz)) continue;
-                  const e1x = bx - ax, e1y = by - ay, e1z = bz - az;
-                  const e2x = cx - ax, e2y = cy - ay, e2z = cz - az;
-                  const nqx = e1y * e2z - e1z * e2y, nqy = e1z * e2x - e1x * e2z, nqz = e1x * e2y - e1y * e2x;
-                  const _areaSq = nqx * nqx + nqy * nqy + nqz * nqz;
-                  if (!Number.isFinite(_areaSq) || _areaSq <= _fbMinCrossSq) continue;
-                  _cleanPos.push(ax, ay, az, bx, by, bz, cx, cy, cz);
-                }
-              }
-              if (_srcG !== geom) _arestaDisposeGeomSafe(_srcG);
-              if (_cleanPos.length >= 12) {
-                let _repaired = new THREE.BufferGeometry();
-                _repaired.setAttribute('position', new THREE.Float32BufferAttribute(_cleanPos, 3));
-                _repaired.computeVertexNormals();
-                _repaired.computeBoundingBox();
-                _repaired.computeBoundingSphere();
-                const _fbPruned = _arestaPruneLooseFragments(_repaired);
-                if (_fbPruned && _fbPruned !== _repaired) { _arestaDisposeGeomSafe(_repaired); _repaired = _fbPruned; }
-                _arestaDisposeGeomSafe(geom);
-                geom = _repaired;
-                try {
-                  const _repH = meshHealthCheck(geom);
-                  if (!_repH.closed) showToast('Corte aplicado (aviso: malha aberta)');
-                } catch (_) {}
-              } else {
-                _arestaDisposeGeomSafe(geom);
-                continue;
-              }
+              _arestaDisposeGeomSafe(geom);
+              continue;
             }
             geom.computeBoundingBox();
             const bb = geom.boundingBox;
@@ -17185,7 +16462,6 @@ self.onmessage = async (ev) => {
         redoStack = [];
         undoStack.push(prevCutSnap);
         trimUndoStack();
-        if (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) _cutSectionCache.clear();
         updateToolbarButtons();
         updateSelectionUI();
         scheduleAutoSave();
@@ -17209,7 +16485,7 @@ self.onmessage = async (ev) => {
       for (const spec of made) { if (spec && spec.customGeom) try { _arestaDisposeGeomSafe(spec.customGeom); } catch (_) {} }
       if (err && err.code === 'CANCELLED') {
         showToast('Cancelado');
-      } else if (err && (err.code === 'NON_MANIFOLD_TOO_HEAVY' || err.code === 'CUT_TIMEOUT')) {
+      } else if (err && err.code === 'NON_MANIFOLD_TOO_HEAVY') {
         showToast(err.message);
       } else {
         console.error(err);
@@ -17229,7 +16505,7 @@ self.onmessage = async (ev) => {
   cutNum.addEventListener('input', () => {
     if (!cutState || (cutState.slices || 2) > 2) return;
     cutNum.dataset.dirty = '1';
-    const parsed = parseFloat(String(cutNum.value || '').replace(',', '.'));
+    const parsed = parseFloat(cutNum.value);
     if (!Number.isFinite(parsed)) return;
     const rr = cutRange();
     const minOff = rr.L > ARESTA_MIN_DIM * 2 ? ARESTA_MIN_DIM : 0;
@@ -17238,7 +16514,7 @@ self.onmessage = async (ev) => {
     cutSlider.value = clampedD;
     scheduleCutVisualUpdate();
   });
-  cutNum.addEventListener('change', () => { if (cutState) { cutNum.dataset.dirty = '0'; cutSetD(parseFloat(String(cutNum.value || '').replace(',', '.')) || 0); } });
+  cutNum.addEventListener('change', () => { if (cutState) { cutNum.dataset.dirty = '0'; cutSetD(parseFloat(cutNum.value) || 0); } });
   cutKeep.addEventListener('change', () => { if (cutState) { cutState.keep = cutKeep.value; cutSync(); } });
   document.querySelectorAll('#cutAxes .cut-ax').forEach(b => b.addEventListener('click', () => {
     if (!cutState) return;
@@ -17248,22 +16524,19 @@ self.onmessage = async (ev) => {
   cutJointType.addEventListener('change', () => { if (cutState) { cutState.jointType = cutJointType.value; cutSync(); } });
   cutJointCount.addEventListener('input', () => { if (cutState) { const v = parseInt(cutJointCount.value, 10); if (Number.isFinite(v)) { cutState.jointCount = Math.max(1, Math.min(6, v)); scheduleCutVisualUpdate(); } } });
   cutJointCount.addEventListener('change', () => { if (cutState) { cutState.jointCount = Math.max(1, Math.min(6, parseInt(cutJointCount.value, 10) || 1)); cutSync(); } });
-  const _parseCutLocaleNum = (el) => parseFloat(String((el && el.value) || '').replace(',', '.'));
-  cutJointSize.addEventListener('input', () => { if (cutState) { const v = _parseCutLocaleNum(cutJointSize); if (Number.isFinite(v)) { cutState.jointSize = Math.max(1.5, Math.min(60, v)); scheduleCutVisualUpdate(); } } });
-  cutJointSize.addEventListener('change', () => { if (cutState) { const v = _parseCutLocaleNum(cutJointSize); cutState.jointSize = Math.max(1.5, Math.min(60, Number.isFinite(v) ? v : 6)); cutSync(); } });
-  cutJointDepth.addEventListener('input', () => { if (cutState) { const v = _parseCutLocaleNum(cutJointDepth); if (Number.isFinite(v)) { cutState.jointDepth = Math.max(1.5, Math.min(60, v)); scheduleCutVisualUpdate(); } } });
-  cutJointDepth.addEventListener('change', () => { if (cutState) { const v = _parseCutLocaleNum(cutJointDepth); cutState.jointDepth = Math.max(1.5, Math.min(60, Number.isFinite(v) ? v : 6)); cutSync(); } });
-  cutJointTol.addEventListener('input', () => { if (cutState) { const v = _parseCutLocaleNum(cutJointTol); if (Number.isFinite(v)) { cutState.jointTol = Math.max(0, Math.min(2, v)); scheduleCutVisualUpdate(); } } });
-  cutJointTol.addEventListener('change', () => { if (cutState) { const v = _parseCutLocaleNum(cutJointTol); cutState.jointTol = Math.max(0, Math.min(2, Number.isFinite(v) ? v : 0)); cutSync(); } });
+  cutJointSize.addEventListener('input', () => { if (cutState) { const v = parseFloat(cutJointSize.value); if (Number.isFinite(v)) { cutState.jointSize = Math.max(1.5, Math.min(60, v)); scheduleCutVisualUpdate(); } } });
+  cutJointSize.addEventListener('change', () => { if (cutState) { cutState.jointSize = Math.max(1.5, Math.min(60, parseFloat(cutJointSize.value) || 6)); cutSync(); } });
+  cutJointDepth.addEventListener('input', () => { if (cutState) { const v = parseFloat(cutJointDepth.value); if (Number.isFinite(v)) { cutState.jointDepth = Math.max(1.5, Math.min(60, v)); scheduleCutVisualUpdate(); } } });
+  cutJointDepth.addEventListener('change', () => { if (cutState) { cutState.jointDepth = Math.max(1.5, Math.min(60, parseFloat(cutJointDepth.value) || 6)); cutSync(); } });
+  cutJointTol.addEventListener('input', () => { if (cutState) { const v = parseFloat(cutJointTol.value); if (Number.isFinite(v)) { cutState.jointTol = Math.max(0, Math.min(2, v)); scheduleCutVisualUpdate(); } } });
+  cutJointTol.addEventListener('change', () => { if (cutState) { cutState.jointTol = Math.max(0, Math.min(2, parseFloat(cutJointTol.value) || 0)); cutSync(); } });
   cutJointFlip.addEventListener('change', () => { if (cutState) { cutState.jointFlip = cutJointFlip.checked; cutSync(); } });
-  cutTiltA.addEventListener('input', () => { if (cutState) { const v = _parseCutLocaleNum(cutTiltA); if (Number.isFinite(v)) { cutState.tiltA = Math.max(-45, Math.min(45, v)); scheduleCutVisualUpdate(); } } });
-  cutTiltB.addEventListener('input', () => { if (cutState) { const v = _parseCutLocaleNum(cutTiltB); if (Number.isFinite(v)) { cutState.tiltB = Math.max(-45, Math.min(45, v)); scheduleCutVisualUpdate(); } } });
-  cutSlices.addEventListener('input', () => { if (cutState) { const v = parseInt(cutSlices.value, 10); if (Number.isFinite(v)) { cutState.slices = Math.max(2, Math.min(10, v)); const _m = cutState.slices > 2; const _pr = document.getElementById('cutPosRow'); if (_pr) { _pr.style.opacity = _m ? '0.45' : '1'; _pr.style.pointerEvents = _m ? 'none' : ''; } if (cutKeep) { cutKeep.options[0].textContent = _m ? cutState.slices + ' partes' : 'Ambas'; cutKeep.disabled = _m; if (_m) { cutState.keep = 'both'; cutKeep.value = 'both'; } } scheduleCutVisualUpdate(); } } });
-  cutSlices.addEventListener('change', () => { if (cutState) { cutState.slices = Math.max(2, Math.min(10, parseInt(cutSlices.value, 10) || 2)); cutSync(); } });
+  cutTiltA.addEventListener('input', () => { if (cutState) { cutState.tiltA = Math.max(-45, Math.min(45, parseFloat(cutTiltA.value) || 0)); scheduleCutVisualUpdate(); } });
+  cutTiltB.addEventListener('input', () => { if (cutState) { cutState.tiltB = Math.max(-45, Math.min(45, parseFloat(cutTiltB.value) || 0)); scheduleCutVisualUpdate(); } });
+  cutSlices.addEventListener('change', () => { if (cutState) { cutState.slices = Math.max(2, Math.min(10, parseInt(cutSlices.value) || 2)); cutSync(); } });
   cutDropZ.addEventListener('change', () => { if (cutState) { cutState.dropZ = cutDropZ.checked; } });
   document.getElementById('cutAdvReset').addEventListener('click', () => {
     if (!cutState) return;
-    if (cutNum) cutNum.dataset.dirty = '0';
     Object.assign(cutState, { jointType: 'none', jointCount: 2, jointSize: 6, jointDepth: 6, jointTol: 0.2, jointFlip: false, tiltA: 0, tiltB: 0, slices: 2, dropZ: false });
     cutSync();
   });
@@ -17508,12 +16781,9 @@ self.onmessage = async (ev) => {
     vcCam.lookAt(0, 0, 0);
     renderer.getViewport(_vcViewport);
     renderer.autoClear = false; renderer.setScissorTest(true);
-    try {
-      renderer.setViewport(x, y, r.width, r.height); renderer.setScissor(x, y, r.width, r.height);
-      renderer.clearDepth(); renderer.render(vcScene, vcCam);
-    } finally {
-      renderer.setScissorTest(false); renderer.setViewport(_vcViewport.x, _vcViewport.y, _vcViewport.z, _vcViewport.w); renderer.autoClear = true;
-    }
+    renderer.setViewport(x, y, r.width, r.height); renderer.setScissor(x, y, r.width, r.height);
+    renderer.clearDepth(); renderer.render(vcScene, vcCam);
+    renderer.setScissorTest(false); renderer.setViewport(_vcViewport.x, _vcViewport.y, _vcViewport.z, _vcViewport.w); renderer.autoClear = true;
   }
   function vcPick(e) {
     const r = vcEl.getBoundingClientRect();
@@ -17534,7 +16804,7 @@ self.onmessage = async (ev) => {
   let vcDrag = null;
   vcEl.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
-    e.preventDefault(); try { vcEl.setPointerCapture(e.pointerId); } catch (_) {} cancelAnimationFrame(camAnim);
+    e.preventDefault(); vcEl.setPointerCapture(e.pointerId); cancelAnimationFrame(camAnim);
     vcDrag = { x: e.clientX, y: e.clientY, th: camState.theta, ph: camState.phi, moved: false };
   });
   vcEl.addEventListener('pointermove', e => {
@@ -17572,33 +16842,14 @@ self.onmessage = async (ev) => {
   window.addEventListener('wheel', _markRenderActive, { passive: true });
   window.addEventListener('keydown', _markRenderActive, { passive: true });
   window.addEventListener('resize', _markRenderActive, { passive: true });
-  window.addEventListener('input', _markRenderActive, { passive: true });
-  window.addEventListener('change', _markRenderActive, { passive: true });
-  let _lastPtrMoveWakeTs = 0;
-  window.addEventListener('pointermove', () => {
-    const _tNow = performance.now();
-    if (_tNow - _lastPtrMoveWakeTs > 80) { _lastPtrMoveWakeTs = _tNow; _markRenderActive(); }
-  }, { passive: true });
-  const _cleanupCsgWorker = () => {
-    try { if (typeof CSGWorker !== 'undefined' && CSGWorker && typeof CSGWorker.teardown === 'function') CSGWorker.teardown(); } catch (_) {}
-  };
-  window.addEventListener('beforeunload', _cleanupCsgWorker);
-  window.addEventListener('pagehide', _cleanupCsgWorker);
   function animate() {
     _animateRafId = requestAnimationFrame(animate);
     if (document.hidden || webglContextLost || !webglAvailable) return;
     const _nowR = performance.now();
-    const _isBusyView = !!(interaction || vcDrag || camAnim || csgBusy || (_nowR - _lastActiveRenderTs < 1200));
-    if (!_isBusyView && (_nowR - _lastIdleFrameTs < 1000)) return;
+    const _isBusyView = !!(interaction || vcDrag || camAnim || cutState || csgBusy || (_nowR - _lastActiveRenderTs < 1200));
+    if (!_isBusyView && (_nowR - _lastIdleFrameTs < 250)) return;
     _lastIdleFrameTs = _nowR;
     try {
-      if (typeof camState !== 'undefined' && camState) {
-        let camFixed = false;
-        if (!Number.isFinite(camState.radius) || camState.radius <= 0.1 || camState.radius > 1e6) { camState.radius = 120; camFixed = true; }
-        if (!Number.isFinite(camState.theta)) { camState.theta = Math.PI / 4; camFixed = true; }
-        if (!Number.isFinite(camState.phi)) { camState.phi = Math.PI / 3; camFixed = true; }
-        if (camFixed && typeof updateCamera === 'function') updateCamera();
-      }
       renderer.render(scene, camera);
       renderViewCube();
     } catch (renderErr) {
@@ -17637,9 +16888,7 @@ self.onmessage = async (ev) => {
   function loadAllProjects() {
     try {
       const raw = _nativeGet(STORAGE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.filter(p => p && typeof p === 'object') : [];
+      return raw ? JSON.parse(raw) : [];
     } catch { return []; }
   }
 
@@ -17657,27 +16906,12 @@ self.onmessage = async (ev) => {
     } catch (e3) {}
     try {
       const keepOnlyRecent = list.slice(0, Math.min(4, list.length)).map(p => p && p.thumbnail ? { ...p, thumbnail: '' } : p);
-      if (_nativeSet(STORAGE_KEY, JSON.stringify(keepOnlyRecent))) {
-        if (list.length > 4 && typeof showToast === 'function') showToast('Armazenamento cheio: apenas os 4 projetos mais recentes foram mantidos.');
-        return true;
-      }
-    } catch (e4) {}
-    if (list.length > 1) {
-      try {
-        const keepLatest = [{ ...list[0], thumbnail: '' }];
-        if (_nativeSet(STORAGE_KEY, JSON.stringify(keepLatest))) {
-          if (typeof showToast === 'function') showToast('Armazenamento cheio: apenas o projeto atual foi mantido.');
-          return true;
-        }
-      } catch (e5) {}
-    }
-    console.warn('Storage full or unavailable');
-    if (typeof showToast === 'function') showToast('Aviso: armazenamento local cheio.');
+      if (_nativeSet(STORAGE_KEY, JSON.stringify(keepOnlyRecent))) return true;
+    } catch (e4) { console.warn('Storage full or unavailable', e4); }
     return false;
   }
 
   function captureThumbnail() {
-    if (webglContextLost || !webglAvailable || !renderer) return '';
     const prevVis = gizmoGroup.visible;
     try {
       gizmoGroup.visible = false;
@@ -17691,7 +16925,6 @@ self.onmessage = async (ev) => {
   }
 
   function captureIsolatedModelThumb(sel) {
-    if (webglContextLost || !webglAvailable || !renderer) return '';
     try {
       const selSet = new Set(sel.map(s => s.id));
       const box = new THREE.Box3();
@@ -17741,7 +16974,7 @@ self.onmessage = async (ev) => {
     const list = loadAllProjects();
     const _ptEl = document.getElementById('projectTitle'); const title = (_ptEl && _ptEl.value ? _ptEl.value.trim() : '') || 'Projeto 3D';
     const existingIdx = list.findIndex(p => p.id === currentProjectId);
-    const thumb = (withThumb && getSceneTriangleCount() <= 150000) ? captureThumbnail() : (existingIdx >= 0 ? list[existingIdx].thumbnail : '');
+    const thumb = withThumb ? captureThumbnail() : (existingIdx >= 0 ? list[existingIdx].thumbnail : '');
 
     let savedOk = false;
     try {
@@ -17749,7 +16982,7 @@ self.onmessage = async (ev) => {
         id: currentProjectId,
         title,
         gridW, gridH,
-        updatedAt: Number.isFinite(Date.now()) ? Date.now() : 0,
+        updatedAt: Date.now(),
         thumbnail: thumb,
         items: serializeState()
       };
@@ -17790,13 +17023,14 @@ self.onmessage = async (ev) => {
       badge.className = 'hidden md:inline-flex tk-status-pill text-sky-600 bg-sky-50 border border-sky-200';
       badge.textContent = 'Salvando';
     }
-    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    clearTimeout(saveTimer);
     const _scTris = getSceneTriangleCount();
     const delay = _scTris > 100000 ? 4000 : _scTris > 30000 ? 2000 : 600;
     saveTimer = setTimeout(() => {
       saveTimer = null;
       if (csgBusy || interaction) {
-        if (!saveTimer) saveTimer = setTimeout(() => { saveTimer = null; if (autoSaveEnabled) scheduleAutoSave(); }, 1500);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => { saveTimer = null; scheduleAutoSave(); }, 1200);
         return;
       }
       saveCurrentProjectNow(true);
@@ -17814,7 +17048,7 @@ self.onmessage = async (ev) => {
     setRuler(null);
     clearNotes();
     currentProjectId = proj.id;
-    const _openTitleEl = document.getElementById('projectTitle'); if (_openTitleEl) _openTitleEl.value = proj.title || 'Projeto 3D';
+    document.getElementById('projectTitle').value = proj.title || 'Projeto 3D';
     gridW = proj.gridW || 200;
     gridH = proj.gridH || 200;
     buildWorkplane();
@@ -17838,7 +17072,7 @@ self.onmessage = async (ev) => {
     if (currentProjectId && autoSaveEnabled) saveCurrentProjectNow(true);
     currentProjectId = 'proj_' + Date.now();
     const num = loadAllProjects().length + 1;
-    const _newTitleEl = document.getElementById('projectTitle'); if (_newTitleEl) _newTitleEl.value = `Projeto 3D #${num}`;
+    document.getElementById('projectTitle').value = `Projeto 3D #${num}`;
     for (const it of sceneItems) disposeItemResources(it);
     while (objectsGroup.children.length) { const c = objectsGroup.children[0]; objectsGroup.remove(c); disposeMesh(c); }
     sceneItems = [];
@@ -17906,7 +17140,7 @@ self.onmessage = async (ev) => {
       card.querySelectorAll('.open-proj').forEach(el => el.addEventListener('click', () => openProjectById(p.id)));
       card.querySelector('.dup-proj').addEventListener('click', () => {
         const all = loadAllProjects();
-        const copy = { ...p, id: 'proj_' + Date.now() + '_' + Math.floor(Math.random() * 1000), title: (p.title || 'Projeto 3D') + ' (Cópia)', updatedAt: Date.now() };
+        const copy = { ...p, id: 'proj_' + Date.now(), title: p.title + ' (Cópia)', updatedAt: Date.now() };
         all.unshift(copy);
         persistAllProjects(all);
         renderHomeProjects();
@@ -17948,7 +17182,7 @@ self.onmessage = async (ev) => {
       saveCurrentProjectNow(true);
       showToast('Auto on');
     } else {
-      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+      clearTimeout(saveTimer);
       showToast('Auto off');
     }
   });
@@ -18149,41 +17383,6 @@ self.onmessage = async (ev) => {
   }
   try { renderPixQR(); } catch (qrErr) { console.warn('[ArestaCAD] QR Pix indisponível:', qrErr); }
 
-  window.ArestaCAD_VERSION = '9.0.0';
-  window.ArestaCAD_HEALTH = () => ({
-    version: '9.0.0',
-    objects: sceneItems.length,
-    triangles: getSceneTriangleCount(),
-    csgState: typeof CSG !== 'undefined' && CSG ? CSG.state : 'unknown',
-    undoSteps: undoStack.length,
-    redoSteps: redoStack.length,
-    undoBytes: undoStack.reduce((a, s) => a + estimateSnapshotBytes(s), 0) + redoStack.reduce((a, s) => a + estimateSnapshotBytes(s), 0),
-    webglLost: !!webglContextLost,
-    csgBusy: !!csgBusy
-  });
-  window.ArestaCAD_healthCheck = function() {
-    let totalTris = 0, openCount = 0;
-    for (const it of sceneItems) {
-      if (it && it.mesh && it.mesh.geometry) {
-        totalTris += countMeshTris(it.mesh);
-        try {
-          if (typeof meshHealthCheck === 'function' && !meshHealthCheck(it.mesh.geometry).closed) openCount++;
-        } catch (_) {}
-      }
-    }
-    return {
-      version: window.ArestaCAD_VERSION,
-      csgState: typeof CSG !== 'undefined' ? CSG.state : 'unknown',
-      objects: sceneItems.length,
-      selected: selectedIds.size,
-      totalTris,
-      openMeshes: openCount,
-      undoDepth: undoStack.length,
-      redoDepth: redoStack.length,
-      cutSectionCacheSize: (typeof _cutSectionCache !== 'undefined' && _cutSectionCache) ? _cutSectionCache.size : 0,
-      webglContextLost: !!webglContextLost
-    };
-  };
   let _appInitialized = false;
   function _arestaInitApp() {
     if (_appInitialized) return;
