@@ -971,15 +971,113 @@ Check your Browserslist config to be sure that your targets are set up correctly
       border-color: #007AFF;
       box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.22);
     }
+    .p3d-canvas-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      display: inline-block;
+      line-height: 0;
+    }
     #p3dCanvas {
-      max-width: 100%;
-      max-height: 58vh;
-      width: auto;
-      height: auto;
       display: block;
       touch-action: none;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16);
       border-radius: 4px;
+      background: transparent;
+    }
+    #p3dCanvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .p3d-zoom-bar {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+    .p3d-zoom-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .p3d-zoom-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .p3d-zoom-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .p3d-zoom-readout {
+      min-width: 44px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+      padding: 0 4px;
+      border-radius: 6px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .p3d-zoom-readout:hover { background: #f1f5f9; }
+    .p3d-zoom-sep {
+      width: 1px;
+      height: 16px;
+      background: #cbd5e1;
+      margin: 0 2px;
+    }
+    .p3d-zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 5;
+      font-size: 10px;
+      font-weight: 600;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 3px 7px;
+      pointer-events: none;
+    }
+    .p3d-tool-btn.active-poly {
+      background: #7c3aed;
+      color: #fff;
+      border-color: #6d28d9;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+    }
+    .p3d-tool-btn.active-poly-mode {
+      background: #ede9fe;
+      color: #5b21b6;
+      border-color: #a78bfa;
+    }
+    .p3d-stage-panning,
+    .p3d-stage-panning #p3dCanvas {
+      cursor: grabbing !important;
     }
     #p3dBrushCursor {
       position: fixed;
@@ -1130,8 +1228,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       .p3d-canvas-stage {
         min-height: 260px;
       }
-      #p3dCanvas {
-        max-height: 40vh;
+      .p3d-zoom-hint {
+        display: none;
       }
     }
   </style>
@@ -1802,7 +1900,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <div class="flex items-center gap-2 min-w-0">
           <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           <h3 class="font-bold text-slate-800 text-sm truncate">Foto → 3D</h3>
-          <span class="hidden sm:inline text-[11px] text-slate-500">Selecione a cor do fundo ou pinte o objeto</span>
+          <span class="hidden sm:inline text-[11px] text-slate-500">Use zoom, remova o fundo ou selecione os cantos manualmente</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <label class="p3d-tool-btn cursor-pointer" title="Carregar outra foto">
@@ -1817,7 +1915,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div class="p3d-body">
         <!-- Interactive Canvas Stage -->
         <div id="p3dStage" class="p3d-canvas-stage">
-          <canvas id="p3dCanvas" width="480" height="360"></canvas>
+          <div id="p3dCanvasWrap" class="p3d-canvas-wrap">
+            <canvas id="p3dCanvas" width="480" height="360"></canvas>
+          </div>
+          <div id="p3dZoomBar" class="p3d-zoom-bar" aria-label="Controles de zoom">
+            <button id="p3dZoomOut" type="button" class="p3d-zoom-btn" title="Diminuir zoom (-)">−</button>
+            <button id="p3dZoomVal" type="button" class="p3d-zoom-readout" title="Clique para ajustar à tela (0)">100%</button>
+            <button id="p3dZoomIn" type="button" class="p3d-zoom-btn" title="Aumentar zoom (+)">+</button>
+            <span class="p3d-zoom-sep"></span>
+            <button id="p3dZoomFit" type="button" class="p3d-zoom-btn" title="Ajustar imagem à tela (0)">Ajustar</button>
+            <button id="p3dToolPan" type="button" class="p3d-zoom-btn" title="Arrastar para mover a imagem (ou segure Espaço)">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+              Mover
+            </button>
+          </div>
+          <div id="p3dZoomHint" class="p3d-zoom-hint">Roda: zoom · Espaço/Botão do meio: mover</div>
           <div id="p3dEmptyOverlay" class="p3d-empty-overlay">
             <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -1894,10 +2006,35 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
           </div>
 
-          <!-- 2. Pincel manual -->
+          <!-- 2. Seleção de cantos / campos (Polígono) -->
+          <div class="p3d-card border-violet-200/80 bg-violet-50/40">
+            <div class="p3d-card-title">
+              <span class="text-violet-900">2. Selecionar Cantos</span>
+              <span id="p3dPolyCount" class="font-mono text-[10px] text-violet-700 font-bold normal-case">0 pontos</span>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5 mb-2">
+              <button id="p3dToolPoly" type="button" class="p3d-tool-btn" title="Clique nos cantos do objeto/campo para criar uma seleção precisa sem remover o fundo">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 6 21 19 8 21 3 12 5 3"/><circle cx="5" cy="3" r="1.5" fill="currentColor"/><circle cx="19" cy="6" r="1.5" fill="currentColor"/><circle cx="21" cy="19" r="1.5" fill="currentColor"/><circle cx="8" cy="21" r="1.5" fill="currentColor"/><circle cx="3" cy="12" r="1.5" fill="currentColor"/></svg>
+                Selecionar cantos (Polígono)
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-1 mb-2">
+              <button id="p3dPolyModeReplace" type="button" class="p3d-tool-btn active-poly-mode px-1 text-[10px]" title="Usa apenas a área selecionada (ignora remoção de fundo)">Só seleção</button>
+              <button id="p3dPolyModeAdd" type="button" class="p3d-tool-btn px-1 text-[10px]" title="Adiciona este campo à área 3D atual">Adicionar</button>
+              <button id="p3dPolyModeSub" type="button" class="p3d-tool-btn px-1 text-[10px]" title="Recorta/apaga este campo da área 3D atual">Recortar</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="p3dPolyUndoPt" type="button" class="p3d-tool-btn px-1 text-[10.5px]" title="Remover o último canto adicionado" disabled>Voltar pt.</button>
+              <button id="p3dPolyClose" type="button" class="p3d-tool-btn bg-violet-700 text-white border-violet-700 hover:bg-violet-600 px-1 text-[10.5px]" title="Fechar polígono e aplicar na máscara 3D (Enter)" disabled>Aplicar</button>
+              <button id="p3dPolyClear" type="button" class="p3d-tool-btn px-1 text-[10.5px] text-rose-600" title="Descartar pontos em aberto (Esc)" disabled>Limpar</button>
+            </div>
+            <div id="p3dPolyHint" class="text-[10px] text-violet-800/90 mt-1.5 leading-snug">Clique nos cantos para contornar. Arraste um ponto para ajustar. Clique no 1º ponto ou duplo clique para fechar.</div>
+          </div>
+
+          <!-- 3. Pincel manual -->
           <div class="p3d-card">
             <div class="p3d-card-title">
-              <span>2. Retoque Manual</span>
+              <span>3. Retoque Manual</span>
               <label class="flex items-center gap-1 normal-case font-medium text-[10.5px] text-slate-600 cursor-pointer">
                 <input id="p3dHighlight" type="checkbox" class="accent-sky-600" checked /> Destacar 3D
               </label>
@@ -1924,10 +2061,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
           </div>
 
-          <!-- 3. Geração 3D -->
+          <!-- 4. Geração 3D -->
           <div class="p3d-card">
             <div class="p3d-card-title">
-              <span>3. Modelo 3D</span>
+              <span>4. Modelo 3D</span>
               <button id="p3dPickObjColor" type="button" class="text-[10px] font-semibold text-sky-600 hover:underline normal-case">Usar cor da foto</button>
             </div>
             <div class="grid grid-cols-3 gap-1 mb-2">
@@ -14059,9 +14196,25 @@ self.onmessage = async (ev) => {
   (function initPhoto3DModule() {
     const modal = document.getElementById('photo3dModal');
     const stage = document.getElementById('p3dStage');
+    const canvasWrap = document.getElementById('p3dCanvasWrap');
     const canvas = document.getElementById('p3dCanvas');
     const ctx = canvas.getContext('2d');
     const emptyOverlay = document.getElementById('p3dEmptyOverlay');
+    const zoomOutBtn = document.getElementById('p3dZoomOut');
+    const zoomInBtn = document.getElementById('p3dZoomIn');
+    const zoomValBtn = document.getElementById('p3dZoomVal');
+    const zoomFitBtn = document.getElementById('p3dZoomFit');
+    const toolPanBtn = document.getElementById('p3dToolPan');
+
+    const toolPolyBtn = document.getElementById('p3dToolPoly');
+    const polyCountEl = document.getElementById('p3dPolyCount');
+    const polyModeReplaceBtn = document.getElementById('p3dPolyModeReplace');
+    const polyModeAddBtn = document.getElementById('p3dPolyModeAdd');
+    const polyModeSubBtn = document.getElementById('p3dPolyModeSub');
+    const polyUndoPtBtn = document.getElementById('p3dPolyUndoPt');
+    const polyCloseBtn = document.getElementById('p3dPolyClose');
+    const polyClearBtn = document.getElementById('p3dPolyClear');
+    const polyHintEl = document.getElementById('p3dPolyHint');
     const brushCursor = document.getElementById('p3dBrushCursor');
     const fileInput = document.getElementById('p3dFileInput');
 
@@ -14156,12 +14309,30 @@ self.onmessage = async (ev) => {
     let mask = null; // Uint8Array length pW*pH (1 = 3D object, 0 = erased)
     let undoStack = [];
     let photoName = 'ObjetoFoto';
-    let tool = 'pick'; // 'pick' | 'erase' | 'draw'
+    let tool = 'pick'; // 'pick' | 'erase' | 'draw' | 'calib' | 'poly' | 'pan'
     let removeMode = 'flood'; // 'flood' | 'global'
     let geoMode = 'extrude'; // 'extrude' | 'relief' | 'inflate'
     let isDrawing = false;
     let lastPt = null;
     let renderScheduled = false;
+
+    // Zoom & pan state
+    let baseW = 480, baseH = 360;
+    let zoom = 1;
+    let panX = 0, panY = 0;
+    const MIN_ZOOM = 0.5;
+    const MAX_ZOOM = 10;
+    let isPanning = false;
+    let panStartClient = null;
+    let panStartOffset = null;
+    let spaceHeld = false;
+
+    // Manual polygon / corner selection state
+    let polyPoints = []; // [{x,y}] in image px
+    let polyHoverPt = null; // {x,y} in image px
+    let polyDragIdx = -1;
+    let polyHoverIdx = -1;
+    let polyMode = 'replace'; // 'replace' | 'add' | 'sub'
 
     function hexToRgb(hex) {
       const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '#ffffff');
@@ -14173,18 +14344,193 @@ self.onmessage = async (ev) => {
       return '#' + h(r) + h(g) + h(b);
     }
 
+    function computeBaseFitSize() {
+      const sw = stage.clientWidth || 520;
+      const sh = stage.clientHeight || 380;
+      const pad = 16;
+      const availW = Math.max(80, sw - pad * 2);
+      const availH = Math.max(80, sh - pad * 2);
+      const iw = pW || 480;
+      const ih = pH || 360;
+      const s = Math.min(availW / iw, availH / ih);
+      baseW = Math.max(24, Math.round(iw * s));
+      baseH = Math.max(24, Math.round(ih * s));
+    }
+
+    function applyViewportTransform() {
+      if (!canvasWrap) return;
+      canvas.style.width = baseW + 'px';
+      canvas.style.height = baseH + 'px';
+      canvasWrap.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      canvas.classList.toggle('pixelated', zoom >= 2.2);
+      if (zoomValBtn) zoomValBtn.textContent = `${Math.round(zoom * 100)}%`;
+      scheduleRender();
+    }
+
+    function clampPan() {
+      const sw = stage.clientWidth || 520;
+      const sh = stage.clientHeight || 380;
+      const cw = baseW * zoom;
+      const ch = baseH * zoom;
+      const margin = 48;
+      if (cw <= sw) {
+        panX = (sw - cw) * 0.5;
+      } else {
+        panX = Math.max(sw - cw - margin, Math.min(margin, panX));
+      }
+      if (ch <= sh) {
+        panY = (sh - ch) * 0.5;
+      } else {
+        panY = Math.max(sh - ch - margin, Math.min(margin, panY));
+      }
+    }
+
+    function fitZoom() {
+      computeBaseFitSize();
+      zoom = 1;
+      const sw = stage.clientWidth || 520;
+      const sh = stage.clientHeight || 380;
+      panX = (sw - baseW) * 0.5;
+      panY = (sh - baseH) * 0.5;
+      applyViewportTransform();
+    }
+
+    function setZoomAt(newZoom, clientX, clientY) {
+      const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+      if (Math.abs(clamped - zoom) < 1e-4) return;
+      const stageRect = stage.getBoundingClientRect();
+      const sx = (clientX !== undefined) ? (clientX - stageRect.left) : stageRect.width * 0.5;
+      const sy = (clientY !== undefined) ? (clientY - stageRect.top) : stageRect.height * 0.5;
+      const worldX = (sx - panX) / zoom;
+      const worldY = (sy - panY) / zoom;
+      zoom = clamped;
+      panX = sx - worldX * zoom;
+      panY = sy - worldY * zoom;
+      clampPan();
+      applyViewportTransform();
+    }
+
+    function updatePolyUI() {
+      const n = polyPoints.length;
+      if (polyCountEl) polyCountEl.textContent = `${n} ${n === 1 ? 'ponto' : 'pontos'}`;
+      if (polyUndoPtBtn) polyUndoPtBtn.disabled = n === 0;
+      if (polyCloseBtn) polyCloseBtn.disabled = n < 3;
+      if (polyClearBtn) polyClearBtn.disabled = n === 0;
+      if (polyHintEl) {
+        if (n === 0) {
+          polyHintEl.textContent = 'Clique nos cantos para contornar. Use zoom para precisão máxima.';
+        } else if (n < 3) {
+          polyHintEl.textContent = `Adicione pelo menos ${3 - n} ${3 - n === 1 ? 'canto' : 'cantos'} para fechar o campo.`;
+        } else {
+          polyHintEl.textContent = 'Clique no 1º ponto, dê duplo clique ou clique em "Aplicar" (Enter). Arraste pontos para ajustar.';
+        }
+      }
+    }
+
+    function setPolyMode(m) {
+      polyMode = m;
+      if (polyModeReplaceBtn) polyModeReplaceBtn.classList.toggle('active-poly-mode', m === 'replace');
+      if (polyModeAddBtn) polyModeAddBtn.classList.toggle('active-poly-mode', m === 'add');
+      if (polyModeSubBtn) polyModeSubBtn.classList.toggle('active-poly-mode', m === 'sub');
+    }
+
+    function pointInPolygon(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x, yi = pts[i].y;
+        const xj = pts[j].x, yj = pts[j].y;
+        const intersect = ((yi > py) !== (yj > py)) &&
+          (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function applyPolygonSelection() {
+      if (!mask || !pW || !pH) return;
+      if (polyPoints.length < 3) {
+        if (typeof showToast === 'function') showToast('Marque pelo menos 3 cantos para aplicar a seleção');
+        return;
+      }
+      const pts = polyPoints.slice();
+      pushMaskUndo();
+
+      let minX = pW, maxX = -1, minY = pH, maxY = -1;
+      for (const p of pts) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      const x0 = Math.max(0, Math.floor(minX));
+      const x1 = Math.min(pW - 1, Math.ceil(maxX));
+      const y0 = Math.max(0, Math.floor(minY));
+      const y1 = Math.min(pH - 1, Math.ceil(maxY));
+
+      if (polyMode === 'replace') {
+        mask.fill(0);
+        for (let y = y0; y <= y1; y++) {
+          const row = y * pW;
+          for (let x = x0; x <= x1; x++) {
+            if (pointInPolygon(x + 0.5, y + 0.5, pts)) mask[row + x] = 1;
+          }
+        }
+      } else if (polyMode === 'add') {
+        for (let y = y0; y <= y1; y++) {
+          const row = y * pW;
+          for (let x = x0; x <= x1; x++) {
+            if (pointInPolygon(x + 0.5, y + 0.5, pts)) mask[row + x] = 1;
+          }
+        }
+      } else {
+        for (let y = y0; y <= y1; y++) {
+          const row = y * pW;
+          for (let x = x0; x <= x1; x++) {
+            if (pointInPolygon(x + 0.5, y + 0.5, pts)) mask[row + x] = 0;
+          }
+        }
+      }
+
+      polyPoints = [];
+      polyHoverPt = null;
+      polyHoverIdx = -1;
+      polyDragIdx = -1;
+      updatePolyUI();
+      scheduleRender();
+      if (typeof showToast === 'function') {
+        const msg = polyMode === 'replace'
+          ? 'Seleção aplicada! Só a área dos cantos será gerada em 3D.'
+          : (polyMode === 'add' ? 'Campo adicionado à área 3D!' : 'Campo recortado da área 3D!');
+        showToast(msg);
+      }
+    }
+
+    function getCanvasCursorForTool(t) {
+      if (spaceHeld || t === 'pan') return 'grab';
+      if (t === 'pick' || t === 'calib' || t === 'poly') return 'crosshair';
+      return 'none';
+    }
+
     function setTool(t) {
       tool = t;
       toolPickBtn.classList.toggle('active', t === 'pick');
       toolEraseBtn.classList.toggle('active-erase', t === 'erase');
       toolDrawBtn.classList.toggle('active-draw', t === 'draw');
       if (calibManualBtn) calibManualBtn.classList.toggle('active-calib', t === 'calib');
-      canvas.style.cursor = (t === 'pick' || t === 'calib') ? 'crosshair' : 'none';
-      if (t === 'pick' || t === 'calib') brushCursor.style.display = 'none';
+      if (toolPolyBtn) toolPolyBtn.classList.toggle('active-poly', t === 'poly');
+      if (toolPanBtn) toolPanBtn.classList.toggle('active', t === 'pan');
+      canvas.style.cursor = getCanvasCursorForTool(t);
+      if (t === 'pick' || t === 'calib' || t === 'poly' || t === 'pan') brushCursor.style.display = 'none';
       if (t !== 'calib' && manualCorners.length) {
         manualCorners = [];
         scheduleRender();
       }
+      if (t !== 'poly') {
+        polyHoverPt = null;
+        polyHoverIdx = -1;
+        polyDragIdx = -1;
+      }
+      scheduleRender();
     }
 
     function setRemoveMode(m) {
@@ -14227,8 +14573,15 @@ self.onmessage = async (ev) => {
       if (name) photoName = name;
       calib = { active: false, mode: 'none', corners: [], rotation: 0, score: 0, mmPerPx: 0, markerSizeMm: getCalibSizeMm() };
       manualCorners = [];
+      polyPoints = [];
+      polyHoverPt = null;
+      polyHoverIdx = -1;
+      polyDragIdx = -1;
+      updatePolyUI();
       updateCalibUI();
       emptyOverlay.classList.add('hidden');
+      fitZoom();
+      requestAnimationFrame(fitZoom);
       scheduleRender();
     }
 
@@ -15036,6 +15389,71 @@ self.onmessage = async (ev) => {
         ctx.restore();
       }
 
+      // Draw manual polygon corner selection overlay (zoom-compensated stroke/handles)
+      if (polyPoints.length > 0) {
+        const rectNow = canvas.getBoundingClientRect();
+        const dispScale = Math.max(0.25, (rectNow.width || baseW * zoom || pW) / Math.max(1, pW));
+        const inv = 1 / dispScale;
+        ctx.save();
+        // Filled preview
+        if (polyPoints.length >= 2) {
+          ctx.beginPath();
+          ctx.moveTo(polyPoints[0].x, polyPoints[0].y);
+          for (let i = 1; i < polyPoints.length; i++) ctx.lineTo(polyPoints[i].x, polyPoints[i].y);
+          if (polyHoverPt && tool === 'poly' && polyDragIdx === -1) ctx.lineTo(polyHoverPt.x, polyHoverPt.y);
+          if (polyPoints.length >= 3 || (polyPoints.length === 2 && polyHoverPt && tool === 'poly')) ctx.closePath();
+          ctx.fillStyle = polyMode === 'sub'
+            ? 'rgba(244, 63, 94, 0.22)'
+            : (polyMode === 'add' ? 'rgba(14, 165, 233, 0.22)' : 'rgba(124, 58, 237, 0.22)');
+          ctx.fill();
+        }
+        // Solid edges
+        ctx.strokeStyle = polyMode === 'sub' ? '#e11d48' : (polyMode === 'add' ? '#0284c7' : '#7c3aed');
+        ctx.lineWidth = 2.2 * inv;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(polyPoints[0].x, polyPoints[0].y);
+        for (let i = 1; i < polyPoints.length; i++) ctx.lineTo(polyPoints[i].x, polyPoints[i].y);
+        ctx.stroke();
+
+        // Rubber-band line from last point to cursor
+        if (polyHoverPt && tool === 'poly' && polyDragIdx === -1) {
+          ctx.save();
+          ctx.setLineDash([6 * inv, 4 * inv]);
+          ctx.strokeStyle = polyMode === 'sub' ? 'rgba(225, 29, 72, 0.85)' : 'rgba(124, 58, 237, 0.85)';
+          ctx.lineWidth = 1.6 * inv;
+          const lastP = polyPoints[polyPoints.length - 1];
+          ctx.beginPath();
+          ctx.moveTo(lastP.x, lastP.y);
+          ctx.lineTo(polyHoverPt.x, polyHoverPt.y);
+          if (polyPoints.length >= 2) ctx.lineTo(polyPoints[0].x, polyPoints[0].y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Corner handles
+        const canSnapClose = polyPoints.length >= 3 && polyHoverIdx === 0;
+        for (let i = 0; i < polyPoints.length; i++) {
+          const p = polyPoints[i];
+          const isFirst = i === 0;
+          const isHot = i === polyHoverIdx || i === polyDragIdx;
+          const r = (isFirst && canSnapClose ? 8.5 : (isHot ? 7 : 5.5)) * inv;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = (isFirst && canSnapClose) ? '#10b981' : (isFirst ? '#f59e0b' : (isHot ? '#a78bfa' : '#7c3aed'));
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.8 * inv;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.max(4, 8.5 * inv)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(i + 1), p.x, p.y);
+        }
+        ctx.restore();
+      }
+
       const pct = Math.round((activeCount / (pW * pH)) * 1000) / 10;
       const depth = Number(depthInp.value);
       if (calib.active && calib.corners.length === 4 && activeCount > 0) {
@@ -15129,7 +15547,7 @@ self.onmessage = async (ev) => {
     }
 
     function updateBrushCursor(e) {
-      if (tool === 'pick' || tool === 'calib' || !mask || emptyOverlay.classList.contains('hidden') === false) {
+      if (spaceHeld || isPanning || tool === 'pick' || tool === 'calib' || tool === 'poly' || tool === 'pan' || !mask || emptyOverlay.classList.contains('hidden') === false) {
         brushCursor.style.display = 'none';
         return;
       }
@@ -15149,10 +15567,81 @@ self.onmessage = async (ev) => {
       brushCursor.style.display = 'block';
     }
 
+    function findPolyVertexNear(x, y, hitPx) {
+      const rectNow = canvas.getBoundingClientRect();
+      const dispScale = Math.max(0.25, (rectNow.width || baseW * zoom || pW) / Math.max(1, pW));
+      const thr = (hitPx || 12) / dispScale;
+      const thr2 = thr * thr;
+      let best = -1, bestD2 = thr2;
+      for (let i = 0; i < polyPoints.length; i++) {
+        const dx = polyPoints[i].x - x;
+        const dy = polyPoints[i].y - y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 <= bestD2) {
+          bestD2 = d2;
+          best = i;
+        }
+      }
+      return best;
+    }
+
+    function startPan(e) {
+      isPanning = true;
+      panStartClient = { x: e.clientX, y: e.clientY };
+      panStartOffset = { x: panX, y: panY };
+      stage.classList.add('p3d-stage-panning');
+      brushCursor.style.display = 'none';
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest && e.target.closest('#p3dZoomBar')) return;
+      if (e.button === 1 || e.button === 2 || spaceHeld || tool === 'pan') {
+        e.preventDefault();
+        startPan(e);
+      }
+    });
+
+    stage.addEventListener('contextmenu', (e) => {
+      if (mask) e.preventDefault();
+    });
+
+    stage.addEventListener('wheel', (e) => {
+      if (!mask || !emptyOverlay.classList.contains('hidden')) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+      setZoomAt(zoom * factor, e.clientX, e.clientY);
+    }, { passive: false });
+
     canvas.addEventListener('pointerdown', (e) => {
       if (!mask) return;
+      if (e.button === 1 || e.button === 2 || spaceHeld || tool === 'pan') {
+        e.preventDefault();
+        startPan(e);
+        return;
+      }
       const { x, y } = getCanvasCoords(e);
       if (x < 0 || y < 0 || x >= pW || y >= pH) return;
+
+      if (tool === 'poly') {
+        const hit = findPolyVertexNear(x, y, 13);
+        // Click on first vertex with >= 3 points closes & applies polygon
+        if (hit === 0 && polyPoints.length >= 3) {
+          applyPolygonSelection();
+          return;
+        }
+        // Drag an existing vertex to adjust corner precisely
+        if (hit >= 0) {
+          polyDragIdx = hit;
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          scheduleRender();
+          return;
+        }
+        polyPoints.push({ x: Math.max(0, Math.min(pW, x)), y: Math.max(0, Math.min(pH, y)) });
+        updatePolyUI();
+        scheduleRender();
+        return;
+      }
 
       if (tool === 'calib') {
         if (!hasImage) return;
@@ -15186,8 +15675,51 @@ self.onmessage = async (ev) => {
       scheduleRender();
     });
 
-    canvas.addEventListener('pointermove', (e) => {
+    canvas.addEventListener('dblclick', (e) => {
+      if (tool === 'poly' && polyPoints.length >= 3) {
+        e.preventDefault();
+        // Remove duplicated vertex from the second click of dblclick if it landed right on last point
+        if (polyPoints.length > 3) {
+          const a = polyPoints[polyPoints.length - 1];
+          const b = polyPoints[polyPoints.length - 2];
+          if (Math.hypot(a.x - b.x, a.y - b.y) < 3) polyPoints.pop();
+        }
+        applyPolygonSelection();
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (isPanning && panStartClient && panStartOffset) {
+        panX = panStartOffset.x + (e.clientX - panStartClient.x);
+        panY = panStartOffset.y + (e.clientY - panStartClient.y);
+        clampPan();
+        applyViewportTransform();
+        return;
+      }
+      if (polyDragIdx >= 0 && polyPoints[polyDragIdx]) {
+        const { x, y } = getCanvasCoords(e);
+        polyPoints[polyDragIdx].x = Math.max(0, Math.min(pW, x));
+        polyPoints[polyDragIdx].y = Math.max(0, Math.min(pH, y));
+        scheduleRender();
+        return;
+      }
       updateBrushCursor(e);
+      if (tool === 'poly' && mask && !isDrawing) {
+        const rect = canvas.getBoundingClientRect();
+        const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (inside) {
+          const { x, y } = getCanvasCoords(e);
+          polyHoverPt = { x, y };
+          const hit = findPolyVertexNear(x, y, 13);
+          polyHoverIdx = hit;
+          canvas.style.cursor = spaceHeld ? 'grab' : (hit === 0 && polyPoints.length >= 3 ? 'pointer' : (hit >= 0 ? 'move' : 'crosshair'));
+          scheduleRender();
+        } else if (polyHoverPt) {
+          polyHoverPt = null;
+          polyHoverIdx = -1;
+          scheduleRender();
+        }
+      }
       if (!isDrawing || !lastPt) return;
       const { x, y } = getCanvasCoords(e);
       const rad = Number(brushSizeInp.value) * 0.5;
@@ -15197,8 +15729,80 @@ self.onmessage = async (ev) => {
     });
 
     canvas.addEventListener('pointerleave', () => { brushCursor.style.display = 'none'; });
-    window.addEventListener('pointerup', () => { isDrawing = false; lastPt = null; });
-    window.addEventListener('pointercancel', () => { isDrawing = false; lastPt = null; });
+    window.addEventListener('pointerup', () => {
+      isDrawing = false;
+      lastPt = null;
+      polyDragIdx = -1;
+      if (isPanning) {
+        isPanning = false;
+        panStartClient = null;
+        panStartOffset = null;
+        stage.classList.remove('p3d-stage-panning');
+      }
+    });
+    window.addEventListener('pointercancel', () => {
+      isDrawing = false;
+      lastPt = null;
+      polyDragIdx = -1;
+      if (isPanning) {
+        isPanning = false;
+        panStartClient = null;
+        panStartOffset = null;
+        stage.classList.remove('p3d-stage-panning');
+      }
+    });
+
+    // Keyboard shortcuts inside Photo -> 3D modal
+    window.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('open')) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space' && !spaceHeld) {
+        spaceHeld = true;
+        canvas.style.cursor = 'grab';
+        brushCursor.style.display = 'none';
+        e.preventDefault();
+      } else if (e.key === '+' || e.key === '=') {
+        setZoomAt(zoom * 1.25);
+        e.preventDefault();
+      } else if (e.key === '-' || e.key === '_') {
+        setZoomAt(zoom / 1.25);
+        e.preventDefault();
+      } else if (e.key === '0') {
+        fitZoom();
+        e.preventDefault();
+      } else if (e.key === 'Enter' && tool === 'poly' && polyPoints.length >= 3) {
+        applyPolygonSelection();
+        e.preventDefault();
+      } else if (e.key === 'Escape' && polyPoints.length > 0) {
+        polyPoints = [];
+        polyHoverPt = null;
+        polyHoverIdx = -1;
+        updatePolyUI();
+        scheduleRender();
+        e.preventDefault();
+      } else if (e.key === 'Backspace' && tool === 'poly' && polyPoints.length > 0) {
+        polyPoints.pop();
+        updatePolyUI();
+        scheduleRender();
+        e.preventDefault();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' && spaceHeld) {
+        spaceHeld = false;
+        canvas.style.cursor = getCanvasCursorForTool(tool);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (modal.classList.contains('open')) {
+        computeBaseFitSize();
+        clampPan();
+        applyViewportTransform();
+      }
+    });
 
     // Drag & drop onto stage
     stage.addEventListener('dragover', (e) => {
@@ -15252,6 +15856,30 @@ self.onmessage = async (ev) => {
     toolPickBtn.addEventListener('click', () => setTool('pick'));
     toolEraseBtn.addEventListener('click', () => setTool('erase'));
     toolDrawBtn.addEventListener('click', () => setTool('draw'));
+    if (toolPanBtn) toolPanBtn.addEventListener('click', () => setTool(tool === 'pan' ? 'pick' : 'pan'));
+    if (zoomInBtn) zoomInBtn.addEventListener('click', () => setZoomAt(zoom * 1.3));
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => setZoomAt(zoom / 1.3));
+    if (zoomValBtn) zoomValBtn.addEventListener('click', fitZoom);
+    if (zoomFitBtn) zoomFitBtn.addEventListener('click', fitZoom);
+
+    if (toolPolyBtn) toolPolyBtn.addEventListener('click', () => setTool('poly'));
+    if (polyModeReplaceBtn) polyModeReplaceBtn.addEventListener('click', () => setPolyMode('replace'));
+    if (polyModeAddBtn) polyModeAddBtn.addEventListener('click', () => setPolyMode('add'));
+    if (polyModeSubBtn) polyModeSubBtn.addEventListener('click', () => setPolyMode('sub'));
+    if (polyUndoPtBtn) polyUndoPtBtn.addEventListener('click', () => {
+      if (!polyPoints.length) return;
+      polyPoints.pop();
+      updatePolyUI();
+      scheduleRender();
+    });
+    if (polyCloseBtn) polyCloseBtn.addEventListener('click', applyPolygonSelection);
+    if (polyClearBtn) polyClearBtn.addEventListener('click', () => {
+      polyPoints = [];
+      polyHoverPt = null;
+      polyHoverIdx = -1;
+      updatePolyUI();
+      scheduleRender();
+    });
     modeFloodBtn.addEventListener('click', () => setRemoveMode('flood'));
     modeGlobalBtn.addEventListener('click', () => setRemoveMode('global'));
     applyAutoBtn.addEventListener('click', applyAutoRemove);
@@ -15348,7 +15976,10 @@ self.onmessage = async (ev) => {
 
     function openPhoto3DModal() {
       modal.classList.add('open');
-      scheduleRender();
+      requestAnimationFrame(() => {
+        fitZoom();
+        scheduleRender();
+      });
     }
     const headerBtn = document.getElementById('btnPhoto3D');
     if (headerBtn) headerBtn.addEventListener('click', openPhoto3DModal);
