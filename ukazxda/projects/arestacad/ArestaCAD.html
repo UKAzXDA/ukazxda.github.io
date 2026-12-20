@@ -1947,9 +1947,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <input id="p3dWidth" type="range" min="10" max="150" value="60" class="p3d-range mb-1.5" />
             <div class="p3d-slider-row">
               <span>Detalhe (resolução)</span>
-              <span id="p3dResVal" class="val">88</span>
+              <span id="p3dResVal" class="val">160</span>
             </div>
-            <input id="p3dRes" type="range" min="40" max="140" value="88" class="p3d-range mb-2" />
+            <input id="p3dRes" type="range" min="60" max="320" value="160" class="p3d-range mb-2" />
             <div class="flex items-center justify-between gap-2">
               <label class="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
                 <input id="p3dSmooth" type="checkbox" class="accent-sky-600" checked /> Suavizar bordas
@@ -15365,16 +15365,16 @@ self.onmessage = async (ev) => {
     // =======================================================================
     function buildMeshFromMask() {
       if (!mask || !pW || !pH) return null;
-      const targetRes = Math.max(32, Math.min(150, Number(resInp.value) || 88));
+      const targetRes = Math.max(40, Math.min(360, Number(resInp.value) || 160));
       const depth = Math.max(1, Number(depthInp.value) || 12);
+      const isSmooth = !!(smoothChk && smoothChk.checked);
       const isCalib = !!(calib.active && calib.corners.length === 4);
       const exclQuad = (isCalib && calibExcludeChk && calibExcludeChk.checked)
         ? expandQuad(calib.corners, 0.08)
         : null;
       const useRectify = !!(isCalib && calibRectifyChk && calibRectifyChk.checked);
 
-      let gw = 0, gh = 0, grid = null, lum = null;
-      let minX = 0, maxX = -1, minY = 0, maxY = -1, activeCount = 0;
+      let gw = 0, gh = 0, grid = null, cov = null, lum = null;
       let cs = 1;
 
       if (useRectify) {
@@ -15402,11 +15402,12 @@ self.onmessage = async (ev) => {
           const spanX = Math.max(0.5, mmMaxX - mmMinX);
           const spanY = Math.max(0.5, mmMaxY - mmMinY);
           cs = Math.max(spanX, spanY) / targetRes;
-          gw = Math.max(8, Math.min(220, Math.round(spanX / cs)));
-          gh = Math.max(8, Math.min(220, Math.round(spanY / cs)));
+          gw = Math.max(8, Math.min(360, Math.round(spanX / cs)));
+          gh = Math.max(8, Math.min(360, Math.round(spanY / cs)));
           cs = Math.max(spanX / gw, spanY / gh);
 
           grid = new Uint8Array(gw * gh);
+          cov = new Float32Array(gw * gh);
           lum = new Float32Array(gw * gh);
           for (let gy = 0; gy < gh; gy++) {
             const my = mmMinY + (gy + 0.5) * cs;
@@ -15420,6 +15421,7 @@ self.onmessage = async (ev) => {
               if (mask[i]) {
                 const gi = gy * gw + gx;
                 grid[gi] = 1;
+                cov[gi] = 1;
                 if (hasImage && origPixels) {
                   const p = i * 4;
                   lum[gi] = (0.299 * origPixels[p] + 0.587 * origPixels[p + 1] + 0.114 * origPixels[p + 2]) / 255;
@@ -15433,23 +15435,47 @@ self.onmessage = async (ev) => {
       }
 
       if (!grid) {
-        const scaleGrid = Math.min(1, targetRes / Math.max(pW, pH));
-        gw = Math.max(8, Math.round(pW * scaleGrid));
-        gh = Math.max(8, Math.round(pH * scaleGrid));
+        // First crop tightly to active pixels so resolution is NOT wasted on empty background
+        let bMinX = pW, bMaxX = -1, bMinY = pH, bMaxY = -1;
+        for (let y = 0; y < pH; y++) {
+          const row = y * pW;
+          for (let x = 0; x < pW; x++) {
+            if (!mask[row + x]) continue;
+            if (exclQuad && pointInQuad(x, y, exclQuad)) continue;
+            if (x < bMinX) bMinX = x;
+            if (x > bMaxX) bMaxX = x;
+            if (y < bMinY) bMinY = y;
+            if (y > bMaxY) bMaxY = y;
+          }
+        }
+        if (bMaxX < bMinX || bMaxY < bMinY) return null;
+
+        const cropW = bMaxX - bMinX + 1;
+        const cropH = bMaxY - bMinY + 1;
+        const maxCrop = Math.max(cropW, cropH);
+        // For Extrusion, allow up to 360px (or 1:1 when smaller); for height-fields cap smoothly
+        const maxAllowed = geoMode === 'extrude' ? Math.max(targetRes, Math.min(360, targetRes * 1.5)) : Math.min(260, targetRes);
+        const scaleGrid = Math.min(1, maxAllowed / maxCrop);
+        gw = Math.max(8, Math.round(cropW * scaleGrid));
+        gh = Math.max(8, Math.round(cropH * scaleGrid));
         grid = new Uint8Array(gw * gh);
+        cov = new Float32Array(gw * gh);
         lum = new Float32Array(gw * gh);
 
-        // Downsample binary mask & luminance (excluding calibration marker if enabled)
+        // Downsample with continuous coverage + thin-stroke preservation
+        const cellSpan = maxCrop / Math.max(gw, gh);
+        const minRatio = cellSpan > 1.35 ? 0.14 : 0.45;
         for (let gy = 0; gy < gh; gy++) {
-          const sy0 = Math.floor((gy * pH) / gh);
-          const sy1 = Math.max(sy0 + 1, Math.floor(((gy + 1) * pH) / gh));
+          const sy0 = bMinY + Math.floor((gy * cropH) / gh);
+          const sy1 = Math.max(sy0 + 1, bMinY + Math.floor(((gy + 1) * cropH) / gh));
           for (let gx = 0; gx < gw; gx++) {
-            const sx0 = Math.floor((gx * pW) / gw);
-            const sx1 = Math.max(sx0 + 1, Math.floor(((gx + 1) * pW) / gw));
+            const sx0 = bMinX + Math.floor((gx * cropW) / gw);
+            const sx1 = Math.max(sx0 + 1, bMinX + Math.floor(((gx + 1) * cropW) / gw));
             let on = 0, tot = 0, lumSum = 0;
             for (let sy = sy0; sy < sy1; sy++) {
+              const row = sy * pW;
               for (let sx = sx0; sx < sx1; sx++) {
-                const i = sy * pW + sx;
+                const i = row + sx;
                 tot++;
                 if (mask[i] && !(exclQuad && pointInQuad(sx, sy, exclQuad))) {
                   on++;
@@ -15463,17 +15489,22 @@ self.onmessage = async (ev) => {
               }
             }
             const gi = gy * gw + gx;
-            if (on * 2 >= tot && on > 0) {
-              grid[gi] = 1;
-              lum[gi] = lumSum / on;
+            if (on > 0) {
+              const frac = on / tot;
+              cov[gi] = frac;
+              // Preserve thin strokes (e.g., hand-drawn text) even when covering <50% of a downsampled cell
+              if (frac >= minRatio || (cellSpan > 1.0 && on >= 1 && frac >= 0.08)) {
+                grid[gi] = 1;
+                lum[gi] = lumSum / on;
+              }
             }
           }
         }
         cs = isCalib ? (calib.mmPerPx / scaleGrid) : -1;
       }
 
-      // Optional despeckle / smooth pass (3x3 majority for interior noise)
-      if (smoothChk.checked) {
+      // Light isolated-pixel despeckle only (never erase 1px/2px thin strokes!)
+      if (isSmooth && geoMode !== 'extrude') {
         const next = new Uint8Array(grid);
         for (let y = 1; y < gh - 1; y++) {
           for (let x = 1; x < gw - 1; x++) {
@@ -15485,8 +15516,8 @@ self.onmessage = async (ev) => {
               }
             }
             const i = y * gw + x;
-            if (grid[i] === 1 && n <= 2) next[i] = 0;
-            else if (grid[i] === 0 && n >= 6) {
+            if (grid[i] === 1 && n === 0) next[i] = 0;
+            else if (grid[i] === 0 && n >= 7) {
               next[i] = 1;
               lum[i] = 0.65;
             }
@@ -15496,7 +15527,7 @@ self.onmessage = async (ev) => {
       }
 
       // Find tight bounding box
-      minX = gw; maxX = -1; minY = gh; maxY = -1; activeCount = 0;
+      let minX = gw, maxX = -1, minY = gh, maxY = -1, activeCount = 0;
       for (let y = 0; y < gh; y++) {
         for (let x = 0; x < gw; x++) {
           if (grid[y * gw + x]) {
@@ -15521,12 +15552,14 @@ self.onmessage = async (ev) => {
 
       // Local cropped arrays
       const sub = new Uint8Array(aw * ah);
+      const subCov = new Float32Array(aw * ah);
       const subLum = new Float32Array(aw * ah);
       for (let y = 0; y < ah; y++) {
         for (let x = 0; x < aw; x++) {
           const si = (minY + y) * gw + (minX + x);
           const di = y * aw + x;
           sub[di] = grid[si];
+          subCov[di] = cov[si];
           subLum[di] = lum[si];
         }
       }
@@ -15556,38 +15589,378 @@ self.onmessage = async (ev) => {
       const isOn = (x, y) => x >= 0 && y >= 0 && x < aw && y < ah && sub[y * aw + x] === 1;
 
       if (geoMode === 'extrude') {
-        // Watertight merged-run top/bottom + only exposed side walls
+        // =================================================================
+        // SMOOTH VECTOR EXTRUSION (Marching Squares + Chaikin + Triangulate)
+        // =================================================================
+        const pad = 2;
+        const fw = aw + pad * 2;
+        const fh = ah + pad * 2;
+        let field = new Float32Array(fw * fh);
         for (let y = 0; y < ah; y++) {
-          const z0 = y * cs - halfH;
-          const z1 = (y + 1) * cs - halfH;
-          let runStart = -1;
-          for (let x = 0; x <= aw; x++) {
-            const on = x < aw && sub[y * aw + x] === 1;
-            if (on && runStart === -1) runStart = x;
-            else if (!on && runStart !== -1) {
-              const x0 = runStart * cs - halfW;
-              const x1 = x * cs - halfW;
-              // Top (+Y)
-              pushQuad(x0, depth, z1, x1, depth, z1, x1, depth, z0, x0, depth, z0, 0, 1, 0);
-              // Bottom (-Y)
-              pushQuad(x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1, 0, -1, 0);
-              runStart = -1;
+          for (let x = 0; x < aw; x++) {
+            const idx = y * aw + x;
+            // Use binary 1.0 for active pixels (thin-stroke safe) or continuous coverage boost
+            field[(y + pad) * fw + (x + pad)] = sub[idx] ? 1.0 : Math.min(0.4, subCov[idx] * 1.4);
+          }
+        }
+
+        let isoLevel = 0.5;
+        if (isSmooth) {
+          // Gentle separable [1, 4, 1]/6 Gaussian blur (2 passes) keeps 1px strokes alive while smoothing corners
+          const passes = 2;
+          let tmp = new Float32Array(fw * fh);
+          for (let p = 0; p < passes; p++) {
+            for (let y = 0; y < fh; y++) {
+              const row = y * fw;
+              for (let x = 1; x < fw - 1; x++) {
+                tmp[row + x] = (field[row + x - 1] + 4 * field[row + x] + field[row + x + 1]) / 6;
+              }
             }
-            if (on) {
-              const cx0 = x * cs - halfW;
-              const cx1 = (x + 1) * cs - halfW;
-              if (!isOn(x - 1, y)) pushQuad(cx0, 0, z0, cx0, 0, z1, cx0, depth, z1, cx0, depth, z0, -1, 0, 0);
-              if (!isOn(x + 1, y)) pushQuad(cx1, 0, z1, cx1, 0, z0, cx1, depth, z0, cx1, depth, z1, 1, 0, 0);
-              if (!isOn(x, y - 1)) pushQuad(cx1, 0, z0, cx0, 0, z0, cx0, depth, z0, cx1, depth, z0, 0, 0, -1);
-              if (!isOn(x, y + 1)) pushQuad(cx0, 0, z1, cx1, 0, z1, cx1, depth, z1, cx0, depth, z1, 0, 0, 1);
+            for (let y = 1; y < fh - 1; y++) {
+              for (let x = 0; x < fw; x++) {
+                field[y * fw + x] = (tmp[(y - 1) * fw + x] + 4 * tmp[y * fw + x] + tmp[(y + 1) * fw + x]) / 6;
+              }
             }
+          }
+          isoLevel = 0.42;
+        } else {
+          // Very light 1-pass [1, 8, 1]/10 to eliminate harsh aliasing on diagonals while staying crisp
+          let tmp = new Float32Array(fw * fh);
+          for (let y = 0; y < fh; y++) {
+            const row = y * fw;
+            for (let x = 1; x < fw - 1; x++) {
+              tmp[row + x] = (field[row + x - 1] + 8 * field[row + x] + field[row + x + 1]) / 10;
+            }
+          }
+          for (let y = 1; y < fh - 1; y++) {
+            for (let x = 0; x < fw; x++) {
+              field[y * fw + x] = (tmp[(y - 1) * fw + x] + 8 * tmp[y * fw + x] + tmp[(y + 1) * fw + x]) / 10;
+            }
+          }
+          isoLevel = 0.5;
+        }
+
+        const interp = (v0, v1) => {
+          const d = v1 - v0;
+          if (Math.abs(d) < 1e-6) return 0.5;
+          const t = (isoLevel - v0) / d;
+          return t < 0.01 ? 0.01 : (t > 0.99 ? 0.99 : t);
+        };
+
+        // Marching Squares segment extraction with canonical integer edge keys
+        const edgePts = new Map();
+        const adj = new Map(); // startKey -> endKey[]
+        const addSeg = (k1, x1, y1, k2, x2, y2) => {
+          if (k1 === k2) return;
+          if (!edgePts.has(k1)) edgePts.set(k1, { x: x1, y: y1 });
+          if (!edgePts.has(k2)) edgePts.set(k2, { x: x2, y: y2 });
+          let list = adj.get(k1);
+          if (!list) { list = []; adj.set(k1, list); }
+          list.push(k2);
+        };
+
+        for (let y = 0; y < fh - 1; y++) {
+          for (let x = 0; x < fw - 1; x++) {
+            const tl = field[y * fw + x];
+            const tr = field[y * fw + x + 1];
+            const br = field[(y + 1) * fw + x + 1];
+            const bl = field[(y + 1) * fw + x];
+            const cid = (tl >= isoLevel ? 8 : 0) | (tr >= isoLevel ? 4 : 0) | (br >= isoLevel ? 2 : 0) | (bl >= isoLevel ? 1 : 0);
+            if (cid === 0 || cid === 15) continue;
+
+            const kTop = 'H:' + x + ':' + y;
+            const kRight = 'V:' + (x + 1) + ':' + y;
+            const kBot = 'H:' + x + ':' + (y + 1);
+            const kLeft = 'V:' + x + ':' + y;
+
+            const topX = x + interp(tl, tr), topY = y;
+            const rightX = x + 1, rightY = y + interp(tr, br);
+            const botX = x + interp(bl, br), botY = y + 1;
+            const leftX = x, leftY = y + interp(tl, bl);
+
+            switch (cid) {
+              case 1: addSeg(kBot, botX, botY, kLeft, leftX, leftY); break;
+              case 2: addSeg(kRight, rightX, rightY, kBot, botX, botY); break;
+              case 3: addSeg(kRight, rightX, rightY, kLeft, leftX, leftY); break;
+              case 4: addSeg(kTop, topX, topY, kRight, rightX, rightY); break;
+              case 5: {
+                const c = 0.25 * (tl + tr + br + bl);
+                if (c >= isoLevel) {
+                  addSeg(kTop, topX, topY, kLeft, leftX, leftY);
+                  addSeg(kBot, botX, botY, kRight, rightX, rightY);
+                } else {
+                  addSeg(kTop, topX, topY, kRight, rightX, rightY);
+                  addSeg(kBot, botX, botY, kLeft, leftX, leftY);
+                }
+                break;
+              }
+              case 6: addSeg(kTop, topX, topY, kBot, botX, botY); break;
+              case 7: addSeg(kTop, topX, topY, kLeft, leftX, leftY); break;
+              case 8: addSeg(kLeft, leftX, leftY, kTop, topX, topY); break;
+              case 9: addSeg(kBot, botX, botY, kTop, topX, topY); break;
+              case 10: {
+                const c = 0.25 * (tl + tr + br + bl);
+                if (c >= isoLevel) {
+                  addSeg(kLeft, leftX, leftY, kBot, botX, botY);
+                  addSeg(kRight, rightX, rightY, kTop, topX, topY);
+                } else {
+                  addSeg(kLeft, leftX, leftY, kTop, topX, topY);
+                  addSeg(kRight, rightX, rightY, kBot, botX, botY);
+                }
+                break;
+              }
+              case 11: addSeg(kRight, rightX, rightY, kTop, topX, topY); break;
+              case 12: addSeg(kLeft, leftX, leftY, kRight, rightX, rightY); break;
+              case 13: addSeg(kBot, botX, botY, kRight, rightX, rightY); break;
+              case 14: addSeg(kLeft, leftX, leftY, kBot, botX, botY); break;
+            }
+          }
+        }
+
+        // Stitch directed segments into closed loops
+        const rawLoops = [];
+        for (const [startKey, startNext] of adj.entries()) {
+          while (startNext.length > 0) {
+            const loop = [];
+            let cur = startKey;
+            let guard = edgePts.size + 4;
+            while (guard-- > 0) {
+              const pt = edgePts.get(cur);
+              if (pt) loop.push({ x: (pt.x - pad + 0.5) * cs - halfW, y: (pt.y - pad + 0.5) * cs - halfH });
+              const nexts = adj.get(cur);
+              if (!nexts || nexts.length === 0) break;
+              const nxt = nexts.pop();
+              if (nxt === startKey) break;
+              cur = nxt;
+            }
+            if (loop.length >= 3) rawLoops.push(loop);
+          }
+        }
+
+        const signedArea2D = (pts) => {
+          let a = 0;
+          for (let i = 0, n = pts.length; i < n; i++) {
+            const p = pts[i], q = pts[(i + 1) % n];
+            a += p.x * q.y - q.x * p.y;
+          }
+          return a * 0.5;
+        };
+
+        const dedupeLoop = (pts, minDist) => {
+          const out = [];
+          const d2 = minDist * minDist;
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (out.length === 0) {
+              out.push(p);
+            } else {
+              const prev = out[out.length - 1];
+              const dx = p.x - prev.x, dy = p.y - prev.y;
+              if (dx * dx + dy * dy > d2) out.push(p);
+            }
+          }
+          while (out.length > 2) {
+            const a = out[0], b = out[out.length - 1];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            if (dx * dx + dy * dy <= d2) out.pop();
+            else break;
+          }
+          return out;
+        };
+
+        const chaikinSmooth = (pts, iterations) => {
+          let cur = pts;
+          for (let it = 0; it < iterations; it++) {
+            const n = cur.length;
+            if (n < 3) break;
+            const next = new Array(n * 2);
+            for (let i = 0; i < n; i++) {
+              const p = cur[i];
+              const q = cur[(i + 1) % n];
+              next[i * 2] = { x: 0.75 * p.x + 0.25 * q.x, y: 0.75 * p.y + 0.25 * q.y };
+              next[i * 2 + 1] = { x: 0.25 * p.x + 0.75 * q.x, y: 0.25 * p.y + 0.75 * q.y };
+            }
+            cur = next;
+          }
+          return cur;
+        };
+
+        const simplifyColinear = (pts, eps) => {
+          const n = pts.length;
+          if (n <= 4) return pts;
+          const out = [];
+          for (let i = 0; i < n; i++) {
+            const a = pts[(i - 1 + n) % n];
+            const b = pts[i];
+            const c = pts[(i + 1) % n];
+            const dx = c.x - a.x, dy = c.y - a.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 1e-6) continue;
+            const dist = Math.abs((b.x - a.x) * dy - (b.y - a.y) * dx) / len;
+            if (dist > eps) out.push(b);
+          }
+          return out.length >= 3 ? out : pts;
+        };
+
+        const pointInPoly = (pt, poly) => {
+          let inside = false;
+          for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const xi = poly[i].x, yi = poly[i].y;
+            const xj = poly[j].x, yj = poly[j].y;
+            const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+              (pt.x < (xj - xi) * (pt.y - yi) / ((yj - yi) || 1e-12) + xi);
+            if (intersect) inside = !inside;
+          }
+          return inside;
+        };
+
+        // Smooth & clean contours
+        const loops = [];
+        const minArea = Math.max(1e-4, cs * cs * 0.25);
+        for (const raw of rawLoops) {
+          let pts = dedupeLoop(raw, cs * 0.05);
+          if (pts.length < 3) continue;
+          if (isSmooth) {
+            pts = simplifyColinear(pts, cs * 0.06);
+            // Chaikin corner-cutting for truly smooth organic edges (capped to keep mesh fast)
+            const iters = rawLoops.length > 40 ? 1 : (pts.length > 600 ? 1 : 2);
+            pts = chaikinSmooth(pts, iters);
+            pts = dedupeLoop(pts, cs * 0.03);
+          } else {
+            pts = simplifyColinear(pts, cs * 0.03);
+          }
+          if (pts.length < 3) continue;
+          const area = signedArea2D(pts);
+          if (Math.abs(area) < minArea) continue;
+          // Bounding box for fast nesting test
+          let lx0 = Infinity, lx1 = -Infinity, ly0 = Infinity, ly1 = -Infinity;
+          for (const p of pts) {
+            if (p.x < lx0) lx0 = p.x;
+            if (p.x > lx1) lx1 = p.x;
+            if (p.y < ly0) ly0 = p.y;
+            if (p.y > ly1) ly1 = p.y;
+          }
+          loops.push({ pts, area: Math.abs(area), lx0, lx1, ly0, ly1, parent: -1, depth: 0 });
+        }
+
+        // Sort largest area first so parents always appear before children
+        loops.sort((a, b) => b.area - a.area);
+        for (let i = 0; i < loops.length; i++) {
+          const L = loops[i];
+          const probe = L.pts[0];
+          for (let j = i - 1; j >= 0; j--) {
+            const P = loops[j];
+            if (probe.x < P.lx0 || probe.x > P.lx1 || probe.y < P.ly0 || probe.y > P.ly1) continue;
+            if (pointInPoly(probe, P.pts)) {
+              L.parent = j;
+              L.depth = P.depth + 1;
+              break;
+            }
+          }
+        }
+
+        // Build top/bottom caps + crease-aware smooth side walls
+        const cosCrease = Math.cos((55 * Math.PI) / 180);
+        const emitSideWall = (pts) => {
+          const n = pts.length;
+          if (n < 3) return;
+          const segNx = new Float32Array(n);
+          const segNz = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            const a = pts[i], b = pts[(i + 1) % n];
+            const du = b.x - a.x, dv = b.y - a.y;
+            const len = Math.hypot(du, dv) || 1;
+            // For CCW outer / CW hole in (u=X, v=Z), outward normal is (dv, 0, -du)
+            segNx[i] = dv / len;
+            segNz[i] = -du / len;
+          }
+          for (let i = 0; i < n; i++) {
+            const j = (i + 1) % n;
+            const prev = (i - 1 + n) % n;
+            const next = (j + 1) % n;
+            const a = pts[i], b = pts[j];
+            const n0x = segNx[i], n0z = segNz[i];
+
+            let naX = n0x, naZ = n0z;
+            if (segNx[prev] * n0x + segNz[prev] * n0z > cosCrease) {
+              naX = segNx[prev] + n0x;
+              naZ = segNz[prev] + n0z;
+              const l = Math.hypot(naX, naZ) || 1;
+              naX /= l; naZ /= l;
+            }
+            let nbX = n0x, nbZ = n0z;
+            if (segNx[next] * n0x + segNz[next] * n0z > cosCrease) {
+              nbX = n0x + segNx[next];
+              nbZ = n0z + segNz[next];
+              const l = Math.hypot(nbX, nbZ) || 1;
+              nbX /= l; nbZ /= l;
+            }
+
+            // Winding gives outward normal (dv, 0, -du)
+            pos.push(
+              a.x, 0, a.y, b.x, depth, b.y, b.x, 0, b.y,
+              a.x, 0, a.y, a.x, depth, a.y, b.x, depth, b.y
+            );
+            norm.push(
+              naX, 0, naZ, nbX, 0, nbZ, nbX, 0, nbZ,
+              naX, 0, naZ, naX, 0, naZ, nbX, 0, nbZ
+            );
+          }
+        };
+
+        for (let i = 0; i < loops.length; i++) {
+          const outer = loops[i];
+          if (outer.depth % 2 !== 0) continue; // Only start from outer contours (even depth)
+          // Ensure outer loop is CCW (positive signed area)
+          if (signedArea2D(outer.pts) < 0) outer.pts.reverse();
+          const outerV2 = outer.pts.map(p => new THREE.Vector2(p.x, p.y));
+
+          const holeLoops = [];
+          const holeV2s = [];
+          for (let j = i + 1; j < loops.length; j++) {
+            const H = loops[j];
+            if (H.parent === i && H.depth === outer.depth + 1) {
+              // Ensure hole loop is CW (negative signed area)
+              if (signedArea2D(H.pts) > 0) H.pts.reverse();
+              holeLoops.push(H);
+              holeV2s.push(H.pts.map(p => new THREE.Vector2(p.x, p.y)));
+            }
+          }
+
+          let faces = null;
+          let usedHoles = holeV2s;
+          try {
+            faces = THREE.ShapeUtils.triangulateShape(outerV2, usedHoles);
+          } catch (_) {
+            usedHoles = [];
+            try {
+              faces = THREE.ShapeUtils.triangulateShape(outerV2, []);
+            } catch (_2) {
+              faces = null;
+            }
+          }
+
+          if (faces && faces.length > 0) {
+            const allV2 = outerV2.concat(...usedHoles);
+            for (const f of faces) {
+              const a = allV2[f[0]], b = allV2[f[1]], c = allV2[f[2]];
+              if (!a || !b || !c) continue;
+              // Top (+Y): reverse 2D CCW triangle to get +Y normal
+              pushTri(a.x, depth, a.y, c.x, depth, c.y, b.x, depth, b.y, 0, 1, 0);
+              // Bottom (-Y): keep 2D CCW order to get -Y normal
+              pushTri(a.x, 0, a.y, b.x, 0, b.y, c.x, 0, c.y, 0, -1, 0);
+            }
+          }
+
+          emitSideWall(outer.pts);
+          if (usedHoles.length > 0) {
+            for (const H of holeLoops) emitSideWall(H.pts);
           }
         }
       } else {
         // Compute height field for Relief or Double-Sided Inflated 3D
         const field = new Float32Array(aw * ah);
         if (geoMode === 'relief') {
-          // Invert luminance? Light pixels stand taller, lightly smoothed
           const baseH = depth * 0.28;
           const varH = depth * 0.72;
           for (let y = 0; y < ah; y++) {
@@ -15638,8 +16011,27 @@ self.onmessage = async (ev) => {
           for (let i = 0; i < aw * ah; i++) {
             if (!sub[i]) continue;
             const t = Math.min(1, dist[i] / maxD);
-            // Smooth elliptical bulge
             field[i] = halfD * Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t)));
+          }
+        }
+
+        // Smooth the height field when "Suavizar bordas" is checked
+        if (isSmooth) {
+          const tmp = new Float32Array(aw * ah);
+          for (let p = 0; p < 2; p++) {
+            tmp.set(field);
+            for (let y = 0; y < ah; y++) {
+              for (let x = 0; x < aw; x++) {
+                const i = y * aw + x;
+                if (!sub[i]) continue;
+                let s = tmp[i] * 2, w = 2;
+                if (isOn(x - 1, y)) { s += tmp[i - 1]; w++; }
+                if (isOn(x + 1, y)) { s += tmp[i + 1]; w++; }
+                if (isOn(x, y - 1)) { s += tmp[i - aw]; w++; }
+                if (isOn(x, y + 1)) { s += tmp[i + aw]; w++; }
+                field[i] = s / w;
+              }
+            }
           }
         }
 
@@ -15668,7 +16060,6 @@ self.onmessage = async (ev) => {
               cornerTop[ci] = cnt > 0 ? sum / cnt : depth * 0.25;
               cornerBot[ci] = 0;
             } else {
-              // Pin boundary corners cleanly to mid-plane so front & back join watertight
               const hh = hasOut ? 0 : (cnt > 0 ? sum / cnt : 0);
               cornerTop[ci] = midY + hh;
               cornerBot[ci] = midY - hh;
@@ -15691,12 +16082,9 @@ self.onmessage = async (ev) => {
             const t00 = cornerTop[c00], t10 = cornerTop[c10], t01 = cornerTop[c01], t11 = cornerTop[c11];
             const b00 = cornerBot[c00], b10 = cornerBot[c10], b01 = cornerBot[c01], b11 = cornerBot[c11];
 
-            // Top surface (+Y)
             pushQuad(x0, t01, z1, x1, t11, z1, x1, t10, z0, x0, t00, z0);
-            // Bottom surface (-Y)
             pushQuad(x0, b00, z0, x1, b10, z0, x1, b11, z1, x0, b01, z1);
 
-            // Side walls for exposed edges (in relief mode; inflate edges meet at midY)
             if (geoMode === 'relief') {
               if (!isOn(x - 1, y)) pushQuad(x0, b00, z0, x0, b01, z1, x0, t01, z1, x0, t00, z0, -1, 0, 0);
               if (!isOn(x + 1, y)) pushQuad(x1, b11, z1, x1, b10, z0, x1, t10, z0, x1, t11, z1, 1, 0, 0);
