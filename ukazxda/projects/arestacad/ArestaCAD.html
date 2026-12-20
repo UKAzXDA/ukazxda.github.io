@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArestaCAD vv3.1.0</title>
+  <title>ArestaCAD v3.2.0</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2.5 27.7,9.25 16,16 4.3,9.25' fill='%23facc15'/%3E%3Cpolygon points='4.3,9.25 16,16 16,29.5 4.3,22.75' fill='%23ef4444'/%3E%3Cpolygon points='16,16 27.7,9.25 27.7,22.75 16,29.5' fill='%2322c55e'/%3E%3Cpath d='M16 16l11.7-6.75M16 16v13.5M16 16L4.3 9.25' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="author" content="@UKAzXDA (ukazxda@gmail.com)" />
  
@@ -91,7 +91,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
  * Copyright (c) 2015-present, Jon Schlinkert.
  * Released under the MIT License.
  */
-/*! https://mths.be/cssesc vv3.1.0 by @mathias */
+/*! https://mths.be/cssesc v3.1.0 by @mathias */
 /**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -1211,6 +1211,52 @@ Check your Browserslist config to be sure that your targets are set up correctly
       text-align: right;
     }
     .p3d-num-input:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2,132,199,0.18); }
+    .p3d-tool-btn.active-text {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .p3d-tool-btn.active-textured {
+      background: #ecfeff;
+      border-color: #0891b2;
+      color: #155e75;
+    }
+    .p3d-text-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 112px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+    .p3d-text-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 11px;
+      color: #334155;
+      cursor: pointer;
+    }
+    .p3d-text-chip.active {
+      border-color: #d97706;
+      background: #fffbeb;
+      color: #78350f;
+    }
+    .p3d-text-chip button {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 3px;
+      line-height: 1;
+    }
+    .p3d-text-chip button:hover { color: #e11d48; }
     .p3d-color-input {
       width: 30px;
       height: 28px;
@@ -1902,7 +1948,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <h3 class="font-bold text-slate-800 text-sm truncate">Foto → 3D</h3>
           <span class="hidden sm:inline text-[11px] text-slate-500">Use zoom, remova o fundo ou selecione os cantos manualmente</span>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+          <button id="p3dUndoGlobal" type="button" class="p3d-tool-btn px-2" title="Desfazer última alteração (Ctrl+Z)" disabled>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            <span class="hidden md:inline">Desfazer</span>
+          </button>
+          <button id="p3dRedoGlobal" type="button" class="p3d-tool-btn px-2" title="Refazer alteração (Ctrl+Y)" disabled>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            <span class="hidden md:inline">Refazer</span>
+          </button>
+          <button id="p3dRevertAll" type="button" class="p3d-tool-btn px-2 text-rose-700 border-rose-200 bg-rose-50/70 hover:bg-rose-100" title="Reverter todas as alterações ao estado original da foto" disabled>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+            <span class="hidden sm:inline">Reverter tudo</span>
+          </button>
           <label class="p3d-tool-btn cursor-pointer" title="Carregar outra foto">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span class="hidden sm:inline">Trocar foto</span>
@@ -2061,17 +2119,79 @@ Check your Browserslist config to be sure that your targets are set up correctly
             </div>
           </div>
 
-          <!-- 4. Geração 3D -->
+          <!-- 4. Texto com várias fontes -->
+          <div class="p3d-card border-amber-200/80 bg-amber-50/35">
+            <div class="p3d-card-title">
+              <span class="text-amber-900">4. Texto e Fontes</span>
+              <span id="p3dTextCount" class="font-mono text-[10px] text-amber-700 font-bold normal-case">0 textos</span>
+            </div>
+            <input id="p3dTextInput" type="text" placeholder="Digite o texto..." class="w-full px-2 py-1.5 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:border-amber-500 mb-1.5" />
+            <div class="mb-1.5">
+              <select id="p3dTextFont" class="w-full px-2 py-1.5 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:border-amber-500" title="Escolha a fonte do texto">
+                <option value="Inter, Arial, sans-serif" style="font-family: Inter, Arial, sans-serif;">Sans-Serif (Inter / Arial)</option>
+                <option value="Georgia, 'Times New Roman', serif" style="font-family: Georgia, 'Times New Roman', serif;">Serif Clássico (Georgia)</option>
+                <option value="'Courier New', Courier, monospace" style="font-family: 'Courier New', Courier, monospace;">Monoespaçado (Courier)</option>
+                <option value="Impact, 'Arial Black', sans-serif" style="font-family: Impact, 'Arial Black', sans-serif;">Impacto / Display</option>
+                <option value="'Brush Script MT', 'Segoe Script', cursive" style="font-family: 'Brush Script MT', 'Segoe Script', cursive;">Cursivo / Manuscrito</option>
+                <option value="'Trebuchet MS', 'Arial Rounded MT Bold', sans-serif" style="font-family: 'Trebuchet MS', sans-serif;">Arredondado (Trebuchet)</option>
+                <option value="'Palatino Linotype', Palatino, Georgia, serif" style="font-family: 'Palatino Linotype', Palatino, serif;">Elegante (Palatino)</option>
+                <option value="'Arial Narrow', 'Franklin Gothic Medium', sans-serif" style="font-family: 'Arial Narrow', sans-serif;">Técnico Condensado</option>
+                <option value="'Comic Sans MS', 'Chalkboard SE', cursive" style="font-family: 'Comic Sans MS', cursive;">Divertido (Comic)</option>
+                <option value="Verdana, Geneva, sans-serif" style="font-family: Verdana, Geneva, sans-serif;">Forte (Verdana)</option>
+              </select>
+            </div>
+            <div class="p3d-slider-row">
+              <span>Tamanho</span>
+              <span id="p3dTextSizeVal" class="val">36 px</span>
+            </div>
+            <input id="p3dTextSize" type="range" min="12" max="160" value="36" class="p3d-range mb-1.5" />
+            <div class="p3d-slider-row">
+              <span>Rotação</span>
+              <span id="p3dTextRotVal" class="val">0°</span>
+            </div>
+            <input id="p3dTextRot" type="range" min="-180" max="180" value="0" class="p3d-range mb-1.5" />
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2 text-[11px] text-slate-700">
+                <label class="flex items-center gap-1 cursor-pointer font-bold"><input id="p3dTextBold" type="checkbox" class="accent-amber-600" checked /> B</label>
+                <label class="flex items-center gap-1 cursor-pointer italic"><input id="p3dTextItalic" type="checkbox" class="accent-amber-600" /> I</label>
+              </div>
+              <label class="flex items-center gap-1 text-[11px] text-slate-600">
+                Cor
+                <input id="p3dTextColor" type="color" value="#1e293b" class="p3d-color-input" />
+              </label>
+            </div>
+            <div class="mb-2">
+              <select id="p3dTextMode" class="w-full px-2 py-1 text-[11px] rounded-md border border-slate-300 bg-white" title="Como aplicar o texto no modelo 3D">
+                <option value="ambos">Aplicar na Textura e no 3D</option>
+                <option value="textura">Só sobre a foto / textura</option>
+                <option value="relevo">Somar como relevo 3D</option>
+                <option value="vazado">Recortar (vazado) no 3D</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button id="p3dTextAdd" type="button" class="p3d-tool-btn bg-amber-600 text-white border-amber-600 hover:bg-amber-700 px-1 text-[10.5px]" title="Adicionar texto na imagem">Adicionar</button>
+              <button id="p3dToolText" type="button" class="p3d-tool-btn px-1 text-[10.5px]" title="Arrastar textos diretamente na imagem">Mover</button>
+              <button id="p3dTextClear" type="button" class="p3d-tool-btn px-1 text-[10.5px] text-rose-600" title="Remover todos os textos">Limpar</button>
+            </div>
+            <div id="p3dTextList" class="p3d-text-list"></div>
+          </div>
+
+          <!-- 5. Geração 3D -->
           <div class="p3d-card">
             <div class="p3d-card-title">
-              <span>4. Modelo 3D</span>
+              <span>5. Modelo 3D</span>
               <button id="p3dPickObjColor" type="button" class="text-[10px] font-semibold text-sky-600 hover:underline normal-case">Usar cor da foto</button>
             </div>
-            <div class="grid grid-cols-3 gap-1 mb-2">
+            <div class="grid grid-cols-2 gap-1 mb-2">
               <button id="p3dGeoExtrude" type="button" class="p3d-tool-btn active px-1 text-[10.5px]" title="Silhueta sólida reta (ideal para impressão)">Extrusão</button>
               <button id="p3dGeoRelief" type="button" class="p3d-tool-btn px-1 text-[10.5px]" title="Relevo baseado em luz e sombra da foto">Relevo</button>
               <button id="p3dGeoInflate" type="button" class="p3d-tool-btn px-1 text-[10.5px]" title="Volume arredondado nos dois lados">Duplo 3D</button>
+              <button id="p3dGeoTextured" type="button" class="p3d-tool-btn px-1 text-[10.5px]" title="Transforma a imagem em modelo 3D com a própria foto aplicada como textura">Foto c/ Textura</button>
             </div>
+            <label class="flex items-center gap-1.5 text-[11px] text-cyan-800 bg-cyan-50/70 border border-cyan-200/80 rounded-md px-2 py-1.5 mb-2 cursor-pointer font-medium">
+              <input id="p3dUsePhotoTexture" type="checkbox" class="accent-cyan-600" />
+              Usar foto como textura no 3D
+            </label>
             <div class="p3d-slider-row">
               <span>Espessura / Altura</span>
               <span id="p3dDepthVal" class="val">12 mm</span>
@@ -2082,11 +2202,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <span id="p3dWidthVal" class="val">60 mm</span>
             </div>
             <input id="p3dWidth" type="range" min="10" max="150" value="60" class="p3d-range mb-1.5" />
+            <label class="flex items-center gap-1.5 text-[11px] text-emerald-800 bg-emerald-50/70 border border-emerald-200/80 rounded-md px-2 py-1.5 mb-2 cursor-pointer font-medium">
+              <input id="p3dNativeRes" type="checkbox" class="accent-emerald-600" checked />
+              Resolução 1:1 da foto / corte (3D e textura)
+            </label>
             <div class="p3d-slider-row">
               <span>Detalhe (resolução)</span>
-              <span id="p3dResVal" class="val">160</span>
+              <span id="p3dResVal" class="val">1:1 (Foto)</span>
             </div>
-            <input id="p3dRes" type="range" min="60" max="320" value="160" class="p3d-range mb-2" />
+            <input id="p3dRes" type="range" min="60" max="2048" value="512" class="p3d-range mb-2" disabled />
             <div class="flex items-center justify-between gap-2">
               <label class="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
                 <input id="p3dSmooth" type="checkbox" class="accent-sky-600" checked /> Suavizar bordas
@@ -8531,7 +8655,56 @@ async function Module(moduleArg={}){var moduleRtn;var Module=moduleArg;var ENVIR
 
   function createMeshForItem(item) {
     const geom = buildShapeGeometry(item);
-    const mat = makeMaterial(item.color, item.isHole);
+    let mat = makeMaterial(item.color, item.isHole);
+    if (!item.isHole && item.params && item.params.photoTextureDataUrl && geom.attributes && geom.attributes.uv) {
+      const img = new Image();
+      const tex = new THREE.Texture(img);
+      if (typeof THREE.SRGBColorSpace !== 'undefined') tex.colorSpace = THREE.SRGBColorSpace;
+      else if (typeof THREE.sRGBEncoding !== 'undefined') tex.encoding = THREE.sRGBEncoding;
+      tex.flipY = true;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      if (typeof renderer !== 'undefined' && renderer && renderer.capabilities && typeof renderer.capabilities.getMaxAnisotropy === 'function') {
+        try { tex.anisotropy = renderer.capabilities.getMaxAnisotropy(); } catch (_) {}
+      }
+      tex.needsUpdate = false;
+      img.onload = () => {
+        tex.needsUpdate = true;
+        if (typeof renderer !== 'undefined' && typeof scene !== 'undefined' && typeof camera !== 'undefined') {
+          try { renderer.render(scene, camera); } catch (_) {}
+        }
+      };
+      img.src = item.params.photoTextureDataUrl;
+      if (!shadersEnabled) {
+        mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          color: 0xffffff,
+          transparent: xrayMode,
+          opacity: xrayMode ? 0.42 : 1.0,
+          depthWrite: !xrayMode,
+          wireframe: wireframeMode,
+          side: THREE.DoubleSide
+        });
+      } else {
+        mat = new THREE.MeshStandardMaterial({
+          map: tex,
+          color: 0xffffff,
+          roughness: 0.65,
+          metalness: 0.0,
+          transparent: xrayMode,
+          opacity: xrayMode ? 0.42 : 1.0,
+          depthWrite: !xrayMode,
+          wireframe: wireframeMode,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1
+        });
+      }
+    }
     const mesh = new THREE.Mesh(geom, mat);
     mesh.castShadow = shadowsEnabled && !item.isHole;
     mesh.receiveShadow = shadowsEnabled;
@@ -14237,13 +14410,36 @@ self.onmessage = async (ev) => {
     const resetMaskBtn = document.getElementById('p3dResetMask');
     const clearMaskBtn = document.getElementById('p3dClearMask');
 
+    const undoGlobalBtn = document.getElementById('p3dUndoGlobal');
+    const redoGlobalBtn = document.getElementById('p3dRedoGlobal');
+    const revertAllBtn = document.getElementById('p3dRevertAll');
+
+    const textInputEl = document.getElementById('p3dTextInput');
+    const textFontSel = document.getElementById('p3dTextFont');
+    const textSizeInp = document.getElementById('p3dTextSize');
+    const textSizeValEl = document.getElementById('p3dTextSizeVal');
+    const textRotInp = document.getElementById('p3dTextRot');
+    const textRotValEl = document.getElementById('p3dTextRotVal');
+    const textBoldChk = document.getElementById('p3dTextBold');
+    const textItalicChk = document.getElementById('p3dTextItalic');
+    const textColorInp = document.getElementById('p3dTextColor');
+    const textModeSel = document.getElementById('p3dTextMode');
+    const textAddBtn = document.getElementById('p3dTextAdd');
+    const toolTextBtn = document.getElementById('p3dToolText');
+    const textClearBtn = document.getElementById('p3dTextClear');
+    const textListEl = document.getElementById('p3dTextList');
+    const textCountEl = document.getElementById('p3dTextCount');
+
     const geoExtrudeBtn = document.getElementById('p3dGeoExtrude');
     const geoReliefBtn = document.getElementById('p3dGeoRelief');
     const geoInflateBtn = document.getElementById('p3dGeoInflate');
+    const geoTexturedBtn = document.getElementById('p3dGeoTextured');
+    const usePhotoTextureChk = document.getElementById('p3dUsePhotoTexture');
     const depthInp = document.getElementById('p3dDepth');
     const depthValEl = document.getElementById('p3dDepthVal');
     const widthInp = document.getElementById('p3dWidth');
     const widthValEl = document.getElementById('p3dWidthVal');
+    const nativeResChk = document.getElementById('p3dNativeRes');
     const resInp = document.getElementById('p3dRes');
     const resValEl = document.getElementById('p3dResVal');
     const smoothChk = document.getElementById('p3dSmooth');
@@ -14300,14 +14496,45 @@ self.onmessage = async (ev) => {
     };
     let manualCorners = [];
 
-    const MAX_DIM = 560;
-    const MAX_UNDO = 12;
+    function getMaxHardwareTextureSize() {
+      try {
+        if (typeof renderer !== 'undefined' && renderer && renderer.capabilities && renderer.capabilities.maxTextureSize) {
+          return Math.max(2048, renderer.capabilities.maxTextureSize);
+        }
+      } catch (_) {}
+      return 4096;
+    }
+    const MAX_DIM = 4096;
+    const MAX_UNDO = 25;
+    function getDynamicMaxUndo() {
+      const pixels = (pW && pH) ? (pW * pH) : 0;
+      if (pixels > 4000000) return 6;
+      if (pixels > 2000000) return 10;
+      if (pixels > 800000) return 16;
+      return MAX_UNDO;
+    }
+    function updateResUI() {
+      const isNative = !!(nativeResChk && nativeResChk.checked);
+      if (resInp) resInp.disabled = isNative;
+      if (!resValEl) return;
+      if (isNative) {
+        resValEl.textContent = (pW && pH) ? `1:1 (${pW}×${pH} px)` : '1:1 (Foto)';
+      } else {
+        resValEl.textContent = (resInp ? resInp.value : '512') + ' px';
+      }
+    }
 
     let pW = 0, pH = 0;
     let origPixels = null; // Uint8ClampedArray length pW*pH*4
     let hasImage = false;
     let mask = null; // Uint8Array length pW*pH (1 = 3D object, 0 = erased)
     let undoStack = [];
+    let redoStack = [];
+    let initialSnapshot = null;
+    let texts = []; // [{id, text, font, size, color, bold, italic, rot, x, y, mode}]
+    let nextTextId = 1;
+    let selectedTextId = null;
+    let draggingText = null; // {id, dx, dy, pushed}
     let photoName = 'ObjetoFoto';
     let tool = 'pick'; // 'pick' | 'erase' | 'draw' | 'calib' | 'poly' | 'pan'
     let removeMode = 'flood'; // 'flood' | 'global'
@@ -14507,6 +14734,7 @@ self.onmessage = async (ev) => {
 
     function getCanvasCursorForTool(t) {
       if (spaceHeld || t === 'pan') return 'grab';
+      if (t === 'text') return 'move';
       if (t === 'pick' || t === 'calib' || t === 'poly') return 'crosshair';
       return 'none';
     }
@@ -14518,9 +14746,10 @@ self.onmessage = async (ev) => {
       toolDrawBtn.classList.toggle('active-draw', t === 'draw');
       if (calibManualBtn) calibManualBtn.classList.toggle('active-calib', t === 'calib');
       if (toolPolyBtn) toolPolyBtn.classList.toggle('active-poly', t === 'poly');
+      if (toolTextBtn) toolTextBtn.classList.toggle('active-text', t === 'text');
       if (toolPanBtn) toolPanBtn.classList.toggle('active', t === 'pan');
       canvas.style.cursor = getCanvasCursorForTool(t);
-      if (t === 'pick' || t === 'calib' || t === 'poly' || t === 'pan') brushCursor.style.display = 'none';
+      if (t === 'pick' || t === 'calib' || t === 'poly' || t === 'pan' || t === 'text') brushCursor.style.display = 'none';
       if (t !== 'calib' && manualCorners.length) {
         manualCorners = [];
         scheduleRender();
@@ -14544,19 +14773,246 @@ self.onmessage = async (ev) => {
       geoExtrudeBtn.classList.toggle('active', m === 'extrude');
       geoReliefBtn.classList.toggle('active', m === 'relief');
       geoInflateBtn.classList.toggle('active', m === 'inflate');
+      if (geoTexturedBtn) geoTexturedBtn.classList.toggle('active-textured', m === 'textured');
+      if (m === 'textured' && usePhotoTextureChk) {
+        usePhotoTextureChk.checked = true;
+      }
+      scheduleRender();
+    }
+
+    function cloneCalib(c) {
+      return {
+        active: !!c.active,
+        mode: c.mode || 'none',
+        corners: Array.isArray(c.corners) ? c.corners.map(p => ({ x: p.x, y: p.y })) : [],
+        rotation: c.rotation || 0,
+        score: c.score || 0,
+        mmPerPx: c.mmPerPx || 0,
+        markerSizeMm: c.markerSizeMm || getCalibSizeMm()
+      };
+    }
+
+    function captureSnapshot() {
+      if (!mask) return null;
+      return {
+        mask: new Uint8Array(mask),
+        texts: texts.map(t => ({ ...t })),
+        selectedTextId,
+        calib: cloneCalib(calib),
+        settings: {
+          bgColor: bgColorInp.value,
+          tolerance: tolInp.value,
+          removeMode,
+          geoMode,
+          depth: depthInp.value,
+          width: widthInp.value,
+          nativeRes: !!(nativeResChk && nativeResChk.checked),
+          res: resInp.value,
+          smooth: !!(smoothChk && smoothChk.checked),
+          meshColor: meshColorInp.value,
+          usePhotoTexture: !!(usePhotoTextureChk && usePhotoTextureChk.checked),
+          highlight: !!(highlightChk && highlightChk.checked),
+          brushSize: brushSizeInp.value
+        }
+      };
+    }
+
+    function updateHistoryUI() {
+      const canUndo = undoStack.length > 0;
+      const canRedo = redoStack.length > 0;
+      if (undoBtn) undoBtn.disabled = !canUndo;
+      if (undoGlobalBtn) undoGlobalBtn.disabled = !canUndo;
+      if (redoGlobalBtn) redoGlobalBtn.disabled = !canRedo;
+      if (revertAllBtn) revertAllBtn.disabled = !initialSnapshot || (!canUndo && texts.length === 0);
+    }
+
+    function applySnapshot(snap) {
+      if (!snap) return;
+      mask = new Uint8Array(snap.mask);
+      texts = Array.isArray(snap.texts) ? snap.texts.map(t => ({ ...t })) : [];
+      selectedTextId = snap.selectedTextId || null;
+      calib = cloneCalib(snap.calib || {});
+      manualCorners = [];
+      polyPoints = [];
+      polyHoverPt = null;
+      polyHoverIdx = -1;
+      polyDragIdx = -1;
+      if (snap.settings) {
+        const st = snap.settings;
+        if (st.bgColor) { bgColorInp.value = st.bgColor; bgHexEl.textContent = st.bgColor.toUpperCase(); }
+        if (st.tolerance !== undefined) { tolInp.value = st.tolerance; tolValEl.textContent = st.tolerance; }
+        if (st.removeMode) setRemoveMode(st.removeMode);
+        if (st.geoMode) setGeoMode(st.geoMode);
+        if (st.depth !== undefined) { depthInp.value = st.depth; depthValEl.textContent = st.depth + ' mm'; }
+        if (st.width !== undefined) { widthInp.value = st.width; widthValEl.textContent = st.width + ' mm'; }
+        if (st.nativeRes !== undefined && nativeResChk) nativeResChk.checked = !!st.nativeRes;
+      if (st.res !== undefined) resInp.value = st.res;
+      updateResUI();
+        if (smoothChk && st.smooth !== undefined) smoothChk.checked = !!st.smooth;
+        if (st.meshColor) meshColorInp.value = st.meshColor;
+        if (usePhotoTextureChk && st.usePhotoTexture !== undefined) usePhotoTextureChk.checked = !!st.usePhotoTexture;
+        if (highlightChk && st.highlight !== undefined) highlightChk.checked = !!st.highlight;
+        if (st.brushSize !== undefined) { brushSizeInp.value = st.brushSize; brushValEl.textContent = st.brushSize + ' px'; }
+      }
+      updatePolyUI();
+      updateCalibUI();
+      renderTextList();
+      syncTextControlsFromSelection();
+      updateHistoryUI();
+      scheduleRender();
     }
 
     function pushMaskUndo() {
-      if (!mask) return;
-      undoStack.push(new Uint8Array(mask));
-      if (undoStack.length > MAX_UNDO) undoStack.shift();
-      undoBtn.disabled = undoStack.length === 0;
+      const snap = captureSnapshot();
+      if (!snap) return;
+      undoStack.push(snap);
+      const maxU = getDynamicMaxUndo();
+      while (undoStack.length > maxU) undoStack.shift();
+      redoStack = [];
+      updateHistoryUI();
     }
 
     function popMaskUndo() {
       if (!undoStack.length) return;
-      mask = undoStack.pop();
-      undoBtn.disabled = undoStack.length === 0;
+      const current = captureSnapshot();
+      if (current) redoStack.push(current);
+      const prev = undoStack.pop();
+      applySnapshot(prev);
+      if (typeof showToast === 'function') showToast('Alteração desfeita');
+    }
+
+    function popRedo() {
+      if (!redoStack.length) return;
+      const current = captureSnapshot();
+      if (current) undoStack.push(current);
+      const next = redoStack.pop();
+      applySnapshot(next);
+      if (typeof showToast === 'function') showToast('Alteração refeita');
+    }
+
+    function revertAllChanges() {
+      if (!initialSnapshot) return;
+      pushMaskUndo();
+      applySnapshot(initialSnapshot);
+      if (typeof showToast === 'function') showToast('Todas as alterações foram revertidas ao original');
+    }
+
+    function buildFontString(t) {
+      const weight = t.bold ? 'bold' : 'normal';
+      const style = t.italic ? 'italic' : 'normal';
+      return `${style} ${weight} ${Math.max(8, Number(t.size) || 36)}px ${t.font || 'Inter, Arial, sans-serif'}`;
+    }
+
+    function drawSingleText(targetCtx, t, isSelectedOverlay) {
+      if (!t || !t.text) return;
+      targetCtx.save();
+      targetCtx.translate(t.x, t.y);
+      targetCtx.rotate(((Number(t.rot) || 0) * Math.PI) / 180);
+      targetCtx.font = buildFontString(t);
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillStyle = t.color || '#1e293b';
+      targetCtx.fillText(t.text, 0, 0);
+      if (isSelectedOverlay) {
+        const m = targetCtx.measureText(t.text);
+        const tw = Math.max(24, m.width + 10);
+        const th = Math.max(16, (Number(t.size) || 36) * 1.25);
+        const inv = 1 / Math.max(0.5, zoom);
+        targetCtx.strokeStyle = '#d97706';
+        targetCtx.lineWidth = Math.max(1, 1.5 * inv);
+        targetCtx.setLineDash([4 * inv, 3 * inv]);
+        targetCtx.strokeRect(-tw * 0.5, -th * 0.5, tw, th);
+        targetCtx.setLineDash([]);
+      }
+      targetCtx.restore();
+    }
+
+    function findTextHit(px, py) {
+      for (let i = texts.length - 1; i >= 0; i--) {
+        const t = texts[i];
+        ctx.save();
+        ctx.font = buildFontString(t);
+        const tw = Math.max(28, ctx.measureText(t.text).width + 14);
+        const th = Math.max(20, (Number(t.size) || 36) * 1.3);
+        ctx.restore();
+        const rad = -((Number(t.rot) || 0) * Math.PI) / 180;
+        const dx = px - t.x;
+        const dy = py - t.y;
+        const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+        if (Math.abs(lx) <= tw * 0.5 && Math.abs(ly) <= th * 0.5) return t;
+      }
+      return null;
+    }
+
+    function syncTextControlsFromSelection() {
+      const t = texts.find(item => item.id === selectedTextId);
+      if (!t) return;
+      if (textInputEl) {
+        textInputEl.value = t.text;
+        textInputEl.style.fontFamily = t.font;
+      }
+      if (textFontSel) textFontSel.value = t.font;
+      if (textSizeInp) { textSizeInp.value = t.size; textSizeValEl.textContent = t.size + ' px'; }
+      if (textRotInp) { textRotInp.value = t.rot || 0; textRotValEl.textContent = (t.rot || 0) + '°'; }
+      if (textBoldChk) textBoldChk.checked = !!t.bold;
+      if (textItalicChk) textItalicChk.checked = !!t.italic;
+      if (textColorInp) textColorInp.value = t.color || '#1e293b';
+      if (textModeSel) textModeSel.value = t.mode || 'ambos';
+    }
+
+    function renderTextList() {
+      if (textCountEl) {
+        textCountEl.textContent = `${texts.length} ${texts.length === 1 ? 'texto' : 'textos'}`;
+      }
+      if (!textListEl) return;
+      textListEl.innerHTML = '';
+      for (const t of texts) {
+        const row = document.createElement('div');
+        row.className = 'p3d-text-chip' + (t.id === selectedTextId ? ' active' : '');
+        const label = document.createElement('span');
+        label.className = 'truncate flex-1';
+        label.style.fontFamily = t.font;
+        label.textContent = t.text;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.title = 'Remover este texto';
+        del.textContent = '×';
+        del.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          pushMaskUndo();
+          texts = texts.filter(item => item.id !== t.id);
+          if (selectedTextId === t.id) selectedTextId = texts.length ? texts[texts.length - 1].id : null;
+          renderTextList();
+          updateHistoryUI();
+          scheduleRender();
+        });
+        row.addEventListener('click', () => {
+          selectedTextId = t.id;
+          syncTextControlsFromSelection();
+          renderTextList();
+          setTool('text');
+          scheduleRender();
+        });
+        row.appendChild(label);
+        row.appendChild(del);
+        textListEl.appendChild(row);
+      }
+    }
+
+    function applySelectedTextChange(recordUndo) {
+      const t = texts.find(item => item.id === selectedTextId);
+      if (!t) return;
+      if (recordUndo) pushMaskUndo();
+      if (textInputEl && textInputEl.value.trim()) t.text = textInputEl.value;
+      if (textFontSel) t.font = textFontSel.value;
+      if (textSizeInp) t.size = Number(textSizeInp.value) || 36;
+      if (textRotInp) t.rot = Number(textRotInp.value) || 0;
+      if (textBoldChk) t.bold = !!textBoldChk.checked;
+      if (textItalicChk) t.italic = !!textItalicChk.checked;
+      if (textColorInp) t.color = textColorInp.value || '#1e293b';
+      if (textModeSel) t.mode = textModeSel.value || 'ambos';
+      renderTextList();
       scheduleRender();
     }
 
@@ -14569,7 +15025,10 @@ self.onmessage = async (ev) => {
       mask = new Uint8Array(w * h);
       mask.fill(fillVal ? 1 : 0);
       undoStack = [];
-      undoBtn.disabled = true;
+      redoStack = [];
+      texts = [];
+      selectedTextId = null;
+      draggingText = null;
       if (name) photoName = name;
       calib = { active: false, mode: 'none', corners: [], rotation: 0, score: 0, mmPerPx: 0, markerSizeMm: getCalibSizeMm() };
       manualCorners = [];
@@ -14577,8 +15036,11 @@ self.onmessage = async (ev) => {
       polyHoverPt = null;
       polyHoverIdx = -1;
       polyDragIdx = -1;
+      initialSnapshot = captureSnapshot();
       updatePolyUI();
       updateCalibUI();
+      renderTextList();
+      updateHistoryUI();
       emptyOverlay.classList.add('hidden');
       fitZoom();
       requestAnimationFrame(fitZoom);
@@ -15157,16 +15619,22 @@ self.onmessage = async (ev) => {
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const scale = Math.min(1, MAX_DIM / Math.max(img.width, img.height));
-          const w = Math.max(16, Math.round(img.width * scale));
-          const h = Math.max(16, Math.round(img.height * scale));
+          const natW = img.naturalWidth || img.width;
+          const natH = img.naturalHeight || img.height;
+          const hwMax = Math.max(MAX_DIM, getMaxHardwareTextureSize());
+          const maxSide = Math.max(natW, natH);
+          const scale = maxSide > hwMax ? (hwMax / maxSide) : 1;
+          const w = Math.max(16, Math.round(natW * scale));
+          const h = Math.max(16, Math.round(natH * scale));
           const off = document.createElement('canvas');
           off.width = w; off.height = h;
           const octx = off.getContext('2d');
+          octx.imageSmoothingEnabled = (scale < 1);
           octx.drawImage(img, 0, 0, w, h);
           const id = octx.getImageData(0, 0, w, h);
           const cleanName = (file.name || 'ObjetoFoto').replace(/\.[^.]+$/, '').slice(0, 32) || 'ObjetoFoto';
           initCanvas(w, h, new Uint8ClampedArray(id.data), cleanName, 1);
+          updateResUI();
 
           // Sample corner pixel as initial background color suggestion
           const cR = id.data[0], cG = id.data[1], cB = id.data[2];
@@ -15176,7 +15644,10 @@ self.onmessage = async (ev) => {
           setTool('pick');
           const foundCalib = detectCalibrationMarker(true);
           if (!foundCalib && typeof showToast === 'function') {
-            showToast('Foto carregada! Clique no fundo para apagá-lo.');
+            const resNote = scale === 1
+              ? `100% original: ${w}×${h} px`
+              : `ajustada ao limite da GPU: ${w}×${h} px`;
+            showToast(`Foto carregada (${resNote})! Clique no fundo para apagá-lo.`);
           }
         };
         img.onerror = () => {
@@ -15454,22 +15925,47 @@ self.onmessage = async (ev) => {
         ctx.restore();
       }
 
+      // Draw text layers preview on top of canvas
+      if (texts.length > 0) {
+        for (const t of texts) {
+          drawSingleText(ctx, t, t.id === selectedTextId);
+        }
+      }
+
       const pct = Math.round((activeCount / (pW * pH)) * 1000) / 10;
       const depth = Number(depthInp.value);
+      let cropLabel = '';
+      if (activeCount > 0) {
+        let cMinX = pW, cMaxX = -1, cMinY = pH, cMaxY = -1;
+        for (let y = 0; y < pH; y++) {
+          const row = y * pW;
+          for (let x = 0; x < pW; x++) {
+            if (!mask[row + x]) continue;
+            if (x < cMinX) cMinX = x;
+            if (x > cMaxX) cMaxX = x;
+            if (y < cMinY) cMinY = y;
+            if (y > cMaxY) cMaxY = y;
+          }
+        }
+        if (cMaxX >= cMinX && cMaxY >= cMinY) {
+          cropLabel = ` · Corte: ${cMaxX - cMinX + 1}×${cMaxY - cMinY + 1} px`;
+        }
+      }
       if (calib.active && calib.corners.length === 4 && activeCount > 0) {
         const est = estimateCalibratedObjectDims();
         if (est) {
           widthValEl.textContent = `${est.w.toFixed(1)} mm`;
-          statsEl.textContent = `Calibrado ✓ · Real: ${est.w.toFixed(1)} × ${est.h.toFixed(1)} mm × ${depth} mm`;
+          statsEl.textContent = `Calibrado ✓ · ${est.w.toFixed(1)} × ${est.h.toFixed(1)} mm × ${depth} mm${cropLabel}`;
         } else {
-          statsEl.textContent = `Calibrado ✓ · ${pct}% · ${calib.mmPerPx.toFixed(3)} mm/px`;
+          statsEl.textContent = `Calibrado ✓ · ${pct}% · ${calib.mmPerPx.toFixed(3)} mm/px${cropLabel}`;
         }
       } else {
         const targetW = Number(widthInp.value);
         statsEl.textContent = activeCount > 0
-          ? `Área 3D: ${pct}% · ~${targetW} mm × ${depth} mm`
-          : 'Nenhuma área selecionada';
+          ? `Foto: ${pW}×${pH} px${cropLabel} · ~${targetW} mm × ${depth} mm`
+          : `Foto: ${pW}×${pH} px · Nenhuma área selecionada`;
       }
+      updateResUI();
     }
 
     function estimateCalibratedObjectDims() {
@@ -15623,6 +16119,23 @@ self.onmessage = async (ev) => {
       const { x, y } = getCanvasCoords(e);
       if (x < 0 || y < 0 || x >= pW || y >= pH) return;
 
+      if (tool === 'text') {
+        const hitText = findTextHit(x, y);
+        if (hitText) {
+          selectedTextId = hitText.id;
+          draggingText = { id: hitText.id, dx: x - hitText.x, dy: y - hitText.y, pushed: false };
+          syncTextControlsFromSelection();
+          renderTextList();
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          scheduleRender();
+          return;
+        }
+        selectedTextId = null;
+        renderTextList();
+        scheduleRender();
+        return;
+      }
+
       if (tool === 'poly') {
         const hit = findPolyVertexNear(x, y, 13);
         // Click on first vertex with >= 3 points closes & applies polygon
@@ -15696,6 +16209,20 @@ self.onmessage = async (ev) => {
         applyViewportTransform();
         return;
       }
+      if (draggingText) {
+        const t = texts.find(item => item.id === draggingText.id);
+        if (t) {
+          if (!draggingText.pushed) {
+            pushMaskUndo();
+            draggingText.pushed = true;
+          }
+          const { x, y } = getCanvasCoords(e);
+          t.x = Math.max(0, Math.min(pW, x - draggingText.dx));
+          t.y = Math.max(0, Math.min(pH, y - draggingText.dy));
+          scheduleRender();
+        }
+        return;
+      }
       if (polyDragIdx >= 0 && polyPoints[polyDragIdx]) {
         const { x, y } = getCanvasCoords(e);
         polyPoints[polyDragIdx].x = Math.max(0, Math.min(pW, x));
@@ -15733,6 +16260,7 @@ self.onmessage = async (ev) => {
       isDrawing = false;
       lastPt = null;
       polyDragIdx = -1;
+      draggingText = null;
       if (isPanning) {
         isPanning = false;
         panStartClient = null;
@@ -15744,6 +16272,7 @@ self.onmessage = async (ev) => {
       isDrawing = false;
       lastPt = null;
       polyDragIdx = -1;
+      draggingText = null;
       if (isPanning) {
         isPanning = false;
         panStartClient = null;
@@ -15757,6 +16286,16 @@ self.onmessage = async (ev) => {
       if (!modal.classList.contains('open')) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        popMaskUndo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        e.preventDefault();
+        popRedo();
+        return;
+      }
       if (e.code === 'Space' && !spaceHeld) {
         spaceHeld = true;
         canvas.style.cursor = 'grab';
@@ -15850,7 +16389,8 @@ self.onmessage = async (ev) => {
     brushSizeInp.addEventListener('input', () => { brushValEl.textContent = brushSizeInp.value + ' px'; });
     depthInp.addEventListener('input', () => { depthValEl.textContent = depthInp.value + ' mm'; scheduleRender(); });
     widthInp.addEventListener('input', () => { widthValEl.textContent = widthInp.value + ' mm'; scheduleRender(); });
-    resInp.addEventListener('input', () => { resValEl.textContent = resInp.value; });
+    if (nativeResChk) nativeResChk.addEventListener('change', () => { updateResUI(); scheduleRender(); });
+    resInp.addEventListener('input', () => { updateResUI(); });
     highlightChk.addEventListener('change', scheduleRender);
 
     toolPickBtn.addEventListener('click', () => setTool('pick'));
@@ -15892,6 +16432,90 @@ self.onmessage = async (ev) => {
     });
 
     undoBtn.addEventListener('click', popMaskUndo);
+    if (undoGlobalBtn) undoGlobalBtn.addEventListener('click', popMaskUndo);
+    if (redoGlobalBtn) redoGlobalBtn.addEventListener('click', popRedo);
+    if (revertAllBtn) revertAllBtn.addEventListener('click', revertAllChanges);
+
+    if (textFontSel) {
+      textFontSel.addEventListener('change', () => {
+        if (textInputEl) textInputEl.style.fontFamily = textFontSel.value;
+        applySelectedTextChange(true);
+      });
+    }
+    if (textInputEl) {
+      textInputEl.addEventListener('input', () => {
+        const t = texts.find(item => item.id === selectedTextId);
+        if (t && textInputEl.value.trim()) {
+          t.text = textInputEl.value;
+          renderTextList();
+          scheduleRender();
+        }
+      });
+    }
+    if (textSizeInp) {
+      textSizeInp.addEventListener('input', () => {
+        textSizeValEl.textContent = textSizeInp.value + ' px';
+        applySelectedTextChange(false);
+      });
+    }
+    if (textRotInp) {
+      textRotInp.addEventListener('input', () => {
+        textRotValEl.textContent = textRotInp.value + '°';
+        applySelectedTextChange(false);
+      });
+    }
+    if (textBoldChk) textBoldChk.addEventListener('change', () => applySelectedTextChange(true));
+    if (textItalicChk) textItalicChk.addEventListener('change', () => applySelectedTextChange(true));
+    if (textColorInp) textColorInp.addEventListener('input', () => applySelectedTextChange(false));
+    if (textModeSel) textModeSel.addEventListener('change', () => applySelectedTextChange(true));
+    if (toolTextBtn) toolTextBtn.addEventListener('click', () => setTool(tool === 'text' ? 'pick' : 'text'));
+    if (textAddBtn) {
+      textAddBtn.addEventListener('click', () => {
+        if (!mask || !pW || !pH) {
+          if (typeof showToast === 'function') showToast('Envie uma foto ou clique em Desenhar do zero primeiro');
+          return;
+        }
+        const txt = (textInputEl && textInputEl.value || '').trim();
+        if (!txt) {
+          if (typeof showToast === 'function') showToast('Digite um texto antes de adicionar');
+          if (textInputEl) textInputEl.focus();
+          return;
+        }
+        pushMaskUndo();
+        const item = {
+          id: nextTextId++,
+          text: txt,
+          font: (textFontSel && textFontSel.value) || 'Inter, Arial, sans-serif',
+          size: Number(textSizeInp && textSizeInp.value) || 36,
+          rot: Number(textRotInp && textRotInp.value) || 0,
+          bold: !!(textBoldChk && textBoldChk.checked),
+          italic: !!(textItalicChk && textItalicChk.checked),
+          color: (textColorInp && textColorInp.value) || '#1e293b',
+          mode: (textModeSel && textModeSel.value) || 'ambos',
+          x: pW * 0.5,
+          y: pH * 0.5
+        };
+        texts.push(item);
+        selectedTextId = item.id;
+        renderTextList();
+        setTool('text');
+        updateHistoryUI();
+        scheduleRender();
+        if (typeof showToast === 'function') showToast('Texto adicionado! Arraste na imagem para posicionar.');
+      });
+    }
+    if (textClearBtn) {
+      textClearBtn.addEventListener('click', () => {
+        if (!texts.length) return;
+        pushMaskUndo();
+        texts = [];
+        selectedTextId = null;
+        renderTextList();
+        updateHistoryUI();
+        scheduleRender();
+        if (typeof showToast === 'function') showToast('Textos removidos');
+      });
+    }
     resetMaskBtn.addEventListener('click', () => {
       if (!mask) return;
       pushMaskUndo();
@@ -15908,6 +16532,7 @@ self.onmessage = async (ev) => {
     geoExtrudeBtn.addEventListener('click', () => setGeoMode('extrude'));
     geoReliefBtn.addEventListener('click', () => setGeoMode('relief'));
     geoInflateBtn.addEventListener('click', () => setGeoMode('inflate'));
+    if (geoTexturedBtn) geoTexturedBtn.addEventListener('click', () => setGeoMode('textured'));
 
     pickObjColorBtn.addEventListener('click', () => {
       const avg = sampleAverageObjectColor();
@@ -15994,9 +16619,72 @@ self.onmessage = async (ev) => {
     // =======================================================================
     // 3D MESH BUILDER (Extrusão / Relevo / Duplo 3D)
     // =======================================================================
+    function getEffectiveMaskWithTexts() {
+      if (!mask) return null;
+      const maskTexts = texts.filter(t => t && t.text && (t.mode === 'relevo' || t.mode === 'ambos' || t.mode === 'vazado'));
+      if (!maskTexts.length) return mask;
+      const outMask = new Uint8Array(mask);
+      const tCanvas = document.createElement('canvas');
+      tCanvas.width = pW; tCanvas.height = pH;
+      const tCtx = tCanvas.getContext('2d');
+      for (const t of maskTexts) {
+        tCtx.clearRect(0, 0, pW, pH);
+        const clone = { ...t, color: '#000000' };
+        drawSingleText(tCtx, clone, false);
+        const data = tCtx.getImageData(0, 0, pW, pH).data;
+        const val = t.mode === 'vazado' ? 0 : 1;
+        for (let i = 0; i < pW * pH; i++) {
+          if (data[i * 4 + 3] > 90) outMask[i] = val;
+        }
+      }
+      return outMask;
+    }
+
+    function buildPhotoTextureDataUrl(cropMinX, cropMinY, cropMaxX, cropMaxY) {
+      const wantTex = !!(usePhotoTextureChk && usePhotoTextureChk.checked) || geoMode === 'textured';
+      if (!wantTex || (!hasImage && !texts.length)) return null;
+      const hwMax = getMaxHardwareTextureSize();
+      const texTexts = texts.filter(t => t && t.text && (t.mode === 'textura' || t.mode === 'ambos' || !t.mode));
+
+      const full = document.createElement('canvas');
+      full.width = pW; full.height = pH;
+      const fctx = full.getContext('2d');
+      if (hasImage && origPixels) {
+        const id = fctx.createImageData(pW, pH);
+        id.data.set(origPixels);
+        fctx.putImageData(id, 0, 0);
+      } else {
+        fctx.fillStyle = meshColorInp.value || '#0284c7';
+        fctx.fillRect(0, 0, pW, pH);
+      }
+      for (const t of texTexts) drawSingleText(fctx, t, false);
+
+      const cx = Math.max(0, Math.min(pW - 1, cropMinX));
+      const cy = Math.max(0, Math.min(pH - 1, cropMinY));
+      const cw = Math.max(1, Math.min(pW - cx, cropMaxX - cropMinX + 1));
+      const ch = Math.max(1, Math.min(pH - cy, cropMaxY - cropMinY + 1));
+      const maxCropSide = Math.max(cw, ch);
+      const scale = maxCropSide > hwMax ? (hwMax / maxCropSide) : 1;
+      const outW = Math.max(1, Math.round(cw * scale));
+      const outH = Math.max(1, Math.round(ch * scale));
+      const outC = document.createElement('canvas');
+      outC.width = outW; outC.height = outH;
+      const octx = outC.getContext('2d');
+      octx.imageSmoothingEnabled = (scale < 1);
+      octx.drawImage(full, cx, cy, cw, ch, 0, 0, outW, outH);
+      return {
+        dataUrl: outC.toDataURL('image/png'),
+        width: outW,
+        height: outH
+      };
+    }
+
     function buildMeshFromMask() {
       if (!mask || !pW || !pH) return null;
-      const targetRes = Math.max(40, Math.min(360, Number(resInp.value) || 160));
+      const activeMask = getEffectiveMaskWithTexts();
+      const meshMode = (geoMode === 'textured') ? 'extrude' : geoMode;
+      const useNativeRes = !!(nativeResChk && nativeResChk.checked);
+      const targetRes = useNativeRes ? getMaxHardwareTextureSize() : Math.max(40, Math.min(2048, Number(resInp.value) || 512));
       const depth = Math.max(1, Number(depthInp.value) || 12);
       const isSmooth = !!(smoothChk && smoothChk.checked);
       const isCalib = !!(calib.active && calib.corners.length === 4);
@@ -16018,7 +16706,7 @@ self.onmessage = async (ev) => {
           let mmMinX = Infinity, mmMaxX = -Infinity, mmMinY = Infinity, mmMaxY = -Infinity, found = 0;
           for (let y = 0; y < pH; y++) {
             for (let x = 0; x < pW; x++) {
-              if (!mask[y * pW + x]) continue;
+              if (!activeMask[y * pW + x]) continue;
               if (exclQuad && pointInQuad(x, y, exclQuad)) continue;
               const p = applyHomography(H_imgToMm, x, y);
               if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || Math.abs(p.x) > 5000 || Math.abs(p.y) > 5000) continue;
@@ -16032,9 +16720,33 @@ self.onmessage = async (ev) => {
           if (!found) return null;
           const spanX = Math.max(0.5, mmMaxX - mmMinX);
           const spanY = Math.max(0.5, mmMaxY - mmMinY);
-          cs = Math.max(spanX, spanY) / targetRes;
-          gw = Math.max(8, Math.min(360, Math.round(spanX / cs)));
-          gh = Math.max(8, Math.min(360, Math.round(spanY / cs)));
+          let rectifyTarget = targetRes;
+          if (useNativeRes) {
+            let bMinX = pW, bMaxX = -1, bMinY = pH, bMaxY = -1;
+            for (let y = 0; y < pH; y++) {
+              const row = y * pW;
+              for (let x = 0; x < pW; x++) {
+                if (!activeMask[row + x]) continue;
+                if (exclQuad && pointInQuad(x, y, exclQuad)) continue;
+                if (x < bMinX) bMinX = x;
+                if (x > bMaxX) bMaxX = x;
+                if (y < bMinY) bMinY = y;
+                if (y > bMaxY) bMaxY = y;
+              }
+            }
+            const rawMax = Math.max(bMaxX - bMinX + 1, bMaxY - bMinY + 1);
+            rectifyTarget = Math.max(8, Math.min(getMaxHardwareTextureSize(), rawMax));
+          }
+          const maxRectGrid = meshMode === 'extrude' ? getMaxHardwareTextureSize() : Math.min(2048, rectifyTarget);
+          cs = Math.max(spanX, spanY) / Math.max(8, Math.min(maxRectGrid, rectifyTarget));
+          gw = Math.max(8, Math.min(maxRectGrid, Math.round(spanX / cs)));
+          gh = Math.max(8, Math.min(maxRectGrid, Math.round(spanY / cs)));
+          // Guard extreme dense height-field memory usage in Relevo / Duplo 3D
+          if (meshMode !== 'extrude' && gw * gh > 500000) {
+            const hfScale = Math.sqrt(500000 / (gw * gh));
+            gw = Math.max(8, Math.round(gw * hfScale));
+            gh = Math.max(8, Math.round(gh * hfScale));
+          }
           cs = Math.max(spanX / gw, spanY / gh);
 
           grid = new Uint8Array(gw * gh);
@@ -16049,7 +16761,7 @@ self.onmessage = async (ev) => {
               if (sx < 0 || sy < 0 || sx >= pW || sy >= pH) continue;
               if (exclQuad && pointInQuad(ip.x, ip.y, exclQuad)) continue;
               const i = sy * pW + sx;
-              if (mask[i]) {
+              if (activeMask[i]) {
                 const gi = gy * gw + gx;
                 grid[gi] = 1;
                 cov[gi] = 1;
@@ -16071,7 +16783,7 @@ self.onmessage = async (ev) => {
         for (let y = 0; y < pH; y++) {
           const row = y * pW;
           for (let x = 0; x < pW; x++) {
-            if (!mask[row + x]) continue;
+            if (!activeMask[row + x]) continue;
             if (exclQuad && pointInQuad(x, y, exclQuad)) continue;
             if (x < bMinX) bMinX = x;
             if (x > bMaxX) bMaxX = x;
@@ -16084,11 +16796,20 @@ self.onmessage = async (ev) => {
         const cropW = bMaxX - bMinX + 1;
         const cropH = bMaxY - bMinY + 1;
         const maxCrop = Math.max(cropW, cropH);
-        // For Extrusion, allow up to 360px (or 1:1 when smaller); for height-fields cap smoothly
-        const maxAllowed = geoMode === 'extrude' ? Math.max(targetRes, Math.min(360, targetRes * 1.5)) : Math.min(260, targetRes);
-        const scaleGrid = Math.min(1, maxAllowed / maxCrop);
-        gw = Math.max(8, Math.round(cropW * scaleGrid));
-        gh = Math.max(8, Math.round(cropH * scaleGrid));
+        let scaleGrid = 1;
+        if (useNativeRes) {
+          // Exact 1:1 pixel-to-cell resolution from the active cropped area
+          const hwMax = getMaxHardwareTextureSize();
+          if (maxCrop > hwMax) scaleGrid = hwMax / maxCrop;
+          // Guard only extreme dense height-fields (relief/inflate generate ~4 tris per active pixel)
+          if (meshMode !== 'extrude' && (cropW * scaleGrid) * (cropH * scaleGrid) > 500000) {
+            scaleGrid = Math.min(scaleGrid, Math.sqrt(500000 / (cropW * cropH)));
+          }
+        } else {
+          scaleGrid = Math.min(1, targetRes / maxCrop);
+        }
+        gw = Math.max(1, Math.round(cropW * scaleGrid));
+        gh = Math.max(1, Math.round(cropH * scaleGrid));
         grid = new Uint8Array(gw * gh);
         cov = new Float32Array(gw * gh);
         lum = new Float32Array(gw * gh);
@@ -16108,7 +16829,7 @@ self.onmessage = async (ev) => {
               for (let sx = sx0; sx < sx1; sx++) {
                 const i = row + sx;
                 tot++;
-                if (mask[i] && !(exclQuad && pointInQuad(sx, sy, exclQuad))) {
+                if (activeMask[i] && !(exclQuad && pointInQuad(sx, sy, exclQuad))) {
                   on++;
                   if (hasImage && origPixels) {
                     const p = i * 4;
@@ -16219,7 +16940,7 @@ self.onmessage = async (ev) => {
 
       const isOn = (x, y) => x >= 0 && y >= 0 && x < aw && y < ah && sub[y * aw + x] === 1;
 
-      if (geoMode === 'extrude') {
+      if (meshMode === 'extrude') {
         // =================================================================
         // SMOOTH VECTOR EXTRUSION (Marching Squares + Chaikin + Triangulate)
         // =================================================================
@@ -16732,9 +17453,41 @@ self.onmessage = async (ev) => {
       g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
       g.computeBoundingBox();
       const bb = g.boundingBox;
+      // Planar top-down UVs mapped to active cropped image bounds
+      const uvSpanX = Math.max(1e-5, bb.max.x - bb.min.x);
+      const uvSpanZ = Math.max(1e-5, bb.max.z - bb.min.z);
+      const posArr = g.attributes.position;
+      const uvs = new Float32Array(posArr.count * 2);
+      for (let i = 0; i < posArr.count; i++) {
+        uvs[i * 2] = (posArr.getX(i) - bb.min.x) / uvSpanX;
+        uvs[i * 2 + 1] = 1 - (posArr.getZ(i) - bb.min.z) / uvSpanZ;
+      }
+      g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
       g.translate(-(bb.min.x + bb.max.x) * 0.5, -bb.min.y, -(bb.min.z + bb.max.z) * 0.5);
       g.computeBoundingBox();
       g.computeBoundingSphere();
+
+      // Build photo texture dataURL matching active mask bounding box
+      let tMinX = pW, tMaxX = -1, tMinY = pH, tMaxY = -1;
+      for (let y = 0; y < pH; y++) {
+        const row = y * pW;
+        for (let x = 0; x < pW; x++) {
+          if (!activeMask[row + x]) continue;
+          if (exclQuad && pointInQuad(x, y, exclQuad)) continue;
+          if (x < tMinX) tMinX = x;
+          if (x > tMaxX) tMaxX = x;
+          if (y < tMinY) tMinY = y;
+          if (y > tMaxY) tMaxY = y;
+        }
+      }
+      g.userData._meshResInfo = { w: aw, h: ah };
+      if (tMaxX >= tMinX && tMaxY >= tMinY) {
+        const texInfo = buildPhotoTextureDataUrl(tMinX, tMinY, tMaxX, tMaxY);
+        if (texInfo && texInfo.dataUrl) {
+          g.userData._photoTextureDataUrl = texInfo.dataUrl;
+          g.userData._texResInfo = { w: texInfo.width, h: texInfo.height };
+        }
+      }
       return g;
     }
 
@@ -16749,11 +17502,20 @@ self.onmessage = async (ev) => {
         return;
       }
       const triCount = Math.round(geom.attributes.position.count / 3);
+      const texUrl = (geom.userData && geom.userData._photoTextureDataUrl) ? geom.userData._photoTextureDataUrl : null;
+      const meshRes = (geom.userData && geom.userData._meshResInfo) ? geom.userData._meshResInfo : null;
+      const texRes = (geom.userData && geom.userData._texResInfo) ? geom.userData._texResInfo : null;
+      if (geom.userData) {
+        delete geom.userData._photoTextureDataUrl;
+        delete geom.userData._meshResInfo;
+        delete geom.userData._texResInfo;
+      }
       const created = addItem({
         name: photoName || 'ObjetoFoto',
         type: 'custom',
         color: meshColorInp.value || '#0284c7',
         pos: { x: 0, y: 0, z: 0 },
+        params: texUrl ? { photoTextureDataUrl: texUrl } : {},
         customGeom: geom
       });
       selectedIds.clear();
@@ -16766,7 +17528,9 @@ self.onmessage = async (ev) => {
         const dx = (bb.max.x - bb.min.x).toFixed(1);
         const dz = (bb.max.z - bb.min.z).toFixed(1);
         const calTxt = calib.active ? ` · escala real ${dx}×${dz} mm` : '';
-        showToast(`Modelo 3D gerado (${triCount.toLocaleString('pt-BR')} triângulos${calTxt})`);
+        const meshResTxt = meshRes ? ` · forma ${meshRes.w}×${meshRes.h} px` : '';
+        const texTxt = texRes ? ` · textura PNG ${texRes.w}×${texRes.h} px` : (texUrl ? ' · foto aplicada como textura' : '');
+        showToast(`Modelo 3D gerado (${triCount.toLocaleString('pt-BR')} triângulos${meshResTxt}${texTxt}${calTxt})`);
       }
     });
   })();
@@ -16874,7 +17638,7 @@ self.onmessage = async (ev) => {
     const bufferLen = 84 + totalTris * 50;
     const buf = new ArrayBuffer(bufferLen);
     const dv = new DataView(buf);
-    const hdr = 'Exported from ArestaCAD vv3.1.0 (exact watertight)';
+    const hdr = 'Exported from ArestaCAD v3.2.0 (exact watertight)';
     for (let i = 0; i < Math.min(80, hdr.length); i++) dv.setUint8(i, hdr.charCodeAt(i));
 
     let offset = 84;
@@ -16930,7 +17694,7 @@ self.onmessage = async (ev) => {
     const solids = getExportSolids();
     if (!solids.length) { showToast('Cena vazia'); return; }
 
-    const lines = ['# ArestaCAD vv3.1.0 OBJ Export (exact watertight)'];
+    const lines = ['# ArestaCAD v3.2.0 OBJ Export (exact watertight)'];
     let vOffset = 1;
     const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
     for (const it of solids) {
