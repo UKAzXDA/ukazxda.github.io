@@ -1320,13 +1320,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
     .scene-nav > * { flex-shrink:0; }
     .app-name { font-size:14px; letter-spacing:-.5px; color:#142a42; font-weight:750; margin-right:5px; }
     @media(max-width:1520px) { .app-name { display:none; } }
-    @media(max-width:1330px) { #saveStatus { display:none; } }
     @media(max-width:1180px) {
       .tk-toolbar { height:auto; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 6px; padding:4px 8px; }
       .tk-toolbar > .edit-tools { grid-row:2; grid-column:1 / -1; width:100%; justify-content:safe center; margin-top:3px; border-top:1px solid #e4e9ef; padding:5px 0 1px; }
       .tk-toolbar > :first-child { min-width:0; overflow-x:auto; padding-block:3px; scrollbar-width:none; }
       .tk-toolbar > :first-child > * { flex-shrink:0; }
-      #saveStatus { display:inline-flex; }
       .app-name { display:inline; }
     }
     @media(max-width:900px) {
@@ -1336,7 +1334,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       .scene-controls { gap:4px; }
     }
     @media(max-width:760px) {
-      #saveStatus, #btnHomeDashboard, #btnSupportDev, #autoSaveState { display:none; }
+      #btnHomeDashboard, #btnSupportDev, #autoSaveState { display:none; }
       #btnAutoSaveToggle { padding:0 5px; }
       #btnAutoSaveToggle::after { content:'Auto'; font-size:10px; }
       .tk-toolbar { padding:3px 5px; column-gap:3px; }
@@ -1387,10 +1385,6 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <input id="chkAutoSave" type="checkbox" aria-label="Salvamento automático" class="w-3.5 h-3.5 accent-sky-600 rounded cursor-pointer m-0" />
         <span id="autoSaveState">Auto</span>
       </label>
-      <span id="saveStatus" role="status" aria-live="polite" class="hidden xl:inline-flex tk-status-pill text-emerald-700 bg-emerald-50 border border-emerald-200">
-        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        Salvo
-      </span>
     </div>
 
     <div id="editTools" class="edit-tools flex items-center gap-1.5 shrink-0">
@@ -21231,12 +21225,11 @@ self.onmessage = async (ev) => {
     saveTimer = null;
   }
   function setSaveStatus(label, mode) {
-    const badge = document.getElementById('saveStatus');
     const btn = document.getElementById('btnSaveProject');
-    badge.textContent = label;
-    badge.className = 'tk-status-pill save-' + mode;
-    btn.dataset.state = mode;
-    btn.title = label + ' · Salvar neste dispositivo (Ctrl+S)';
+    if (btn) {
+      btn.dataset.state = mode;
+      btn.title = label + ' · Salvar neste dispositivo (Ctrl+S)';
+    }
   }
   function storageWarning(msg) {
     showToast(msg || 'Não foi possível salvar. Exporte o projeto em JSON para guardar uma cópia.', 6500);
